@@ -99,6 +99,8 @@ canvas {
 .mic.listening .mic-text { color: var(--text); }
 .mic.result { border-color: #3fb37f; }
 .mic.result .mic-text { color: var(--text); }
+.mic.info { border-color: var(--accent); }
+.mic.info .mic-text { color: var(--text); white-space: normal; }
 .mic.error { border-color: #e5484d; }
 .mic.error .mic-text { color: #ff9b9e; }
 @keyframes pulse {
@@ -151,6 +153,8 @@ button, input, select {
 }
 button { cursor: pointer; }
 button:hover { border-color: var(--accent); }
+button.active { border-color: var(--accent); }
+button[hidden] { display: none; }
 input:focus, select:focus { outline: none; border-color: var(--accent); }
 
 .block { padding: 14px 16px 4px; }
@@ -235,5 +239,8 @@ input:focus, select:focus { outline: none; border-color: var(--accent); }
 @media (max-width: 760px) {
   .layout { grid-template-columns: 1fr; height: auto; }
   .stage { padding: 12px; }
-  .strip { border-left: 0; border-top: 1px solid var(--border); }
+  .stage { padding-top: max(12px, env(safe-area-inset-top)); }
+  .strip { border-left: 0; border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+  .strip-head { position: static; }
+  .mic { bottom: 22px; }
 }

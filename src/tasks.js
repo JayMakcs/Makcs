@@ -63,6 +63,7 @@ export class TaskBoard {
     task.status = 'klaar';
     task.doneAt = clock;
     this.version++;
+    this.onFinish?.(task);
     // houd de lijst met afgeronde taken kort
     const done = this.tasks.filter((t) => t.status === 'klaar');
     if (done.length > 12) {

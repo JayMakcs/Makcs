@@ -2,8 +2,17 @@
 <html lang="nl">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Agent Woonkamer</title>
+  <meta name="description" content="Vier agents in hun woonkamer die jouw taken uitvoeren." />
+  <meta name="theme-color" content="#1d2029" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icons/favicon-64.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Woonkamer" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -22,6 +31,8 @@
         <h1><span class="logo">◆</span> Agent Woonkamer</h1>
         <div class="controls">
           <span class="clock" id="clock">08:00</span>
+          <button id="btn-install" type="button" title="Zet op beginscherm" hidden>📲</button>
+          <button id="btn-notify" type="button" title="Meldingen aanzetten">🔕</button>
           <button id="btn-pause" type="button" title="Pauzeren (spatie)">⏸</button>
           <button id="btn-speed" type="button" title="Snelheid wisselen">1×</button>
         </div>

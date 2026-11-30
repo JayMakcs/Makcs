@@ -23,7 +23,21 @@ Open daarna http://localhost:8000. Rechtstreeks openen via `file://` werkt niet,
 - `src/commands.js`: zet gesproken tekst om in taken (trefwoorden, geen AI)
 - `src/tasks.js`: het takenbord (voorbeeldtaken, oppakken, afronden)
 - `src/agents.js`: gedrag van de agents (kiezen, lopen, activiteit, praatwolkjes) en hun uiterlijk
+- `src/notify.js` + `sw.js` + `manifest.webmanifest`: installeerbaar op het beginscherm, offline en meldingen
 - `src/main.js`: game-loop, dag/nacht-cyclus, de strook rechts en bediening
+
+## Op je telefoon (app + meldingen)
+
+De app is een PWA: je kunt hem op je beginscherm zetten en hij werkt dan als een losse app.
+
+- **Android (Chrome):** tik op 📲 rechtsboven, of in het menu op "App installeren".
+- **iPhone (Safari):** tik op het deel-icoon en kies "Zet op beginscherm". Op iPhone werken meldingen *alleen* vanaf het beginscherm (iOS 16.4+).
+- Tik daarna op 🔕 om meldingen aan te zetten. Je krijgt een seintje als een agent een taak van jou heeft afgerond.
+
+De agents werken in de app zelf, dus alleen zolang de app open is (op de achtergrond loopt hij nog even door, maar de telefoon zet hem na een tijdje stil).
+Meldingen terwijl de app helemaal dicht is, vragen om een server met Web Push.
+
+Na een wijziging aan de bestanden: verhoog `VERSION` in `sw.js`, zodat telefoons de nieuwe versie offline opslaan.
 
 ## Bediening
 

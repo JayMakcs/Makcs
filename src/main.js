@@ -3,6 +3,7 @@ import { Agent } from './agents.js';
 import { TaskBoard, places } from './tasks.js';
 import { PushToTalk, voiceSupported } from './voice.js';
 import { parseSpeech } from './commands.js';
+import { setupApp, notify } from './notify.js';
 
 const AGENTS = [
   { name: 'Ada', role: 'Planner', color: '#d9534f', light: '#f0a3a0', accent: '#ffe08a', likes: { window: 3, plant: 3, eat3: 2 } },
@@ -190,6 +191,8 @@ function giveOrder({ title, place, assignee }) {
 const mic = document.getElementById('mic');
 const micText = document.getElementById('mic-text');
 const micBtn = document.getElementById('mic-btn');
+const isTouch = window.matchMedia('(pointer: coarse)').matches;
+if (isTouch) micText.textContent = 'Houd de microfoon ingedrukt om een opdracht te geven';
 const IDLE_HTML = micText.innerHTML;
 let micResetTimer = null;
 
@@ -197,13 +200,13 @@ function micState(state, html) {
   clearTimeout(micResetTimer);
   mic.className = `mic ${state}`;
   micText.innerHTML = html;
-  if (state === 'result' || state === 'error') {
-    micResetTimer = setTimeout(() => micState('', IDLE_HTML), state === 'error' ? 5000 : 4000);
+  if (state && state !== 'listening') {
+    micResetTimer = setTimeout(() => micState('', IDLE_HTML), { error: 5000, info: 7000 }[state] || 4000);
   }
 }
 
 const ptt = new PushToTalk({
-  onStart: () => micState('listening', 'Ik luister… laat <kbd>T</kbd> los als je klaar bent'),
+  onStart: () => micState('listening', isTouch ? 'Ik luister… laat los als je klaar bent' : 'Ik luister… laat <kbd>T</kbd> los als je klaar bent'),
   onInterim: (text) => micState('listening', `“${esc(text)}”`),
   onError: (msg) => micState('error', esc(msg)),
   onResult: (text) => {
@@ -216,6 +219,18 @@ const ptt = new PushToTalk({
     micState('result', `✓ ${orders.length === 1 ? 'Taak' : `${orders.length} taken`}: ${summary}`);
   },
 });
+
+// ---------- installeren + meldingen ----------
+setupApp({
+  notifyBtn: document.getElementById('btn-notify'),
+  installBtn: document.getElementById('btn-install'),
+  onMessage: (msg) => micState('info', esc(msg)),
+});
+
+// Seintje als een agent een taak van jou heeft afgerond.
+world.board.onFinish = (task) => {
+  if (task.byUser) notify(`${task.agent.name} is klaar ✅`, task.title);
+};
 
 if (!voiceSupported) {
   micState('', 'Spraak werkt niet in deze browser (gebruik Chrome, Edge of Safari)');
@@ -337,13 +352,23 @@ function render(t) {
 let last = performance.now();
 let simTime = 0;
 let sidebarTick = 0;
-function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000);
-  last = now;
-  if (!paused) {
-    for (let i = 0; i < speed; i++) update(dt);
-    simTime += dt * speed;
+
+// Laat de tijd doorlopen in stapjes van max. 50 ms (ook na een tijd op de achtergrond).
+function advance(seconds) {
+  if (paused) return;
+  let left = Math.min(seconds, 15 * 60) * speed; // max. 15 minuten inhalen
+  while (left > 0) {
+    const step = Math.min(0.05, left);
+    update(step);
+    left -= step;
   }
+  simTime += Math.min(seconds, 15 * 60) * speed;
+}
+
+function frame(now) {
+  const dt = Math.max(0, (now - last) / 1000);
+  last = now;
+  advance(dt);
   render(simTime);
   sidebarTick -= dt;
   if (sidebarTick <= 0) {
@@ -352,4 +377,14 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
+
+// Op de achtergrond tekent de browser niet, maar we laten de agents wel doorwerken,
+// zodat je een melding krijgt als je taak af is.
+setInterval(() => {
+  if (!document.hidden) return;
+  const now = performance.now();
+  advance(Math.max(0, (now - last) / 1000));
+  last = now;
+}, 1000);
+
 requestAnimationFrame(frame);
