@@ -1,5 +1,6 @@
 import { WIDTH, HEIGHT, buildGrid, drawFloor, drawWalls, drawFurniture, lights } from './room.js';
 import { Agent } from './agents.js';
+import { TaskBoard, places } from './tasks.js';
 
 const AGENTS = [
   { name: 'Ada', role: 'Planner', color: '#d9534f', light: '#f0a3a0', accent: '#ffe08a', likes: { window: 3, plant: 3, eat3: 2 } },
@@ -21,15 +22,21 @@ const btnSpeed = document.getElementById('btn-speed');
 const startHour = Number(new URLSearchParams(location.search).get('tijd'));
 
 const grid = buildGrid();
-const starts = [{ x: 18, y: 10 }, { x: 22, y: 16 }, { x: 30, y: 18 }, { x: 12, y: 17 }];
+const starts = [{ x: 8, y: 15 }, { x: 14, y: 15 }, { x: 18, y: 17 }, { x: 10, y: 17 }];
 
 const world = {
   agents: AGENTS.map((def, i) => new Agent(def, grid, starts[i])),
+  board: new TaskBoard(),
   chatCooldown: 0,
   darkness: 0,
   minutes: (Number.isFinite(startHour) && startHour > 0 ? startHour : 8) * 60,
   timers: [],
   later(delay, fn) { this.timers.push({ t: delay, fn }); },
+  clock() {
+    const h = Math.floor(this.minutes / 60) % 24;
+    const m = Math.floor(this.minutes % 60);
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  },
 };
 
 let selected = null;
@@ -40,7 +47,10 @@ let hover = null;
 // ---------- canvas schalen ----------
 function resize() {
   const dpr = window.devicePixelRatio || 1;
-  const scale = Math.min(stage.clientWidth / WIDTH, (stage.clientHeight || Infinity) / HEIGHT, 1.6);
+  const cs = getComputedStyle(stage);
+  const availW = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const availH = window.innerWidth > 760 ? stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) : Infinity;
+  const scale = Math.max(0.3, Math.min(availW / WIDTH, availH / HEIGHT));
   canvas.style.width = `${WIDTH * scale}px`;
   canvas.style.height = `${HEIGHT * scale}px`;
   canvas.width = Math.round(WIDTH * scale * dpr);
@@ -67,33 +77,90 @@ function skyColors(d) {
   return [`rgb(${top})`, `rgb(${bottom})`];
 }
 
-// ---------- sidebar ----------
+// ---------- strook rechts ----------
+const esc = (str) => str.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
 const cards = world.agents.map((agent) => {
   const li = document.createElement('li');
   li.className = 'agent-card';
   li.innerHTML = `
-    <div class="agent-head">
-      <span class="dot" style="background:${agent.color}"></span>
-      <span class="agent-name">${agent.name}</span>
-      <span class="agent-role">${agent.role}</span>
-    </div>
-    <div class="agent-status"></div>
-    <div class="bar"><span style="background:${agent.color}"></span></div>`;
+    <span class="dot" style="background:${agent.color}"></span>
+    <span class="agent-name">${agent.name}<small>${agent.role}</small></span>
+    <span class="agent-done"></span>
+    <span class="agent-status"></span>`;
   li.addEventListener('click', () => select(agent));
   list.appendChild(li);
-  return { agent, li, status: li.querySelector('.agent-status'), bar: li.querySelector('.bar > span') };
+  return { agent, li, status: li.querySelector('.agent-status'), done: li.querySelector('.agent-done') };
 });
+
+const lists = {
+  busy: document.getElementById('list-busy'),
+  open: document.getElementById('list-open'),
+  done: document.getElementById('list-done'),
+};
+const counts = {
+  busy: document.getElementById('count-busy'),
+  open: document.getElementById('count-open'),
+  done: document.getElementById('count-done'),
+};
+
+const placeSelect = document.getElementById('task-place');
+for (const [key, p] of Object.entries(places)) {
+  placeSelect.add(new Option(`${p.emoji} ${p.label}`, key));
+}
+document.getElementById('task-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = document.getElementById('task-title');
+  const title = input.value.trim();
+  if (!title) return;
+  world.board.add(title, placeSelect.value, true);
+  input.value = '';
+});
+
+const who = (a) => `<span class="who"><span class="dot" style="background:${a.color}"></span>${a.name}</span>`;
+const placeLabel = (key) => `${places[key].emoji} ${places[key].label}`;
+
+function renderTask(t) {
+  const cls = ['task', t.byUser ? 'user' : '', t.status === 'klaar' ? 'done' : ''].join(' ');
+  let meta = placeLabel(t.place);
+  if (t.status === 'bezig') meta = `${who(t.agent)} · ${meta}`;
+  if (t.status === 'klaar') meta = `${who(t.agent)} · ${t.doneAt}`;
+  const bar = t.status === 'bezig'
+    ? `<div class="bar"><span data-task="${t.id}" style="background:${t.agent.color}"></span></div>`
+    : '';
+  return `<li class="${cls}"><div class="title">${esc(t.title)}</div><div class="meta">${meta}</div>${bar}</li>`;
+}
+
+let renderedVersion = -1;
+function renderTasks() {
+  const b = world.board;
+  if (b.version === renderedVersion) return;
+  renderedVersion = b.version;
+  const groups = { busy: b.busy, open: b.open, done: b.done.slice(0, 8) };
+  const emptyText = { busy: 'Niemand is met een taak bezig.', open: 'Geen open taken.', done: 'Nog niets afgerond.' };
+  for (const key of Object.keys(groups)) {
+    lists[key].innerHTML = groups[key].length
+      ? groups[key].map(renderTask).join('')
+      : `<li class="empty">${emptyText[key]}</li>`;
+  }
+  counts.busy.textContent = b.busy.length;
+  counts.open.textContent = b.open.length;
+  counts.done.textContent = b.done.length;
+}
 
 function updateSidebar() {
   for (const c of cards) {
     const text = c.agent.statusText;
     if (c.status.textContent !== text) c.status.textContent = text;
-    c.bar.style.width = `${Math.round(c.agent.progress * 100)}%`;
+    c.done.textContent = `${c.agent.done} ✓`;
     c.li.classList.toggle('selected', c.agent === selected);
   }
-  const h = Math.floor(world.minutes / 60) % 24;
-  const m = Math.floor(world.minutes % 60);
-  clockEl.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  renderTasks();
+  for (const t of world.board.busy) {
+    const el = lists.busy.querySelector(`[data-task="${t.id}"]`);
+    if (el) el.style.width = `${Math.round(t.agent.progress * 100)}%`;
+  }
+  clockEl.textContent = world.clock();
 }
 
 function select(agent) {
@@ -134,7 +201,7 @@ canvas.addEventListener('mouseleave', () => { hover = null; tooltip.hidden = tru
 
 function togglePause() {
   paused = !paused;
-  btnPause.textContent = paused ? '▶ Verder' : '⏸ Pauze';
+  btnPause.textContent = paused ? '▶' : '⏸';
 }
 btnPause.addEventListener('click', togglePause);
 btnSpeed.addEventListener('click', () => {
@@ -142,7 +209,7 @@ btnSpeed.addEventListener('click', () => {
   btnSpeed.textContent = `${speed}×`;
 });
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && e.target === document.body) {
+  if (e.code === 'Space' && !['INPUT', 'SELECT', 'BUTTON'].includes(e.target.tagName)) {
     e.preventDefault();
     togglePause();
   }
@@ -153,6 +220,7 @@ function update(dt) {
   world.minutes += dt * 4; // 1 echte seconde = 4 minuten
   world.darkness = darknessAt(world.minutes);
   world.chatCooldown -= dt;
+  world.board.update(dt);
   for (const tm of world.timers) tm.t -= dt;
   for (const tm of world.timers.filter((x) => x.t <= 0)) tm.fn();
   world.timers = world.timers.filter((x) => x.t > 0);
@@ -203,7 +271,7 @@ function frame(now) {
   sidebarTick -= dt;
   if (sidebarTick <= 0) {
     updateSidebar();
-    sidebarTick = 0.15;
+    sidebarTick = 0.2;
   }
   requestAnimationFrame(frame);
 }

@@ -1,4 +1,4 @@
-import { T, COLS, ROWS, activities } from './room.js';
+import { T, COLS, ROWS, activities, places } from './room.js';
 import { findPath, smoothPath } from './pathfinding.js';
 
 const SPEED = 2.6; // tegels per seconde
@@ -44,6 +44,11 @@ const THOUGHTS = {
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const weighted = (items) => {
+  let r = Math.random() * items.reduce((s, o) => s + o.w, 0);
+  for (const o of items) if ((r -= o.w) <= 0) return o;
+  return items[items.length - 1];
+};
 
 export class Agent {
   constructor({ name, role, color, light, accent, likes }, grid, startTile) {
@@ -56,7 +61,9 @@ export class Agent {
     this.timer = rand(0.2, 1.5);
     this.dur = 1;
     this.activity = null;
+    this.task = null;
     this.lastActivity = null;
+    this.done = 0;
     this.facing = { x: 0, y: 1 };
     this.walkPhase = Math.random() * 10;
     this.bubble = null;
@@ -68,9 +75,10 @@ export class Agent {
   }
 
   get statusText() {
-    if (this.state === 'walking' && this.activity) return `loopt naar: ${this.activity.label}`;
+    if (this.task) return `${this.state === 'walking' ? 'onderweg: ' : ''}${this.task.title}`;
+    if (this.state === 'walking' && this.activity) return `pauze, ${this.activity.label}`;
     if (this.state === 'walking') return 'loopt wat rond';
-    if (this.state === 'doing' && this.activity) return `${this.activity.emoji} ${this.activity.label}`;
+    if (this.state === 'doing' && this.activity) return `pauze, ${this.activity.label}`;
     if (this.state === 'doing') return '🤔 staat even na te denken';
     return 'bedenkt wat te doen…';
   }
@@ -86,33 +94,47 @@ export class Agent {
 
   chooseNext(world) {
     const taken = new Set(world.agents.filter((a) => a !== this && a.activity).map((a) => a.activity.id));
-    const options = activities
-      .filter((a) => !taken.has(a.id) && a !== this.lastActivity)
-      .map((a) => {
-        let w = this.likes[a.id] ?? 1;
-        if (a.id === 'nap' && world.darkness > 0.5) w *= 5;
-        return { a, w };
+    const freeSpots = (place) => places[place].spots.filter((id) => !taken.has(id));
+
+    // 1. Een open taak oppakken (taken van de gebruiker gaan voor).
+    const open = world.board.open.filter((t) => freeSpots(t.place).length);
+    const wantsWork = open.some((t) => t.byUser) || Math.random() < 0.7;
+    if (open.length && wantsWork) {
+      const scored = open.map((t) => {
+        const like = Math.max(...places[t.place].spots.map((id) => this.likes[id] ?? 1));
+        return { t, w: (t.byUser ? 20 : 1) * like };
       });
-
-    // af en toe gewoon wat rondlopen
-    if (Math.random() < 0.18 || !options.length) return this.wander();
-
-    for (let tries = 0; tries < 5 && options.length; tries++) {
-      const total = options.reduce((s, o) => s + o.w, 0);
-      let r = Math.random() * total;
-      let idx = 0;
-      while (r > options[idx].w) r -= options[idx++].w;
-      const act = options[idx].a;
-      const path = findPath(this.grid, this.tile, act);
-      if (path) {
-        this.activity = act;
-        this.path = smoothPath(this.grid, this.tile, path);
-        this.state = 'walking';
-        return;
+      const task = weighted(scored).t;
+      for (const id of freeSpots(task.place)) {
+        const act = activities.find((a) => a.id === id);
+        if (this.goTo(act)) {
+          this.task = task;
+          world.board.claim(task, this);
+          return;
+        }
       }
-      options.splice(idx, 1);
+    }
+
+    // 2. Anders: even pauze, of wat rondlopen.
+    if (Math.random() < 0.25) return this.wander();
+    const options = activities
+      .filter((a) => a.leisure && !taken.has(a.id) && a !== this.lastActivity)
+      .map((a) => ({ a, w: (this.likes[a.id] ?? 1) * (a.id === 'nap' && world.darkness > 0.5 ? 5 : 1) }));
+    while (options.length) {
+      const o = weighted(options);
+      if (this.goTo(o.a)) return;
+      options.splice(options.indexOf(o), 1);
     }
     this.wander();
+  }
+
+  goTo(act) {
+    const path = findPath(this.grid, this.tile, act);
+    if (!path) return false;
+    this.activity = act;
+    this.path = smoothPath(this.grid, this.tile, path);
+    this.state = 'walking';
+    return true;
   }
 
   wander() {
@@ -180,6 +202,12 @@ export class Agent {
         }
         this.maybeChat(dt, world);
         if (this.timer <= 0) {
+          if (this.task) {
+            world.board.finish(this.task, world.clock());
+            this.done++;
+            if (Math.random() < 0.5) this.say('Klaar! ✅', 1.8);
+            this.task = null;
+          }
           this.lastActivity = this.activity;
           this.activity = null;
           this.state = 'idle';
@@ -192,7 +220,7 @@ export class Agent {
   arrive() {
     this.state = 'doing';
     if (this.activity) {
-      this.dur = rand(...this.activity.dur);
+      this.dur = rand(...this.activity.dur) * (this.task ? 1.4 : 1);
       this.facing = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } }[this.activity.face];
     } else {
       this.dur = rand(1, 3);

@@ -7,28 +7,52 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="logo">◆</span>
-      <h1>Agent Woonkamer</h1>
-    </div>
-    <div class="controls">
-      <span class="clock" id="clock">08:00</span>
-      <button id="btn-pause" type="button" title="Pauzeren (spatie)">⏸ Pauze</button>
-      <button id="btn-speed" type="button" title="Snelheid wisselen">1×</button>
-    </div>
-  </header>
-
   <main class="layout">
     <section class="stage">
       <canvas id="room" aria-label="Woonkamer met vier agents"></canvas>
       <div class="tooltip" id="tooltip" hidden></div>
     </section>
 
-    <aside class="sidebar">
-      <h2>Bewoners</h2>
-      <ul class="agent-list" id="agent-list"></ul>
-      <p class="hint">Klik op een agent of een kaart om die te markeren. Spatie = pauze.</p>
+    <aside class="strip">
+      <header class="strip-head">
+        <h1><span class="logo">◆</span> Agent Woonkamer</h1>
+        <div class="controls">
+          <span class="clock" id="clock">08:00</span>
+          <button id="btn-pause" type="button" title="Pauzeren (spatie)">⏸</button>
+          <button id="btn-speed" type="button" title="Snelheid wisselen">1×</button>
+        </div>
+      </header>
+
+      <section class="block">
+        <h2>Bewoners</h2>
+        <ul class="agent-list" id="agent-list"></ul>
+      </section>
+
+      <section class="block">
+        <h2>Nieuwe taak</h2>
+        <form class="task-form" id="task-form" autocomplete="off">
+          <input id="task-title" type="text" placeholder="Bijv. landingspagina maken" maxlength="60" required />
+          <div class="row">
+            <select id="task-place"></select>
+            <button type="submit">Toevoegen</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="block">
+        <h2>Bezig <span class="count" id="count-busy"></span></h2>
+        <ul class="task-list" id="list-busy"></ul>
+      </section>
+
+      <section class="block">
+        <h2>Open <span class="count" id="count-open"></span></h2>
+        <ul class="task-list" id="list-open"></ul>
+      </section>
+
+      <section class="block">
+        <h2>Klaar <span class="count" id="count-done"></span></h2>
+        <ul class="task-list" id="list-done"></ul>
+      </section>
     </aside>
   </main>
 

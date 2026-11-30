@@ -1,8 +1,9 @@
 # Agent Woonkamer
 
-Een kleine web-app waarin vier agents (Ada, Bram, Cleo en Dex) door hun woonkamer lopen.
-Ze zoeken zelf iets te doen: tv kijken, koffie zetten, code schrijven, de plant water geven of een power-nap doen.
-Af en toe kletsen ze met elkaar.
+Een kleine web-app met links een vierkante woonkamer waarin vier agents (Ada, Bram, Cleo en Dex) rondlopen,
+en rechts een strook met de bewoners en een takenbord (Bezig / Open / Klaar).
+De agents pakken zelf taken op en lopen naar de juiste plek (bureau, eettafel, boekenkast, serverkast, keuken, planten).
+Tussendoor nemen ze pauze op de bank, kijken uit het raam of doen een power-nap, en kletsen ze met elkaar.
 
 ## Starten
 
@@ -18,11 +19,13 @@ Open daarna http://localhost:8000. Rechtstreeks openen via `file://` werkt niet,
 
 - `src/room.js`: indeling van de kamer (meubels, activiteitsplekken) en het tekenen ervan
 - `src/pathfinding.js`: A*-padzoeken over een tegelgrid, zodat agents om meubels heen lopen
+- `src/tasks.js`: het takenbord (voorbeeldtaken, oppakken, afronden)
 - `src/agents.js`: gedrag van de agents (kiezen, lopen, activiteit, praatwolkjes) en hun uiterlijk
-- `src/main.js`: game-loop, dag/nacht-cyclus, zijpaneel en bediening
+- `src/main.js`: game-loop, dag/nacht-cyclus, de strook rechts en bediening
 
 ## Bediening
 
+- Voeg zelf een taak toe via "Nieuwe taak"; die gaat voor op de voorbeeldtaken
 - Klik op een agent of een kaart in het zijpaneel om die te markeren
 - Pauze-knop of spatiebalk om te pauzeren, snelheidsknop voor 1×/2×/4×
 - `?tijd=22` in de URL om op een ander uur te starten (bijvoorbeeld om de avond te zien)

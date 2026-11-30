@@ -1,50 +1,65 @@
 // Indeling en tekenwerk van de woonkamer. Alles in tegels (T px per tegel).
 
 export const T = 24;
-export const COLS = 40;
-export const ROWS = 25;
+export const COLS = 26;
+export const ROWS = 26;
 export const WIDTH = COLS * T;
 export const HEIGHT = ROWS * T;
 
 // Meubels: solid = agents kunnen er niet doorheen lopen.
 export const furniture = [
-  { id: 'rug', x: 3, y: 5, w: 14, h: 9, solid: false, draw: drawRug },
-  { id: 'kitchenFloor', x: 23, y: 1, w: 16, h: 7, solid: false, draw: drawKitchenFloor },
-  { id: 'sofa', x: 5, y: 1, w: 10, h: 3, solid: true, draw: drawSofa },
-  { id: 'table', x: 7, y: 7, w: 6, h: 2, solid: true, draw: drawCoffeeTable },
-  { id: 'tv', x: 6, y: 14, w: 8, h: 1, solid: true, draw: drawTv },
-  { id: 'bookcase', x: 1, y: 6, w: 1, h: 7, solid: true, draw: drawBookcase },
+  { id: 'rug', x: 2, y: 5, w: 12, h: 8, solid: false, draw: drawRug },
+  { id: 'kitchenFloor', x: 15, y: 1, w: 10, h: 6, solid: false, draw: drawKitchenFloor },
+  { id: 'sofa', x: 3, y: 1, w: 9, h: 3, solid: true, draw: drawSofa },
+  { id: 'table', x: 5, y: 7, w: 5, h: 2, solid: true, draw: drawCoffeeTable },
+  { id: 'tv', x: 4, y: 12, w: 7, h: 1, solid: true, draw: drawTv },
+  { id: 'bookcase', x: 1, y: 6, w: 1, h: 6, solid: true, draw: drawBookcase },
   { id: 'plant1', x: 1, y: 1, w: 2, h: 2, solid: true, draw: drawPlant },
-  { id: 'plant2', x: 37, y: 22, w: 2, h: 2, solid: true, draw: drawPlant },
-  { id: 'counter', x: 24, y: 1, w: 12, h: 2, solid: true, draw: drawCounter },
-  { id: 'fridge', x: 36, y: 1, w: 3, h: 2, solid: true, draw: drawFridge },
-  { id: 'dining', x: 26, y: 11, w: 7, h: 3, solid: true, draw: drawDiningTable },
+  { id: 'plant2', x: 23, y: 22, w: 2, h: 2, solid: true, draw: drawPlant },
+  { id: 'counter', x: 15, y: 1, w: 8, h: 2, solid: true, draw: drawCounter },
+  { id: 'fridge', x: 23, y: 1, w: 2, h: 2, solid: true, draw: drawFridge },
+  { id: 'dining', x: 16, y: 10, w: 6, h: 3, solid: true, draw: drawDiningTable },
   { id: 'desk', x: 1, y: 19, w: 8, h: 2, solid: true, draw: drawDesk },
-  { id: 'beanbag', x: 18, y: 19, w: 3, h: 3, solid: true, draw: drawBeanbag },
-  { id: 'lamp', x: 15, y: 1, w: 1, h: 1, solid: true, draw: drawFloorLamp },
-  { id: 'server', x: 38, y: 12, w: 1, h: 4, solid: true, draw: drawServerRack },
+  { id: 'beanbag', x: 12, y: 19, w: 3, h: 3, solid: true, draw: drawBeanbag },
+  { id: 'lamp', x: 12, y: 1, w: 1, h: 1, solid: true, draw: drawFloorLamp },
+  { id: 'server', x: 24, y: 15, w: 1, h: 4, solid: true, draw: drawServerRack },
 ];
 
-// Plekken waar agents iets kunnen doen.
+export const diningChairs = [[17, 9], [20, 9], [17, 13], [20, 13], [15, 11], [22, 11]];
+export const deskChairs = [3, 7];
+const DOOR_X = 17;
+const WINDOW_X = 13;
+
+// Plekken waar agents iets kunnen doen. leisure = ontspanning (geen taak).
 export const activities = [
-  { id: 'sofa1', x: 7, y: 4, pose: 'sit', face: 'down', label: 'kijkt tv', emoji: '📺', dur: [8, 16] },
-  { id: 'sofa2', x: 10, y: 4, pose: 'sit', face: 'down', label: 'hangt op de bank', emoji: '🛋️', dur: [6, 14] },
-  { id: 'sofa3', x: 13, y: 4, pose: 'sit', face: 'down', label: 'kijkt tv', emoji: '📺', dur: [8, 16] },
-  { id: 'books', x: 2, y: 9, pose: 'stand', face: 'left', label: 'leest documentatie', emoji: '📖', dur: [6, 12] },
-  { id: 'plant', x: 3, y: 3, pose: 'stand', face: 'up', label: 'geeft de plant water', emoji: '🪴', dur: [3, 6] },
-  { id: 'plant2', x: 36, y: 22, pose: 'stand', face: 'right', label: 'praat tegen de plant', emoji: '🌱', dur: [3, 6] },
-  { id: 'coffee', x: 26, y: 3, pose: 'stand', face: 'up', label: 'zet koffie', emoji: '☕', dur: [4, 8] },
-  { id: 'stove', x: 31, y: 3, pose: 'stand', face: 'up', label: 'kookt iets', emoji: '🍳', dur: [6, 12] },
-  { id: 'fridge', x: 37, y: 3, pose: 'stand', face: 'up', label: 'zoekt een snack', emoji: '🧀', dur: [2, 5] },
-  { id: 'eat1', x: 28, y: 10, pose: 'sit', face: 'down', label: 'eet wat', emoji: '🍝', dur: [6, 12] },
-  { id: 'eat2', x: 31, y: 14, pose: 'sit', face: 'up', label: 'eet wat', emoji: '🥪', dur: [6, 12] },
-  { id: 'eat3', x: 25, y: 12, pose: 'sit', face: 'right', label: 'drinkt thee', emoji: '🍵', dur: [5, 10] },
-  { id: 'desk1', x: 3, y: 21, pose: 'sit', face: 'up', label: 'schrijft code', emoji: '💻', dur: [10, 20] },
-  { id: 'desk2', x: 7, y: 21, pose: 'sit', face: 'up', label: 'debugt een test', emoji: '🐛', dur: [8, 16] },
-  { id: 'nap', x: 19, y: 18, pose: 'sit', face: 'down', label: 'doet een power-nap', emoji: '💤', dur: [8, 14] },
-  { id: 'window', x: 20, y: 1, pose: 'stand', face: 'up', label: 'kijkt uit het raam', emoji: '🌤️', dur: [4, 8] },
-  { id: 'server', x: 37, y: 14, pose: 'stand', face: 'right', label: 'checkt de servers', emoji: '🖥️', dur: [4, 9] },
+  { id: 'sofa1', x: 4, y: 4, pose: 'sit', face: 'down', label: 'kijkt tv', emoji: '📺', dur: [8, 16], leisure: true },
+  { id: 'sofa2', x: 7, y: 4, pose: 'sit', face: 'down', label: 'hangt op de bank', emoji: '🛋️', dur: [6, 14], leisure: true },
+  { id: 'sofa3', x: 10, y: 4, pose: 'sit', face: 'down', label: 'kijkt tv', emoji: '📺', dur: [8, 16], leisure: true },
+  { id: 'nap', x: 13, y: 18, pose: 'sit', face: 'down', label: 'doet een power-nap', emoji: '💤', dur: [8, 14], leisure: true },
+  { id: 'window', x: 14, y: 1, pose: 'stand', face: 'up', label: 'kijkt uit het raam', emoji: '🌤️', dur: [4, 8], leisure: true },
+  { id: 'fridge', x: 23, y: 3, pose: 'stand', face: 'up', label: 'zoekt een snack', emoji: '🧀', dur: [2, 5], leisure: true },
+  { id: 'books', x: 2, y: 8, pose: 'stand', face: 'left', label: 'leest', emoji: '📖', dur: [6, 12] },
+  { id: 'plant', x: 2, y: 3, pose: 'stand', face: 'up', label: 'geeft de plant water', emoji: '🪴', dur: [3, 6] },
+  { id: 'plant2', x: 22, y: 22, pose: 'stand', face: 'right', label: 'geeft de plant water', emoji: '🌱', dur: [3, 6] },
+  { id: 'coffee', x: 16, y: 3, pose: 'stand', face: 'up', label: 'zet koffie', emoji: '☕', dur: [4, 8] },
+  { id: 'stove', x: 20, y: 3, pose: 'stand', face: 'up', label: 'kookt', emoji: '🍳', dur: [6, 12] },
+  { id: 'eat1', x: 17, y: 9, pose: 'sit', face: 'down', label: 'zit aan tafel', emoji: '📝', dur: [6, 12] },
+  { id: 'eat2', x: 20, y: 13, pose: 'sit', face: 'up', label: 'zit aan tafel', emoji: '📝', dur: [6, 12] },
+  { id: 'eat3', x: 15, y: 11, pose: 'sit', face: 'right', label: 'zit aan tafel', emoji: '🍵', dur: [5, 10] },
+  { id: 'desk1', x: 3, y: 21, pose: 'sit', face: 'up', label: 'werkt achter de pc', emoji: '💻', dur: [10, 18] },
+  { id: 'desk2', x: 7, y: 21, pose: 'sit', face: 'up', label: 'werkt achter de pc', emoji: '💻', dur: [10, 18] },
+  { id: 'server', x: 23, y: 17, pose: 'stand', face: 'right', label: 'checkt de servers', emoji: '🖥️', dur: [4, 9] },
 ];
+
+// Plekken waar taken uitgevoerd worden.
+export const places = {
+  bureau: { label: 'Bureau', spots: ['desk1', 'desk2'], emoji: '💻' },
+  tafel: { label: 'Eettafel', spots: ['eat1', 'eat2', 'eat3'], emoji: '📝' },
+  boeken: { label: 'Boekenkast', spots: ['books'], emoji: '📖' },
+  server: { label: 'Serverkast', spots: ['server'], emoji: '🖥️' },
+  keuken: { label: 'Keuken', spots: ['coffee', 'stove'], emoji: '🍳' },
+  planten: { label: 'Planten', spots: ['plant', 'plant2'], emoji: '🪴' },
+};
 
 export function buildGrid() {
   const walkable = new Uint8Array(COLS * ROWS);
@@ -93,21 +108,23 @@ export function drawWalls(ctx, sky) {
   ctx.fillRect(WIDTH - 4, 0, 4, HEIGHT);
 
   // ramen in de bovenmuur
-  drawWindow(ctx, 17 * T, 2, 6 * T, T - 4, sky);
+  drawWindow(ctx, WINDOW_X * T, 2, 3 * T, T - 4, sky);
+  drawWindow(ctx, 5 * T, 2, 5 * T, T - 4, sky);
   // raam in rechtermuur
-  drawWindow(ctx, WIDTH - T + 2, 18 * T, T - 4, 3 * T, sky);
+  drawWindow(ctx, WIDTH - T + 2, 8 * T, T - 4, 3 * T, sky);
+  drawWindow(ctx, 2, 14 * T, T - 4, 3 * T, sky);
 
   // deur in ondermuur
   ctx.fillStyle = '#8a5a35';
-  ctx.fillRect(22 * T, HEIGHT - T, 3 * T, T);
+  ctx.fillRect(DOOR_X * T, HEIGHT - T, 3 * T, T);
   ctx.fillStyle = '#6c4426';
-  ctx.fillRect(22 * T + 3, HEIGHT - T + 3, 3 * T - 6, T - 6);
+  ctx.fillRect(DOOR_X * T + 3, HEIGHT - T + 3, 3 * T - 6, T - 6);
   ctx.fillStyle = '#e8c36a';
   ctx.beginPath();
-  ctx.arc(24.5 * T, HEIGHT - T / 2, 2.5, 0, Math.PI * 2);
+  ctx.arc((DOOR_X + 2.5) * T, HEIGHT - T / 2, 2.5, 0, Math.PI * 2);
   ctx.fill();
   // deurmat
-  roundRect(ctx, 22 * T + 4, HEIGHT - 2 * T + 4, 3 * T - 8, T - 6, 4, '#7d6b55');
+  roundRect(ctx, DOOR_X * T + 4, HEIGHT - 2 * T + 4, 3 * T - 8, T - 6, 4, '#7d6b55');
 }
 
 function drawWindow(ctx, x, y, w, h, sky) {
@@ -241,24 +258,24 @@ function drawCounter(ctx, x, y, w, h) {
   ctx.fillStyle = '#d9d2c5';
   ctx.fillRect(x, y + h - 6, w, 6);
   // koffiemachine
-  roundRect(ctx, x + 1 * T + 4, y + 6, 26, 26, 4, '#2c2c34');
+  roundRect(ctx, x + 1 * T - 2, y + 6, 26, 26, 4, '#2c2c34');
   ctx.fillStyle = '#e05252';
-  ctx.beginPath(); ctx.arc(x + 1 * T + 24, y + 12, 2.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 1 * T + 18, y + 12, 2.5, 0, Math.PI * 2); ctx.fill();
   // spoelbak
-  roundRect(ctx, x + 4 * T, y + 8, 50, 26, 6, '#b8c0cc');
-  roundRect(ctx, x + 4 * T + 4, y + 12, 42, 18, 4, '#9aa3b2');
+  roundRect(ctx, x + 2.6 * T, y + 8, 50, 26, 6, '#b8c0cc');
+  roundRect(ctx, x + 2.6 * T + 4, y + 12, 42, 18, 4, '#9aa3b2');
   // kookplaat
-  roundRect(ctx, x + 6.5 * T, y + 4, 2 * T, 36, 4, '#22232a');
+  roundRect(ctx, x + 4.5 * T, y + 4, 2 * T, 36, 4, '#22232a');
   for (const [ox, oy] of [[12, 12], [36, 12], [12, 30], [36, 30]]) {
     ctx.strokeStyle = '#555'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(x + 6.5 * T + ox, y + oy - 2, 7, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + 4.5 * T + ox, y + oy - 2, 7, 0, Math.PI * 2); ctx.stroke();
   }
   // fruitschaal
   ctx.fillStyle = '#c9b48a';
-  ctx.beginPath(); ctx.arc(x + 10 * T, y + h / 2, 12, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 7.2 * T, y + h / 2, 12, 0, Math.PI * 2); ctx.fill();
   for (const [ox, oy, c] of [[-4, -3, '#e94f3f'], [4, -2, '#f2c240'], [0, 4, '#7cc04a']]) {
     ctx.fillStyle = c;
-    ctx.beginPath(); ctx.arc(x + 10 * T + ox, y + h / 2 + oy, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + 7.2 * T + ox, y + h / 2 + oy, 5, 0, Math.PI * 2); ctx.fill();
   }
 }
 
@@ -276,7 +293,7 @@ function drawFridge(ctx, x, y, w, h) {
 function drawDiningTable(ctx, x, y, w, h) {
   // stoelen
   const chair = (cx, cy) => roundRect(ctx, cx - 9, cy - 9, 18, 18, 5, '#8d5f3b');
-  for (const [tx, ty] of [[28, 10], [31, 10], [28, 14], [31, 14], [25, 12], [33, 12]]) {
+  for (const [tx, ty] of diningChairs) {
     chair(tx * T + T / 2, ty * T + T / 2);
   }
   shadow(ctx, x, y, w, h, 10);
@@ -293,14 +310,14 @@ function drawDiningTable(ctx, x, y, w, h) {
 
 function drawDesk(ctx, x, y, w, h, t) {
   // stoelen
-  for (const cx of [3, 7]) {
+  for (const cx of deskChairs) {
     ctx.fillStyle = '#30333f';
-    ctx.beginPath(); ctx.arc(cx * T + T / 2, 21 * T + T / 2 + 2, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx * T + T / 2, (y / T + h / T) * T + T / 2 + 2, 11, 0, Math.PI * 2); ctx.fill();
   }
   shadow(ctx, x, y, w, h, 4);
   roundRect(ctx, x, y, w, h, 4, '#e3e0d8');
   // twee monitoren
-  for (const mx of [3, 7]) {
+  for (const mx of deskChairs) {
     const cx = mx * T + T / 2;
     roundRect(ctx, cx - 26, y + 6, 52, 12, 3, '#1d1f27');
     const blink = Math.sin(t * 3 + mx) > 0 ? '#6ee7a0' : '#4ac3ff';
@@ -352,9 +369,9 @@ function drawServerRack(ctx, x, y, w, h, t) {
 
 // Lichtpunten voor 's avonds (in px).
 export const lights = [
-  { x: 15.5 * T, y: 1.5 * T, r: 180, color: '255, 214, 150' },
+  { x: 12.5 * T, y: 1.5 * T, r: 170, color: '255, 214, 150' },
   { x: 7.5 * T, y: 19.5 * T, r: 110, color: '255, 200, 120' },
-  { x: 10 * T, y: 13.5 * T, r: 120, color: '140, 180, 255' },
-  { x: 29.5 * T, y: 12.5 * T, r: 170, color: '255, 214, 150' },
-  { x: 30 * T, y: 3 * T, r: 150, color: '255, 230, 190' },
+  { x: 7.5 * T, y: 11.5 * T, r: 110, color: '140, 180, 255' },
+  { x: 19 * T, y: 11.5 * T, r: 150, color: '255, 214, 150' },
+  { x: 19 * T, y: 3 * T, r: 130, color: '255, 230, 190' },
 ];
