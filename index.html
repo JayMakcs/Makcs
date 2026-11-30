@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent Woonkamer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◆</span>
+      <h1>Agent Woonkamer</h1>
+    </div>
+    <div class="controls">
+      <span class="clock" id="clock">08:00</span>
+      <button id="btn-pause" type="button" title="Pauzeren (spatie)">⏸ Pauze</button>
+      <button id="btn-speed" type="button" title="Snelheid wisselen">1×</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage">
+      <canvas id="room" aria-label="Woonkamer met vier agents"></canvas>
+      <div class="tooltip" id="tooltip" hidden></div>
+    </section>
+
+    <aside class="sidebar">
+      <h2>Bewoners</h2>
+      <ul class="agent-list" id="agent-list"></ul>
+      <p class="hint">Klik op een agent of een kaart om die te markeren. Spatie = pauze.</p>
+    </aside>
+  </main>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
