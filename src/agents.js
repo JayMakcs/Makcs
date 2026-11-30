@@ -96,13 +96,16 @@ export class Agent {
     const taken = new Set(world.agents.filter((a) => a !== this && a.activity).map((a) => a.activity.id));
     const freeSpots = (place) => places[place].spots.filter((id) => !taken.has(id));
 
-    // 1. Een open taak oppakken (taken van de gebruiker gaan voor).
-    const open = world.board.open.filter((t) => freeSpots(t.place).length);
-    const wantsWork = open.some((t) => t.byUser) || Math.random() < 0.7;
+    // 1. Een open taak oppakken. Opdrachten van de gebruiker gaan voor,
+    //    en een taak voor een specifieke agent pakt alleen die agent op.
+    let open = world.board.open.filter((t) => (!t.assignee || t.assignee === this) && freeSpots(t.place).length);
+    const urgent = open.filter((t) => t.byUser);
+    if (urgent.length) open = urgent;
+    const wantsWork = urgent.length > 0 || Math.random() < 0.7;
     if (open.length && wantsWork) {
       const scored = open.map((t) => {
         const like = Math.max(...places[t.place].spots.map((id) => this.likes[id] ?? 1));
-        return { t, w: (t.byUser ? 20 : 1) * like };
+        return { t, w: (t.assignee === this ? 50 : 1) * like };
       });
       const task = weighted(scored).t;
       for (const id of freeSpots(task.place)) {
@@ -110,6 +113,7 @@ export class Agent {
         if (this.goTo(act)) {
           this.task = task;
           world.board.claim(task, this);
+          if (task.byUser) this.say(pick(['Komt goed!', 'Ik pak het op!', 'Doe ik!', 'Is goed, baas.', 'Op het lijstje!']), 2.2);
           return;
         }
       }
@@ -126,6 +130,21 @@ export class Agent {
       options.splice(options.indexOf(o), 1);
     }
     this.wander();
+  }
+
+  // Stopt met pauzeren zodat een nieuwe opdracht meteen opgepakt kan worden.
+  interrupt(world) {
+    if (this.task?.byUser) return false; // een eerdere opdracht van jou maakt hij eerst af
+    if (this.task) {
+      world.board.release(this.task); // voorbeeldtaak terug naar "Open"
+      this.task = null;
+    }
+    if (this.activity) this.lastActivity = this.activity;
+    this.activity = null;
+    this.path = [];
+    this.state = 'idle';
+    this.timer = 0.2 + Math.random() * 0.4;
+    return true;
   }
 
   goTo(act) {

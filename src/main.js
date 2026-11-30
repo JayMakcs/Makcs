@@ -1,6 +1,8 @@
 import { WIDTH, HEIGHT, buildGrid, drawFloor, drawWalls, drawFurniture, lights } from './room.js';
 import { Agent } from './agents.js';
 import { TaskBoard, places } from './tasks.js';
+import { PushToTalk, voiceSupported } from './voice.js';
+import { parseSpeech } from './commands.js';
 
 const AGENTS = [
   { name: 'Ada', role: 'Planner', color: '#d9534f', light: '#f0a3a0', accent: '#ffe08a', likes: { window: 3, plant: 3, eat3: 2 } },
@@ -113,7 +115,7 @@ document.getElementById('task-form').addEventListener('submit', (e) => {
   const input = document.getElementById('task-title');
   const title = input.value.trim();
   if (!title) return;
-  world.board.add(title, placeSelect.value, true);
+  giveOrder({ title, place: placeSelect.value, assignee: null });
   input.value = '';
 });
 
@@ -123,6 +125,7 @@ const placeLabel = (key) => `${places[key].emoji} ${places[key].label}`;
 function renderTask(t) {
   const cls = ['task', t.byUser ? 'user' : '', t.status === 'klaar' ? 'done' : ''].join(' ');
   let meta = placeLabel(t.place);
+  if (t.status === 'open' && t.assignee) meta = `voor ${who(t.assignee)} · ${meta}`;
   if (t.status === 'bezig') meta = `${who(t.agent)} · ${meta}`;
   if (t.status === 'klaar') meta = `${who(t.agent)} · ${t.doneAt}`;
   const bar = t.status === 'bezig'
@@ -162,6 +165,80 @@ function updateSidebar() {
   }
   clockEl.textContent = world.clock();
 }
+
+// Nieuwe opdracht: op het bord zetten en meteen iemand van de bank halen.
+// Een agent die net is vrijgemaakt voor een opdracht, sla je over bij de volgende.
+const reserved = new Set();
+function giveOrder({ title, place, assignee }) {
+  const task = world.board.add(title, place, true, assignee);
+  if (assignee) {
+    assignee.interrupt(world);
+  } else {
+    const dist = (a) => Math.hypot(a.x - 13, a.y - 13);
+    const candidate = world.agents
+      .filter((a) => !a.task?.byUser && !reserved.has(a))
+      .sort((a, b) => Boolean(a.task) - Boolean(b.task) || dist(a) - dist(b))[0];
+    if (candidate && candidate.interrupt(world)) {
+      reserved.add(candidate);
+      setTimeout(() => reserved.delete(candidate), 1500);
+    }
+  }
+  return task;
+}
+
+// ---------- push-to-talk (houd T ingedrukt) ----------
+const mic = document.getElementById('mic');
+const micText = document.getElementById('mic-text');
+const micBtn = document.getElementById('mic-btn');
+const IDLE_HTML = micText.innerHTML;
+let micResetTimer = null;
+
+function micState(state, html) {
+  clearTimeout(micResetTimer);
+  mic.className = `mic ${state}`;
+  micText.innerHTML = html;
+  if (state === 'result' || state === 'error') {
+    micResetTimer = setTimeout(() => micState('', IDLE_HTML), state === 'error' ? 5000 : 4000);
+  }
+}
+
+const ptt = new PushToTalk({
+  onStart: () => micState('listening', 'Ik luister… laat <kbd>T</kbd> los als je klaar bent'),
+  onInterim: (text) => micState('listening', `“${esc(text)}”`),
+  onError: (msg) => micState('error', esc(msg)),
+  onResult: (text) => {
+    if (mic.classList.contains('error')) return;
+    if (!text) return micState('error', 'Ik hoorde niets. Probeer het nog eens.');
+    const orders = parseSpeech(text, world.agents);
+    if (!orders.length) return micState('error', `“${esc(text)}” — daar kon ik geen taak van maken.`);
+    orders.forEach(giveOrder);
+    const summary = orders.map((o) => `${esc(o.title)}${o.assignee ? ` → ${o.assignee.name}` : ''}`).join(' · ');
+    micState('result', `✓ ${orders.length === 1 ? 'Taak' : `${orders.length} taken`}: ${summary}`);
+  },
+});
+
+if (!voiceSupported) {
+  micState('', 'Spraak werkt niet in deze browser (gebruik Chrome, Edge of Safari)');
+  micBtn.disabled = true;
+}
+
+const isTyping = (el) => ['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName);
+window.addEventListener('keydown', (e) => {
+  if (e.code !== 'KeyT' || e.repeat || isTyping(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault();
+  ptt.start();
+});
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'KeyT') ptt.stop();
+});
+window.addEventListener('blur', () => ptt.stop());
+micBtn.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  micBtn.setPointerCapture(e.pointerId);
+  ptt.start();
+});
+micBtn.addEventListener('pointerup', () => ptt.stop());
+micBtn.addEventListener('pointercancel', () => ptt.stop());
 
 function select(agent) {
   selected = selected === agent ? null : agent;

@@ -29,8 +29,8 @@ export class TaskBoard {
     for (let i = 0; i < 5; i++) this.addRandom();
   }
 
-  add(title, place, byUser = false) {
-    const task = { id: nextId++, title, place, status: 'open', agent: null, byUser, doneAt: null };
+  add(title, place, byUser = false, assignee = null) {
+    const task = { id: nextId++, title, place, status: 'open', agent: null, assignee, byUser, doneAt: null };
     this.tasks.push(task);
     this.version++;
     return task;

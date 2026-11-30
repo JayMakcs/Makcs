@@ -19,12 +19,18 @@ Open daarna http://localhost:8000. Rechtstreeks openen via `file://` werkt niet,
 
 - `src/room.js`: indeling van de kamer (meubels, activiteitsplekken) en het tekenen ervan
 - `src/pathfinding.js`: A*-padzoeken over een tegelgrid, zodat agents om meubels heen lopen
+- `src/voice.js`: push-to-talk met de spraakherkenning van de browser
+- `src/commands.js`: zet gesproken tekst om in taken (trefwoorden, geen AI)
 - `src/tasks.js`: het takenbord (voorbeeldtaken, oppakken, afronden)
 - `src/agents.js`: gedrag van de agents (kiezen, lopen, activiteit, praatwolkjes) en hun uiterlijk
 - `src/main.js`: game-loop, dag/nacht-cyclus, de strook rechts en bediening
 
 ## Bediening
 
+- **Houd `T` ingedrukt** (of de 🎙-knop) en spreek een opdracht in; bij loslaten stopt de microfoon en worden het taken.
+  Noem je een naam ("Bram, fix de bug in het loginscherm"), dan doet die agent het. Meerdere opdrachten kan ook:
+  "Cleo zoek uit hoe caching werkt en Dex check de servers". De plek (bureau, keuken, …) volgt uit de woorden.
+  Werkt in Chrome, Edge en Safari, via https of localhost. Kost geen API-credits.
 - Voeg zelf een taak toe via "Nieuwe taak"; die gaat voor op de voorbeeldtaken
 - Klik op een agent of een kaart in het zijpaneel om die te markeren
 - Pauze-knop of spatiebalk om te pauzeren, snelheidsknop voor 1×/2×/4×
