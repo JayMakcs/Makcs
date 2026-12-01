@@ -49,7 +49,7 @@ export class CommandCenter {
         pill: q('.pill'), now: q('.now-text'), bar: q('.bar span'), barWrap: q('.bar'),
         queue: q('.queue'), queueCount: q('.queue-count'),
         done: q('.stat-done'), handoff: q('.stat-handoff'),
-        handoffs: 0, queueKey: '',
+        handoffs: 0, queueKey: null,
       };
     });
 

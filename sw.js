@@ -1,6 +1,6 @@
 // Service worker: maakt de app installeerbaar, werkt offline en toont meldingen.
 // Verhoog VERSION als je bestanden wijzigt die offline beschikbaar moeten zijn.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `kantoor-${VERSION}`;
 const FILES = [
   './',

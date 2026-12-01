@@ -28,6 +28,15 @@ body {
 
 [hidden] { display: none !important; }
 
+/* geen zichtbare scrollbalken (scrollen met muis, trackpad of vinger blijft werken) */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+
+/* op een groot scherm past alles precies in beeld, dus de pagina zelf scrollt niet */
+@media (min-width: 1201px) {
+  body { height: 100vh; height: 100dvh; overflow: hidden; }
+}
+
 button, input {
   font: inherit;
   font-size: 13px;
@@ -81,7 +90,6 @@ main { flex: 1; min-height: 0; display: flex; }
   align-items: center;
   justify-content: center;
   padding: 20px;
-  height: calc(100vh - 56px);
 }
 
 canvas {
@@ -114,7 +122,6 @@ canvas {
     "order feed";
   gap: 14px;
   padding: 16px;
-  height: calc(100vh - 56px);
 }
 
 .panel {
