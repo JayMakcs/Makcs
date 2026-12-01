@@ -18,7 +18,7 @@ const btnSpeed = document.getElementById('btn-speed');
 const startHour = Number(new URLSearchParams(location.search).get('tijd'));
 
 const grid = buildGrid();
-const starts = [{ x: 5, y: 10 }, { x: 13, y: 9 }, { x: 17, y: 11 }, { x: 9, y: 11 }, { x: 24, y: 11 }];
+const starts = [{ x: 5, y: 11 }, { x: 13, y: 16 }, { x: 18, y: 12 }, { x: 7, y: 15 }, { x: 22, y: 13 }];
 
 const world = {
   agents: TEAM.map((m, i) => new Agent(m, grid, starts[i])),

@@ -1,8 +1,8 @@
 // Indeling en tekenwerk van het kantoor (bovenaanzicht). Alles in tegels (T px per tegel).
 
 export const T = 24;
-export const COLS = 30;
-export const ROWS = 22;
+export const COLS = 28;
+export const ROWS = 28;
 export const WIDTH = COLS * T;
 export const HEIGHT = ROWS * T;
 
@@ -10,9 +10,9 @@ export const HEIGHT = ROWS * T;
 const zones = [
   { x: 1, y: 1, w: 9, h: 7, color: 'rgba(63, 127, 214, .13)', label: 'Sales' },
   { x: 10, y: 1, w: 9, h: 7, color: 'rgba(63, 158, 107, .13)', label: 'Marketing & Recruitment' },
-  { x: 20, y: 1, w: 9, h: 9, color: 'rgba(217, 150, 43, .13)', label: 'Vergaderruimte' },
-  { x: 21, y: 12, w: 8, h: 9, color: 'rgba(217, 83, 79, .13)', label: 'Meldingen' },
-  { x: 1, y: 14, w: 14, h: 7, color: 'rgba(138, 91, 214, .11)', label: 'Lounge & koffie', top: true },
+  { x: 20, y: 1, w: 7, h: 9, color: 'rgba(217, 150, 43, .13)', label: 'Vergaderruimte' },
+  { x: 20, y: 16, w: 7, h: 11, color: 'rgba(217, 83, 79, .13)', label: 'Meldingen' },
+  { x: 1, y: 18, w: 14, h: 9, color: 'rgba(138, 91, 214, .11)', label: 'Lounge & koffie', top: true },
 ];
 
 // Bureaus: wie er zit, en waar de stoel staat.
@@ -21,26 +21,28 @@ const desks = [
   { id: 'deskMax', x: 6, y: 2, owner: 'Max', color: '#3f7fd6' },
   { id: 'deskSem', x: 11, y: 2, owner: 'Sem', color: '#c2477a' },
   { id: 'deskTom', x: 15, y: 2, owner: 'Tom', color: '#3f9e6b' },
-  { id: 'deskPim', x: 23, y: 15, owner: 'Pim', color: '#d9534f' },
+  { id: 'deskPim', x: 21, y: 20, owner: 'Pim', color: '#d9534f' },
 ];
 
 // Meubels: solid = agents kunnen er niet doorheen lopen.
 export const furniture = [
+  { id: 'rug', x: 8, y: 10, w: 9, h: 5, solid: false, draw: drawRug },
   ...desks.map((d) => ({ id: d.id, x: d.x, y: d.y, w: 3, h: 2, solid: true, draw: (ctx, x, y, w, h, t) => drawDesk(ctx, x, y, w, h, t, d) })),
   { id: 'glass', x: 19, y: 1, w: 1, h: 5, solid: true, draw: drawGlass },
-  { id: 'meetTable', x: 22, y: 3, w: 5, h: 2, solid: true, draw: drawMeetingTable },
-  { id: 'sofa', x: 2, y: 19, w: 6, h: 2, solid: true, draw: drawSofa },
-  { id: 'lowTable', x: 3, y: 15, w: 4, h: 2, solid: true, draw: drawLowTable },
-  { id: 'counter', x: 9, y: 19, w: 4, h: 2, solid: true, draw: drawCounter },
-  { id: 'cooler', x: 14, y: 19, w: 1, h: 2, solid: true, draw: drawCooler },
-  { id: 'server', x: 28, y: 12, w: 1, h: 4, solid: true, draw: drawServerRack },
+  { id: 'meetTable', x: 21, y: 3, w: 5, h: 2, solid: true, draw: drawMeetingTable },
+  { id: 'sofa', x: 2, y: 25, w: 6, h: 2, solid: true, draw: drawSofa },
+  { id: 'lowTable', x: 3, y: 20, w: 4, h: 2, solid: true, draw: drawLowTable },
+  { id: 'counter', x: 9, y: 25, w: 4, h: 2, solid: true, draw: drawCounter },
+  { id: 'cooler', x: 14, y: 25, w: 1, h: 2, solid: true, draw: drawCooler },
+  { id: 'server', x: 26, y: 17, w: 1, h: 4, solid: true, draw: drawServerRack },
   { id: 'plantA', x: 1, y: 8, w: 2, h: 2, solid: true, draw: drawPlant },
-  { id: 'plantB', x: 27, y: 7, w: 2, h: 2, solid: true, draw: drawPlant },
-  { id: 'plantC', x: 19, y: 19, w: 2, h: 2, solid: true, draw: drawPlant },
+  { id: 'plantB', x: 25, y: 7, w: 2, h: 2, solid: true, draw: drawPlant },
+  { id: 'plantC', x: 18, y: 25, w: 2, h: 2, solid: true, draw: drawPlant },
+  { id: 'plantD', x: 17, y: 8, w: 2, h: 2, solid: true, draw: drawPlant },
 ];
 
-const meetChairs = [[23, 2], [25, 2], [23, 5], [25, 5], [21, 3], [27, 4]];
-const DOOR_X = 16;
+const meetChairs = [[22, 2], [24, 2], [22, 5], [24, 5], [20, 3], [26, 4]];
+const DOOR_X = 15;
 
 // Plekken waar agents iets doen. leisure = pauze (geen taak).
 export const activities = [
@@ -49,25 +51,26 @@ export const activities = [
   { id: 'deskMax', x: 7, y: 4, pose: 'sit', face: 'up', label: 'werkt aan zijn bureau', dur: [10, 18] },
   { id: 'deskSem', x: 12, y: 4, pose: 'sit', face: 'up', label: 'werkt aan zijn bureau', dur: [10, 18] },
   { id: 'deskTom', x: 16, y: 4, pose: 'sit', face: 'up', label: 'werkt aan zijn bureau', dur: [10, 18] },
-  { id: 'deskPim', x: 24, y: 17, pose: 'sit', face: 'up', label: 'zit achter de meldingenconsole', dur: [8, 14] },
+  { id: 'deskPim', x: 22, y: 22, pose: 'sit', face: 'up', label: 'zit achter de meldingenconsole', dur: [8, 14] },
   // vergadertafel
-  { id: 'meet1', x: 23, y: 2, pose: 'sit', face: 'down', label: 'zit in de vergaderruimte', dur: [10, 16] },
-  { id: 'meet2', x: 25, y: 2, pose: 'sit', face: 'down', label: 'zit in de vergaderruimte', dur: [10, 16] },
-  { id: 'meet3', x: 23, y: 5, pose: 'sit', face: 'up', label: 'zit in de vergaderruimte', dur: [10, 16] },
-  { id: 'meet4', x: 25, y: 5, pose: 'sit', face: 'up', label: 'zit in de vergaderruimte', dur: [10, 16] },
+  { id: 'meet1', x: 22, y: 2, pose: 'sit', face: 'down', label: 'zit in de vergaderruimte', dur: [10, 16] },
+  { id: 'meet2', x: 24, y: 2, pose: 'sit', face: 'down', label: 'zit in de vergaderruimte', dur: [10, 16] },
+  { id: 'meet3', x: 22, y: 5, pose: 'sit', face: 'up', label: 'zit in de vergaderruimte', dur: [10, 16] },
+  { id: 'meet4', x: 24, y: 5, pose: 'sit', face: 'up', label: 'zit in de vergaderruimte', dur: [10, 16] },
   // meldingenhoek
-  { id: 'server', x: 27, y: 13, pose: 'stand', face: 'right', label: 'checkt de meldingenserver', dur: [5, 9] },
+  { id: 'server', x: 25, y: 18, pose: 'stand', face: 'right', label: 'checkt de meldingenserver', dur: [5, 9] },
   // klusjes
-  { id: 'coffee1', x: 10, y: 18, pose: 'stand', face: 'down', label: 'zet koffie', dur: [4, 8] },
-  { id: 'coffee2', x: 12, y: 18, pose: 'stand', face: 'down', label: 'zet koffie', dur: [4, 8] },
+  { id: 'coffee1', x: 10, y: 24, pose: 'stand', face: 'down', label: 'zet koffie', dur: [4, 8] },
+  { id: 'coffee2', x: 12, y: 24, pose: 'stand', face: 'down', label: 'zet koffie', dur: [4, 8] },
   { id: 'plantA', x: 3, y: 9, pose: 'stand', face: 'left', label: 'geeft de plant water', dur: [3, 6] },
-  { id: 'plantB', x: 26, y: 8, pose: 'stand', face: 'right', label: 'geeft de plant water', dur: [3, 6] },
+  { id: 'plantB', x: 24, y: 8, pose: 'stand', face: 'right', label: 'geeft de plant water', dur: [3, 6] },
   // pauze
-  { id: 'sofa1', x: 3, y: 18, pose: 'sit', face: 'up', label: 'zit op de bank', dur: [6, 12], leisure: true },
-  { id: 'sofa2', x: 5, y: 18, pose: 'sit', face: 'up', label: 'zit op de bank', dur: [6, 12], leisure: true },
-  { id: 'sofa3', x: 7, y: 18, pose: 'sit', face: 'up', label: 'zit op de bank', dur: [6, 12], leisure: true },
-  { id: 'cooler', x: 14, y: 18, pose: 'stand', face: 'down', label: 'haalt water', dur: [3, 6], leisure: true },
+  { id: 'sofa1', x: 3, y: 24, pose: 'sit', face: 'up', label: 'zit op de bank', dur: [6, 12], leisure: true },
+  { id: 'sofa2', x: 5, y: 24, pose: 'sit', face: 'up', label: 'zit op de bank', dur: [6, 12], leisure: true },
+  { id: 'sofa3', x: 7, y: 24, pose: 'sit', face: 'up', label: 'zit op de bank', dur: [6, 12], leisure: true },
+  { id: 'cooler', x: 14, y: 24, pose: 'stand', face: 'down', label: 'haalt water', dur: [3, 6], leisure: true },
   { id: 'window', x: 14, y: 1, pose: 'stand', face: 'up', label: 'kijkt uit het raam', dur: [4, 8], leisure: true },
+  { id: 'rug', x: 12, y: 12, pose: 'stand', face: 'down', label: 'staat even op het plein', dur: [3, 6], leisure: true },
 ];
 
 // Plekken waar taken uitgevoerd worden, per vak (en een paar klusjes).
@@ -133,14 +136,14 @@ export function drawWalls(ctx, sky) {
   // ramen
   drawWindow(ctx, 2 * T, 2, 7 * T, T - 4, sky);
   drawWindow(ctx, 11 * T, 2, 7 * T, T - 4, sky);
-  drawWindow(ctx, 2, 11 * T, T - 4, 5 * T, sky);
+  drawWindow(ctx, 2, 12 * T, T - 4, 5 * T, sky);
   drawWindow(ctx, WIDTH - T + 2, 2 * T, T - 4, 5 * T, sky);
 
   // whiteboard in de vergaderruimte
-  roundRect(ctx, 21 * T, 3, 7 * T, T - 6, 2, '#f7f7f4');
+  roundRect(ctx, 20.5 * T, 3, 6 * T, T - 6, 2, '#f7f7f4');
   ctx.strokeStyle = '#3f7fd6'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(21.4 * T, 14); ctx.lineTo(23 * T, 9); ctx.lineTo(24.5 * T, 13); ctx.lineTo(26 * T, 7); ctx.stroke();
-  ctx.fillStyle = '#c2477a'; ctx.fillRect(26.6 * T, 7, 14, 8);
+  ctx.beginPath(); ctx.moveTo(20.9 * T, 14); ctx.lineTo(22.3 * T, 9); ctx.lineTo(23.6 * T, 13); ctx.lineTo(25 * T, 7); ctx.stroke();
+  ctx.fillStyle = '#c2477a'; ctx.fillRect(25.6 * T, 7, 14, 8);
 
   // deur
   ctx.fillStyle = '#8a5a35';
@@ -154,7 +157,7 @@ export function drawWalls(ctx, sky) {
 
 // Scherm op de muur van de meldingenhoek dat oplicht als Pim iets meldt.
 export function drawNotificationWall(ctx, pulse, count) {
-  const x = 21.5 * T;
+  const x = 20.5 * T;
   const y = HEIGHT - T + 2;
   const w = 6 * T;
   const h = T - 4;
@@ -229,6 +232,19 @@ function drawDesk(ctx, x, y, w, h, t, desk) {
   // mok
   ctx.fillStyle = '#fff';
   ctx.beginPath(); ctx.arc(x + w - 9, y + 27, 4, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawRug(ctx, x, y, w, h) {
+  roundRect(ctx, x, y, w, h, 18, '#4a5578');
+  roundRect(ctx, x + 8, y + 8, w - 16, h - 16, 12, null, 'rgba(244, 184, 96, .7)');
+  ctx.font = '700 22px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(244, 184, 96, .85)';
+  ctx.fillText('◆', x + w / 2, y + h / 2 - 8);
+  ctx.font = '700 10px system-ui, sans-serif';
+  ctx.fillStyle = 'rgba(233, 234, 240, .75)';
+  ctx.fillText('AGENT KANTOOR', x + w / 2, y + h / 2 + 14);
 }
 
 function drawGlass(ctx, x, y, w, h) {
@@ -328,6 +344,7 @@ export const lights = [
   { x: 5.5 * T, y: 3 * T, r: 150, color: '255, 214, 150' },
   { x: 14.5 * T, y: 3 * T, r: 150, color: '255, 214, 150' },
   { x: 24.5 * T, y: 4 * T, r: 150, color: '255, 230, 190' },
-  { x: 25 * T, y: 16 * T, r: 140, color: '255, 140, 130' },
-  { x: 7 * T, y: 17 * T, r: 160, color: '255, 200, 120' },
+  { x: 23 * T, y: 21 * T, r: 150, color: '255, 140, 130' },
+  { x: 7 * T, y: 22 * T, r: 170, color: '255, 200, 120' },
+  { x: 12.5 * T, y: 12.5 * T, r: 140, color: '255, 225, 180' },
 ];
