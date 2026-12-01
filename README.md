@@ -45,7 +45,7 @@ python3 -m http.server 8000
 
 Open daarna http://localhost:8000. Rechtstreeks openen via `file://` werkt niet, omdat browsers dan geen ES-modules laden.
 
-Starttijd aanpassen kan met `?tijd=20` (uur), handig om het kantoor 's avonds te zien.
+De klok rechtsboven is de echte tijd op je apparaat. 's Avonds en 's nachts wordt het kantoor donker en gaan de lampen aan.
 
 ## Wat zit erin
 
@@ -74,5 +74,4 @@ Na een wijziging aan de bestanden: verhoog `VERSION` in `sw.js`, zodat telefoons
 
 ## Bediening
 
-- Pauze-knop of spatiebalk om te pauzeren, snelheidsknop voor 1×/2×/4×
-- 1 echte seconde is 4 minuten kantoortijd
+- Pauze-knop of spatiebalk om te pauzeren, snelheidsknop voor 1×/2×/4× (de agents werken dan sneller; de klok blijft gewoon de echte tijd)

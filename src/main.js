@@ -14,8 +14,6 @@ const clockEl = document.getElementById('clock');
 const btnPause = document.getElementById('btn-pause');
 const btnSpeed = document.getElementById('btn-speed');
 
-// Starttijd via ?tijd=22 (uur), handig om de avond te bekijken.
-const startHour = Number(new URLSearchParams(location.search).get('tijd'));
 
 const grid = buildGrid();
 const starts = [{ x: 5, y: 11 }, { x: 13, y: 16 }, { x: 18, y: 12 }, { x: 7, y: 15 }, { x: 22, y: 13 }];
@@ -24,11 +22,9 @@ const world = {
   agents: TEAM.map((m, i) => new Agent(m, grid, starts[i])),
   board: new TaskBoard(),
   darkness: 0,
-  minutes: (Number.isFinite(startHour) && startHour > 0 ? startHour : 8) * 60,
+  // De klok is gewoon de echte tijd op je apparaat.
   clock() {
-    const h = Math.floor(this.minutes / 60) % 24;
-    const m = Math.floor(this.minutes % 60);
-    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    return new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
   },
 };
 const pim = world.agents.find((a) => a.key === 'notifications');
@@ -220,8 +216,8 @@ setupApp({
 
 // ---------- loop ----------
 function update(dt) {
-  world.minutes += dt * 4; // 1 echte seconde = 4 minuten
-  world.darkness = darknessAt(world.minutes);
+  const now = new Date();
+  world.darkness = darknessAt(now.getHours() * 60 + now.getMinutes());
   world.board.update(dt);
   wallPulse = Math.max(0, wallPulse - dt * 0.7);
   for (const a of world.agents) a.update(dt, world);
@@ -296,6 +292,11 @@ setInterval(() => {
   last = now;
 }, 1000);
 
-cc.post({ icon: '🔔', agent: pim, time: world.clock(), text: `${who(pim)}: goedemorgen! Het team is begonnen. Ik houd je hier op de hoogte.` });
+function greeting() {
+  const h = new Date().getHours();
+  return h < 6 ? 'goedenacht' : h < 12 ? 'goedemorgen' : h < 18 ? 'goedemiddag' : 'goedenavond';
+}
+
+cc.post({ icon: '🔔', agent: pim, time: world.clock(), text: `${who(pim)}: ${greeting()}! Het team is begonnen. Ik houd je hier op de hoogte.` });
 showView(location.hash.slice(1));
 requestAnimationFrame(frame);
