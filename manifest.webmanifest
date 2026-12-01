@@ -1,7 +1,7 @@
 {
-  "name": "Agent Woonkamer",
-  "short_name": "Woonkamer",
-  "description": "Vier agents in hun woonkamer die jouw taken uitvoeren.",
+  "name": "Agent Kantoor",
+  "short_name": "Kantoor",
+  "description": "Vijf agents in hun kantoor die outreach, marketing, recruitment, leads en meldingen voor je doen.",
   "lang": "nl",
   "start_url": "./",
   "scope": "./",

@@ -1,18 +1,19 @@
 // Service worker: maakt de app installeerbaar, werkt offline en toont meldingen.
 // Verhoog VERSION als je bestanden wijzigt die offline beschikbaar moeten zijn.
-const VERSION = 'v1';
-const CACHE = `woonkamer-${VERSION}`;
+const VERSION = 'v2';
+const CACHE = `kantoor-${VERSION}`;
 const FILES = [
   './',
   './index.html',
   './styles.css',
   './manifest.webmanifest',
   './src/main.js',
-  './src/room.js',
+  './src/office.js',
+  './src/team.js',
+  './src/command-center.js',
   './src/agents.js',
   './src/pathfinding.js',
   './src/tasks.js',
-  './src/voice.js',
   './src/commands.js',
   './src/notify.js',
   './icons/icon-192.png',

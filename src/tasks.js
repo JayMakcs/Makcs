@@ -1,10 +1,10 @@
-import { places } from './room.js';
+import { places } from './office.js';
 import { TEAM, byRole, FILL } from './team.js';
 
 // Huishoudelijke klusjes die iedereen mag oppakken.
 const CHORES = [
-  ['keuken', 'Koffie zetten voor het team'],
-  ['keuken', 'Lunch koken'],
+  ['koffie', 'Koffie zetten voor het team'],
+  ['koffie', 'Nieuwe koffiebonen bijvullen'],
   ['planten', 'Planten water geven'],
 ];
 
@@ -34,20 +34,20 @@ export class TaskBoard {
 
   addForRole(role, title = null) {
     const member = byRole[role];
-    if (title) return this.add(title, member.place, false, null, role);
-    const openTitles = new Set(this.open.map((t) => t.title));
+    if (title) return this.add(title, role, false, null, role);
+    const openTitles = new Set(this.tasks.filter((t) => t.status !== 'klaar').map((t) => t.title));
     const vars = {};
     const tpl = pick(member.templates);
     const t = fill(tpl.title, vars);
     if (openTitles.has(t)) return null;
     const next = tpl.next ? { role: tpl.next.role, title: fill(tpl.next.title, vars) } : null;
-    return this.add(t, member.place, false, null, role, next);
+    return this.add(t, role, false, null, role, next);
   }
 
   addRandom() {
     if (Math.random() < 0.12) {
       const [place, title] = pick(CHORES);
-      if (!this.open.some((t) => t.title === title)) this.add(title, place);
+      if (!this.tasks.some((t) => t.status !== 'klaar' && t.title === title)) this.add(title, place);
       return;
     }
     // het vak met de minste open taken krijgt er een bij
@@ -80,11 +80,12 @@ export class TaskBoard {
     if (task.next) {
       const handoff = this.addForRole(task.next.role, task.next.title);
       handoff.from = task.agent;
+      this.onHandoff?.(task, handoff);
     }
     this.onFinish?.(task);
     // houd de lijst met afgeronde taken kort
     const done = this.tasks.filter((t) => t.status === 'klaar');
-    if (done.length > 12) {
+    if (done.length > 30) {
       this.tasks.splice(this.tasks.indexOf(done[0]), 1);
     }
   }
@@ -92,8 +93,8 @@ export class TaskBoard {
   update(dt) {
     this.refillTimer -= dt;
     if (this.refillTimer <= 0) {
-      this.refillTimer = 9 + Math.random() * 8;
-      if (this.open.length < 8) this.addRandom();
+      this.refillTimer = 5 + Math.random() * 5;
+      if (this.open.length < 12) this.addRandom();
     }
   }
 }

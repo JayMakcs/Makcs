@@ -1,22 +1,15 @@
-import { WIDTH, HEIGHT, buildGrid, drawFloor, drawWalls, drawFurniture, lights } from './room.js';
+import { WIDTH, HEIGHT, buildGrid, drawFloor, drawWalls, drawFurniture, drawNotificationWall, lights } from './office.js';
 import { Agent } from './agents.js';
-import { TaskBoard, places } from './tasks.js';
-import { PushToTalk, voiceSupported } from './voice.js';
-import { parseSpeech } from './commands.js';
+import { TaskBoard } from './tasks.js';
+import { TEAM } from './team.js';
+import { parseOrder } from './commands.js';
+import { CommandCenter } from './command-center.js';
 import { setupApp, notify } from './notify.js';
 
-const AGENTS = [
-  { name: 'Ada', role: 'Planner', color: '#d9534f', light: '#f0a3a0', accent: '#ffe08a', likes: { window: 3, plant: 3, eat3: 2 } },
-  { name: 'Bram', role: 'Coder', color: '#3f7fd6', light: '#9cc2f2', accent: '#6ee7a0', likes: { desk1: 4, desk2: 3, coffee: 2 } },
-  { name: 'Cleo', role: 'Researcher', color: '#8a5bd6', light: '#c7adf0', accent: '#7fe3ff', likes: { books: 4, sofa2: 2, plant2: 2 } },
-  { name: 'Dex', role: 'Reviewer', color: '#d9962b', light: '#f2cf8f', accent: '#ff8ac2', likes: { server: 4, coffee: 3, stove: 2 } },
-];
-
-const canvas = document.getElementById('room');
+const canvas = document.getElementById('office');
 const ctx = canvas.getContext('2d');
 const stage = canvas.parentElement;
 const tooltip = document.getElementById('tooltip');
-const list = document.getElementById('agent-list');
 const clockEl = document.getElementById('clock');
 const btnPause = document.getElementById('btn-pause');
 const btnSpeed = document.getElementById('btn-speed');
@@ -25,30 +18,123 @@ const btnSpeed = document.getElementById('btn-speed');
 const startHour = Number(new URLSearchParams(location.search).get('tijd'));
 
 const grid = buildGrid();
-const starts = [{ x: 8, y: 15 }, { x: 14, y: 15 }, { x: 18, y: 17 }, { x: 10, y: 17 }];
+const starts = [{ x: 5, y: 10 }, { x: 13, y: 9 }, { x: 17, y: 11 }, { x: 9, y: 11 }, { x: 24, y: 11 }];
 
 const world = {
-  agents: AGENTS.map((def, i) => new Agent(def, grid, starts[i])),
+  agents: TEAM.map((m, i) => new Agent(m, grid, starts[i])),
   board: new TaskBoard(),
-  chatCooldown: 0,
   darkness: 0,
   minutes: (Number.isFinite(startHour) && startHour > 0 ? startHour : 8) * 60,
-  timers: [],
-  later(delay, fn) { this.timers.push({ t: delay, fn }); },
   clock() {
     const h = Math.floor(this.minutes / 60) % 24;
     const m = Math.floor(this.minutes % 60);
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
   },
 };
+const pim = world.agents.find((a) => a.key === 'notifications');
 
 let selected = null;
 let paused = false;
 let speed = 1;
 let hover = null;
+let wallPulse = 0;
+
+const esc = (str) => String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const who = (a) => `<b style="color:${a.color}">${a.name}</b>`;
+
+// ---------- commandocentrum ----------
+const cc = new CommandCenter({
+  world,
+  cardsEl: document.getElementById('cards'),
+  pipelineEl: document.getElementById('pipeline'),
+  feedEl: document.getElementById('feed'),
+  onSelect: (agent) => {
+    selected = agent;
+    showView('kantoor');
+  },
+});
+
+// Pim houdt de feed bij en stuurt pushmeldingen.
+world.board.onFinish = (task) => {
+  const a = task.agent;
+  if (a === pim && task.role === 'notifications') {
+    cc.post({ icon: '🔔', agent: a, time: world.clock(), text: `${who(a)} verstuurde: ${esc(task.title)}` });
+  } else {
+    cc.post({ icon: '✅', agent: a, time: world.clock(), kind: task.byUser ? 'user' : '', text: `${who(a)} rondde af: ${esc(task.title)}` });
+  }
+  wallPulse = 1;
+  if (task.byUser) notify(`${a.emoji} ${a.name} is klaar`, `${task.title}\n— gemeld door Pim 🔔`);
+};
+world.board.onHandoff = (task, next) => {
+  const to = world.agents.find((a) => a.key === next.role);
+  cc.handoff(task, next);
+  cc.post({ icon: '↪️', agent: to, time: world.clock(), kind: 'handoff', text: `${who(task.agent)} → ${who(to)}: ${esc(next.title)}` });
+};
+
+// ---------- opdrachten (tekstveld) ----------
+const orderForm = document.getElementById('order-form');
+const orderInput = document.getElementById('order-input');
+const orderResult = document.getElementById('order-result');
+
+// Zonder naam of vak: de agent met de kortste wachtrij.
+function leastBusy() {
+  const load = (a) => cc.queueOf(a).length + (a.task ? 1 : 0);
+  return [...world.agents].sort((a, b) => load(a) - load(b))[0];
+}
+
+function giveOrder({ title, place, assignee }) {
+  const agent = assignee || leastBusy();
+  const task = world.board.add(title, place || agent.key, true, agent, assignee ? agent.key : null);
+  agent.interrupt(world);
+  return { task, agent };
+}
+
+orderForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = orderInput.value.trim();
+  if (!text) return;
+  const orders = parseOrder(text, world.agents);
+  if (!orders.length) {
+    orderResult.className = 'order-result error';
+    orderResult.textContent = `“${text}”: daar kon ik geen taak van maken. Probeer iets als “Max, zoek leads in de horeca”.`;
+    return;
+  }
+  const given = orders.map((o) => ({ ...giveOrder(o), routedBy: o.routedBy }));
+  for (const { task, agent, routedBy } of given) {
+    const why = routedBy === 'naam' ? '' : routedBy === 'vak' ? ` (vak: ${agent.role.toLowerCase()})` : ' (had tijd)';
+    cc.post({ icon: '📝', agent, time: world.clock(), kind: 'user', text: `Opdracht voor ${who(agent)}${why}: ${esc(task.title)}` });
+  }
+  orderResult.className = 'order-result ok';
+  orderResult.textContent = `✓ ${given.map(({ task, agent }) => `${agent.emoji} ${agent.name}: ${task.title}`).join(' · ')}`;
+  orderInput.value = '';
+});
+
+// ---------- schermen wisselen ----------
+const views = {
+  kantoor: { tab: document.getElementById('tab-office'), el: document.getElementById('view-office') },
+  commandocentrum: { tab: document.getElementById('tab-cc'), el: document.getElementById('view-cc') },
+};
+let current = null;
+
+function showView(name) {
+  if (!views[name]) name = 'kantoor';
+  current = name;
+  for (const [key, v] of Object.entries(views)) {
+    const on = key === name;
+    v.el.hidden = !on;
+    v.tab.classList.toggle('active', on);
+    v.tab.setAttribute('aria-selected', on);
+  }
+  if (location.hash !== `#${name}`) history.replaceState(null, '', `#${name}`);
+  if (name === 'kantoor') resize();
+  else cc.update();
+}
+for (const [key, v] of Object.entries(views)) v.tab.addEventListener('click', () => showView(key));
+window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
 
 // ---------- canvas schalen ----------
 function resize() {
+  if (stage.hidden) return;
   const dpr = window.devicePixelRatio || 1;
   const cs = getComputedStyle(stage);
   const availW = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
@@ -58,11 +144,9 @@ function resize() {
   canvas.style.height = `${HEIGHT * scale}px`;
   canvas.width = Math.round(WIDTH * scale * dpr);
   canvas.height = Math.round(HEIGHT * scale * dpr);
-  canvas.logicalWidth = WIDTH;
   ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
 }
 new ResizeObserver(resize).observe(stage);
-resize();
 
 // ---------- dag/nacht ----------
 function darknessAt(min) {
@@ -80,186 +164,7 @@ function skyColors(d) {
   return [`rgb(${top})`, `rgb(${bottom})`];
 }
 
-// ---------- strook rechts ----------
-const esc = (str) => str.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-
-const cards = world.agents.map((agent) => {
-  const li = document.createElement('li');
-  li.className = 'agent-card';
-  li.innerHTML = `
-    <span class="dot" style="background:${agent.color}"></span>
-    <span class="agent-name">${agent.name}<small>${agent.role}</small></span>
-    <span class="agent-done"></span>
-    <span class="agent-status"></span>`;
-  li.addEventListener('click', () => select(agent));
-  list.appendChild(li);
-  return { agent, li, status: li.querySelector('.agent-status'), done: li.querySelector('.agent-done') };
-});
-
-const lists = {
-  busy: document.getElementById('list-busy'),
-  open: document.getElementById('list-open'),
-  done: document.getElementById('list-done'),
-};
-const counts = {
-  busy: document.getElementById('count-busy'),
-  open: document.getElementById('count-open'),
-  done: document.getElementById('count-done'),
-};
-
-const placeSelect = document.getElementById('task-place');
-for (const [key, p] of Object.entries(places)) {
-  placeSelect.add(new Option(`${p.emoji} ${p.label}`, key));
-}
-document.getElementById('task-form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const input = document.getElementById('task-title');
-  const title = input.value.trim();
-  if (!title) return;
-  giveOrder({ title, place: placeSelect.value, assignee: null });
-  input.value = '';
-});
-
-const who = (a) => `<span class="who"><span class="dot" style="background:${a.color}"></span>${a.name}</span>`;
-const placeLabel = (key) => `${places[key].emoji} ${places[key].label}`;
-
-function renderTask(t) {
-  const cls = ['task', t.byUser ? 'user' : '', t.status === 'klaar' ? 'done' : ''].join(' ');
-  let meta = placeLabel(t.place);
-  if (t.status === 'open' && t.assignee) meta = `voor ${who(t.assignee)} · ${meta}`;
-  if (t.status === 'bezig') meta = `${who(t.agent)} · ${meta}`;
-  if (t.status === 'klaar') meta = `${who(t.agent)} · ${t.doneAt}`;
-  const bar = t.status === 'bezig'
-    ? `<div class="bar"><span data-task="${t.id}" style="background:${t.agent.color}"></span></div>`
-    : '';
-  return `<li class="${cls}"><div class="title">${esc(t.title)}</div><div class="meta">${meta}</div>${bar}</li>`;
-}
-
-let renderedVersion = -1;
-function renderTasks() {
-  const b = world.board;
-  if (b.version === renderedVersion) return;
-  renderedVersion = b.version;
-  const groups = { busy: b.busy, open: b.open, done: b.done.slice(0, 8) };
-  const emptyText = { busy: 'Niemand is met een taak bezig.', open: 'Geen open taken.', done: 'Nog niets afgerond.' };
-  for (const key of Object.keys(groups)) {
-    lists[key].innerHTML = groups[key].length
-      ? groups[key].map(renderTask).join('')
-      : `<li class="empty">${emptyText[key]}</li>`;
-  }
-  counts.busy.textContent = b.busy.length;
-  counts.open.textContent = b.open.length;
-  counts.done.textContent = b.done.length;
-}
-
-function updateSidebar() {
-  for (const c of cards) {
-    const text = c.agent.statusText;
-    if (c.status.textContent !== text) c.status.textContent = text;
-    c.done.textContent = `${c.agent.done} ✓`;
-    c.li.classList.toggle('selected', c.agent === selected);
-  }
-  renderTasks();
-  for (const t of world.board.busy) {
-    const el = lists.busy.querySelector(`[data-task="${t.id}"]`);
-    if (el) el.style.width = `${Math.round(t.agent.progress * 100)}%`;
-  }
-  clockEl.textContent = world.clock();
-}
-
-// Nieuwe opdracht: op het bord zetten en meteen iemand van de bank halen.
-// Een agent die net is vrijgemaakt voor een opdracht, sla je over bij de volgende.
-const reserved = new Set();
-function giveOrder({ title, place, assignee }) {
-  const task = world.board.add(title, place, true, assignee);
-  if (assignee) {
-    assignee.interrupt(world);
-  } else {
-    const dist = (a) => Math.hypot(a.x - 13, a.y - 13);
-    const candidate = world.agents
-      .filter((a) => !a.task?.byUser && !reserved.has(a))
-      .sort((a, b) => Boolean(a.task) - Boolean(b.task) || dist(a) - dist(b))[0];
-    if (candidate && candidate.interrupt(world)) {
-      reserved.add(candidate);
-      setTimeout(() => reserved.delete(candidate), 1500);
-    }
-  }
-  return task;
-}
-
-// ---------- push-to-talk (houd T ingedrukt) ----------
-const mic = document.getElementById('mic');
-const micText = document.getElementById('mic-text');
-const micBtn = document.getElementById('mic-btn');
-const isTouch = window.matchMedia('(pointer: coarse)').matches;
-if (isTouch) micText.textContent = 'Houd de microfoon ingedrukt om een opdracht te geven';
-const IDLE_HTML = micText.innerHTML;
-let micResetTimer = null;
-
-function micState(state, html) {
-  clearTimeout(micResetTimer);
-  mic.className = `mic ${state}`;
-  micText.innerHTML = html;
-  if (state && state !== 'listening') {
-    micResetTimer = setTimeout(() => micState('', IDLE_HTML), { error: 5000, info: 7000 }[state] || 4000);
-  }
-}
-
-const ptt = new PushToTalk({
-  onStart: () => micState('listening', isTouch ? 'Ik luister… laat los als je klaar bent' : 'Ik luister… laat <kbd>T</kbd> los als je klaar bent'),
-  onInterim: (text) => micState('listening', `“${esc(text)}”`),
-  onError: (msg) => micState('error', esc(msg)),
-  onResult: (text) => {
-    if (mic.classList.contains('error')) return;
-    if (!text) return micState('error', 'Ik hoorde niets. Probeer het nog eens.');
-    const orders = parseSpeech(text, world.agents);
-    if (!orders.length) return micState('error', `“${esc(text)}” — daar kon ik geen taak van maken.`);
-    orders.forEach(giveOrder);
-    const summary = orders.map((o) => `${esc(o.title)}${o.assignee ? ` → ${o.assignee.name}` : ''}`).join(' · ');
-    micState('result', `✓ ${orders.length === 1 ? 'Taak' : `${orders.length} taken`}: ${summary}`);
-  },
-});
-
-// ---------- installeren + meldingen ----------
-setupApp({
-  notifyBtn: document.getElementById('btn-notify'),
-  installBtn: document.getElementById('btn-install'),
-  onMessage: (msg) => micState('info', esc(msg)),
-});
-
-// Seintje als een agent een taak van jou heeft afgerond.
-world.board.onFinish = (task) => {
-  if (task.byUser) notify(`${task.agent.name} is klaar ✅`, task.title);
-};
-
-if (!voiceSupported) {
-  micState('', 'Spraak werkt niet in deze browser (gebruik Chrome, Edge of Safari)');
-  micBtn.disabled = true;
-}
-
-const isTyping = (el) => ['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName);
-window.addEventListener('keydown', (e) => {
-  if (e.code !== 'KeyT' || e.repeat || isTyping(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
-  e.preventDefault();
-  ptt.start();
-});
-window.addEventListener('keyup', (e) => {
-  if (e.code === 'KeyT') ptt.stop();
-});
-window.addEventListener('blur', () => ptt.stop());
-micBtn.addEventListener('pointerdown', (e) => {
-  e.preventDefault();
-  micBtn.setPointerCapture(e.pointerId);
-  ptt.start();
-});
-micBtn.addEventListener('pointerup', () => ptt.stop());
-micBtn.addEventListener('pointercancel', () => ptt.stop());
-
-function select(agent) {
-  selected = selected === agent ? null : agent;
-}
-
-// ---------- invoer ----------
+// ---------- invoer op het kantoor ----------
 function toLogical(e) {
   const r = canvas.getBoundingClientRect();
   return { x: ((e.clientX - r.left) / r.width) * WIDTH, y: ((e.clientY - r.top) / r.height) * HEIGHT };
@@ -271,8 +176,7 @@ function agentAt(p) {
 
 canvas.addEventListener('click', (e) => {
   const a = agentAt(toLogical(e));
-  if (a) select(a);
-  else selected = null;
+  selected = a && a !== selected ? a : null;
 });
 
 canvas.addEventListener('mousemove', (e) => {
@@ -282,7 +186,7 @@ canvas.addEventListener('mousemove', (e) => {
     const sr = stage.getBoundingClientRect();
     const { px, py } = hover.screenPos;
     tooltip.hidden = false;
-    tooltip.textContent = `${hover.name} · ${hover.statusText}`;
+    tooltip.textContent = `${hover.emoji} ${hover.name} · ${hover.statusText}`;
     tooltip.style.left = `${r.left - sr.left + (px / WIDTH) * r.width}px`;
     tooltip.style.top = `${r.top - sr.top + ((py - 44) / HEIGHT) * r.height}px`;
   } else {
@@ -301,21 +205,25 @@ btnSpeed.addEventListener('click', () => {
   btnSpeed.textContent = `${speed}×`;
 });
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && !['INPUT', 'SELECT', 'BUTTON'].includes(e.target.tagName)) {
+  if (e.code === 'Space' && !['INPUT', 'SELECT', 'BUTTON', 'TEXTAREA'].includes(e.target.tagName)) {
     e.preventDefault();
     togglePause();
   }
+});
+
+// ---------- installeren + meldingen ----------
+setupApp({
+  notifyBtn: document.getElementById('btn-notify'),
+  installBtn: document.getElementById('btn-install'),
+  onMessage: (msg) => cc.post({ icon: 'ℹ️', agent: pim, time: world.clock(), text: esc(msg) }),
 });
 
 // ---------- loop ----------
 function update(dt) {
   world.minutes += dt * 4; // 1 echte seconde = 4 minuten
   world.darkness = darknessAt(world.minutes);
-  world.chatCooldown -= dt;
   world.board.update(dt);
-  for (const tm of world.timers) tm.t -= dt;
-  for (const tm of world.timers.filter((x) => x.t <= 0)) tm.fn();
-  world.timers = world.timers.filter((x) => x.t > 0);
+  wallPulse = Math.max(0, wallPulse - dt * 0.7);
   for (const a of world.agents) a.update(dt, world);
 }
 
@@ -323,6 +231,7 @@ function render(t) {
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
   drawFloor(ctx);
   drawWalls(ctx, skyColors(world.darkness));
+  drawNotificationWall(ctx, wallPulse, cc.feedCount);
   drawFurniture(ctx, t);
 
   const sorted = [...world.agents].sort((a, b) => a.screenPos.py - b.screenPos.py);
@@ -331,7 +240,7 @@ function render(t) {
   // nachtfilter + lampen
   const d = world.darkness;
   if (d > 0) {
-    ctx.fillStyle = `rgba(12, 16, 48, ${d * 0.5})`;
+    ctx.fillStyle = `rgba(12, 16, 48, ${d * 0.45})`;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -346,12 +255,11 @@ function render(t) {
   }
 
   for (const a of sorted) a.drawLabel(ctx, a === selected);
-  for (const a of sorted) a.drawBubble(ctx);
 }
 
 let last = performance.now();
 let simTime = 0;
-let sidebarTick = 0;
+let uiTick = 0;
 
 // Laat de tijd doorlopen in stapjes van max. 50 ms (ook na een tijd op de achtergrond).
 function advance(seconds) {
@@ -369,11 +277,12 @@ function frame(now) {
   const dt = Math.max(0, (now - last) / 1000);
   last = now;
   advance(dt);
-  render(simTime);
-  sidebarTick -= dt;
-  if (sidebarTick <= 0) {
-    updateSidebar();
-    sidebarTick = 0.2;
+  if (current === 'kantoor') render(simTime);
+  uiTick -= dt;
+  if (uiTick <= 0) {
+    if (current === 'commandocentrum') cc.update();
+    clockEl.textContent = world.clock();
+    uiTick = 0.25;
   }
   requestAnimationFrame(frame);
 }
@@ -387,4 +296,6 @@ setInterval(() => {
   last = now;
 }, 1000);
 
+cc.post({ icon: '🔔', agent: pim, time: world.clock(), text: `${who(pim)}: goedemorgen! Het team is begonnen. Ik houd je hier op de hoogte.` });
+showView(location.hash.slice(1));
 requestAnimationFrame(frame);

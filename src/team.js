@@ -1,21 +1,20 @@
 // Het team: vijf agents, elk met een eigen vak.
 //
-// key       : vak waarop taken gerouteerd worden
-// place     : vaste werkplek in de kamer (zie places in room.js)
+// key       : vak waarop taken gerouteerd worden; de werkplek is places[key] in office.js
+// metric    : waar het cijfer op de agentkaart voor staat
 // keywords  : woorden in een opdracht die bij dit vak horen (voor automatisch toewijzen)
 // templates : voorbeeldtaken die vanzelf op het bord komen; `next` is een vervolgtaak
 //             voor een collega zodra deze taak af is ({x} wordt hetzelfde ingevuld)
-// thoughts  : wat de agent denkt terwijl hij aan een taak werkt
 
 export const TEAM = [
   {
     key: 'outreach',
+    metric: 'berichten verstuurd',
     name: 'Dex',
     role: 'Outreach',
     emoji: '✉️',
     color: '#d9962b', light: '#f2cf8f', accent: '#ff8ac2',
-    place: 'bureau',
-    likes: { desk1: 4, coffee: 3, window: 2 },
+        likes: { desk1: 4, coffee: 3, window: 2 },
     keywords: ['mail', 'mailen', 'e-mail', 'benader', 'benaderen', 'bel', 'bellen', 'follow-up', 'followup', 'opvolg', 'outreach', 'prospect', 'koude', 'cold', 'dm', 'contact opnemen', 'inmail'],
     templates: [
       { title: 'Koude mail naar {bedrijf}', next: { role: 'notifications', title: 'Herinnering: follow-up {bedrijf} over 3 dagen' } },
@@ -24,16 +23,15 @@ export const TEAM = [
       { title: 'Bellijst van vandaag afwerken' },
       { title: 'Outreach-sequentie voor {branche} opzetten' },
     ],
-    thoughts: ['Pakkende onderwerpregel…', 'Niet te salesy.', 'P.S. werkt altijd.', 'Persoonlijk houden!', 'Open rate 48%!'],
   },
   {
     key: 'marketing',
+    metric: 'content live',
     name: 'Sem',
     role: 'Marketing',
     emoji: '📣',
     color: '#c2477a', light: '#eea3c2', accent: '#ffe08a',
-    place: 'tafel',
-    likes: { eat1: 4, sofa2: 2, plant2: 2 },
+        likes: { eat1: 4, sofa2: 2, plant2: 2 },
     keywords: ['campagne', 'marketing', 'post', 'posten', 'social', 'linkedin-post', 'instagram', 'nieuwsbrief', 'blog', 'seo', 'advertentie', 'ads', 'content', 'merk', 'branding', 'landingspagina', 'webinar'],
     templates: [
       { title: 'LinkedIn-post over {onderwerp} schrijven' },
@@ -42,16 +40,15 @@ export const TEAM = [
       { title: 'Contentkalender volgende week plannen' },
       { title: 'Blog over {onderwerp} schrijven' },
     ],
-    thoughts: ['Hashtag of niet?', 'Dit wordt viral.', 'Call-to-action erbij!', 'Mooie visual nodig.', 'Doelgroep eerst.'],
   },
   {
     key: 'recruitment',
+    metric: 'kandidaattaken',
     name: 'Tom',
     role: 'Recruitment',
     emoji: '🤝',
     color: '#3f9e6b', light: '#a3dcbc', accent: '#7fe3ff',
-    place: 'tafel',
-    likes: { eat2: 4, books: 3, coffee: 2 },
+        likes: { eat2: 4, books: 3, coffee: 2 },
     keywords: ['vacature', 'vacatures', 'kandidaat', 'kandidaten', 'cv', "cv's", 'sollicit', 'werven', 'recruit', 'sollicitatie', 'gesprek', 'interview', 'talent', 'personeel', 'nieuwe collega', 'aannemen'],
     templates: [
       { title: "CV's voor {functie} screenen", next: { role: 'notifications', title: 'Kandidaten {functie} uitnodiging sturen' } },
@@ -60,34 +57,32 @@ export const TEAM = [
       { title: 'Kandidaat {persoon} voorstellen' },
       { title: 'Talentpool {functie} doorzoeken' },
     ],
-    thoughts: ['Mooi profiel!', 'Cultuurmatch?', 'Referenties checken.', 'Dit is een topper.', 'Nog één vraag…'],
   },
   {
     key: 'leads',
+    metric: 'leads verwerkt',
     name: 'Max',
     role: 'Leads',
     emoji: '🎯',
     color: '#3f7fd6', light: '#9cc2f2', accent: '#6ee7a0',
-    place: 'bureau',
-    likes: { desk2: 4, books: 3, server: 1 },
+        likes: { desk2: 4, books: 3, server: 1 },
     keywords: ['lead', 'leads', 'kwalificeer', 'kwalificeren', 'crm', 'pipeline', 'klant', 'klanten', 'deal', 'deals', 'offerte', 'scoren', 'prospects zoeken', 'doelgroep'],
     templates: [
       { title: 'Lead {bedrijf} kwalificeren', next: { role: 'outreach', title: 'Koude mail naar {bedrijf}' } },
       { title: 'Nieuwe leads in {branche} zoeken' },
       { title: 'CRM opschonen' },
       { title: 'Leadscores bijwerken' },
-      { title: 'Offerte voor {bedrijf} klaarzetten', next: { role: 'notifications', title: 'Seintje: offerte {bedrijf} verstuurd' } },
+      { title: 'Offerte voor {bedrijf} klaarzetten', next: { role: 'outreach', title: 'Offerte {bedrijf} nabellen' } },
     ],
-    thoughts: ['Hot lead! 🔥', 'Budget? Check.', 'Beslisser gevonden.', 'Pipeline groeit.', 'Score: 87/100'],
   },
   {
     key: 'notifications',
+    metric: 'meldingen verstuurd',
     name: 'Pim',
     role: 'Notificaties',
     emoji: '🔔',
     color: '#d9534f', light: '#f0a3a0', accent: '#fff3a0',
-    place: 'server',
-    likes: { server: 4, window: 2, fridge: 2 },
+        likes: { server: 4, window: 2, fridge: 2 },
     keywords: ['melding', 'meldingen', 'notificatie', 'notificaties', 'herinner', 'herinnering', 'reminder', 'seintje', 'waarschuw', 'alert', 'samenvatting', 'agenda', 'push'],
     templates: [
       { title: 'Dagelijkse samenvatting versturen' },
@@ -95,7 +90,6 @@ export const TEAM = [
       { title: 'Meldingen-inbox opruimen' },
       { title: 'Team herinneren aan weekstart' },
     ],
-    thoughts: ['Ding dong! 🔔', 'Niemand vergeet iets.', 'Inbox zero.', 'Precies op tijd.', 'Ping verstuurd.'],
   },
 ];
 

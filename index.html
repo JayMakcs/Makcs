@@ -3,72 +3,62 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Agent Woonkamer</title>
-  <meta name="description" content="Vier agents in hun woonkamer die jouw taken uitvoeren." />
+  <title>Agent Kantoor</title>
+  <meta name="description" content="Vijf agents (Dex, Sem, Tom, Max en Pim) die outreach, marketing, recruitment, leads en meldingen voor je doen." />
   <meta name="theme-color" content="#1d2029" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="icons/favicon-64.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Woonkamer" />
+  <meta name="apple-mobile-web-app-title" content="Agent Kantoor" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="layout">
-    <section class="stage">
-      <canvas id="room" aria-label="Woonkamer met vier agents"></canvas>
+  <header class="topbar">
+    <h1><span class="logo">◆</span> Agent Kantoor</h1>
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-office" data-view="kantoor" aria-controls="view-office">🏢 Kantoor</button>
+      <button type="button" role="tab" id="tab-cc" data-view="commandocentrum" aria-controls="view-cc">🧭 Commandocentrum</button>
+    </nav>
+    <div class="controls">
+      <span class="clock" id="clock">08:00</span>
+      <button id="btn-install" type="button" title="Zet op beginscherm" hidden>📲</button>
+      <button id="btn-notify" type="button" title="Meldingen aanzetten">🔕</button>
+      <button id="btn-pause" type="button" title="Pauzeren (spatie)">⏸</button>
+      <button id="btn-speed" type="button" title="Snelheid wisselen">1×</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Scherm 1: kantoor van bovenaf -->
+    <section class="view office" id="view-office" role="tabpanel" aria-labelledby="tab-office">
+      <canvas id="office" aria-label="Kantoor met vijf agents van bovenaf"></canvas>
       <div class="tooltip" id="tooltip" hidden></div>
-      <div class="mic" id="mic">
-        <button class="mic-btn" id="mic-btn" type="button" aria-label="Houd ingedrukt om te praten">🎙</button>
-        <span class="mic-text" id="mic-text">Houd <kbd>T</kbd> ingedrukt om een opdracht te geven</span>
-      </div>
     </section>
 
-    <aside class="strip">
-      <header class="strip-head">
-        <h1><span class="logo">◆</span> Agent Woonkamer</h1>
-        <div class="controls">
-          <span class="clock" id="clock">08:00</span>
-          <button id="btn-install" type="button" title="Zet op beginscherm" hidden>📲</button>
-          <button id="btn-notify" type="button" title="Meldingen aanzetten">🔕</button>
-          <button id="btn-pause" type="button" title="Pauzeren (spatie)">⏸</button>
-          <button id="btn-speed" type="button" title="Snelheid wisselen">1×</button>
-        </div>
-      </header>
+    <!-- Scherm 2: commandocentrum -->
+    <section class="view cc" id="view-cc" role="tabpanel" aria-labelledby="tab-cc" hidden>
+      <ul class="cards" id="cards"></ul>
 
-      <section class="block">
-        <h2>Bewoners</h2>
-        <ul class="agent-list" id="agent-list"></ul>
+      <section class="panel pipeline">
+        <h2>Pijplijn</h2>
+        <div id="pipeline"></div>
       </section>
 
-      <section class="block">
-        <h2>Nieuwe taak</h2>
-        <form class="task-form" id="task-form" autocomplete="off">
-          <input id="task-title" type="text" placeholder="Bijv. landingspagina maken" maxlength="60" required />
-          <div class="row">
-            <select id="task-place"></select>
-            <button type="submit">Toevoegen</button>
-          </div>
-        </form>
+      <section class="panel feed">
+        <h2><span class="feed-icon">🔔</span> Pim · activiteit</h2>
+        <ol class="feed-list" id="feed"></ol>
       </section>
 
-      <section class="block">
-        <h2>Bezig <span class="count" id="count-busy"></span></h2>
-        <ul class="task-list" id="list-busy"></ul>
-      </section>
-
-      <section class="block">
-        <h2>Open <span class="count" id="count-open"></span></h2>
-        <ul class="task-list" id="list-open"></ul>
-      </section>
-
-      <section class="block">
-        <h2>Klaar <span class="count" id="count-done"></span></h2>
-        <ul class="task-list" id="list-done"></ul>
-      </section>
-    </aside>
+      <form class="order" id="order-form" autocomplete="off">
+        <input id="order-input" type="text" maxlength="200" required
+          placeholder="Geef een opdracht, bijv. “Max, zoek leads in de horeca”" aria-label="Opdracht" />
+        <button type="submit">Verstuur</button>
+        <p class="order-result" id="order-result" aria-live="polite">Noem een naam, of laat het vak het bepalen: “schrijf een vacature voor een monteur” gaat naar Tom.</p>
+      </form>
+    </section>
   </main>
 
   <script type="module" src="src/main.js"></script>
