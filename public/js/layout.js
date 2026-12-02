@@ -35,8 +35,10 @@ function link(href, text, active) {
 
 function renderTopbar(me, path) {
   const bar = document.getElementById('topbar');
-  const brand = link(HOME, 'Makcs');
+  // Logo linksboven; de tekst "Makcs" blijft voor schermlezers (alt).
+  const brand = link(HOME, '');
   brand.className = 'brand';
+  brand.append(Object.assign(document.createElement('img'), { src: '/img/logo.png', alt: 'Makcs', width: 31, height: 32 }));
 
   const nav = document.createElement('nav');
   nav.className = 'menu';
