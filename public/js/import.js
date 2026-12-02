@@ -15,6 +15,7 @@ async function sendRecords(type, items, label, totals, source) {
     if (!ok) throw new Error(data.error || `${label} importeren mislukt.`);
     totals.added += data.added;
     totals.skipped += data.skipped;
+    totals.updated = (totals.updated || 0) + (data.updated || 0);
   }
 }
 
@@ -51,7 +52,7 @@ $('import-file').addEventListener('change', async (e) => {
     await sendRecords('clients', bundle.clients || [], 'Klanten', cli, bundle.bron);
     await sendFiles(bundle.files || [], fil);
     status(`Klaar. Kandidaten: ${cand.added} nieuw, ${cand.skipped} overgeslagen. `
-      + `Klanten: ${cli.added} nieuw, ${cli.skipped} overgeslagen.`
+      + `Klanten: ${cli.added} nieuw, ${cli.updated ? `${cli.updated} aangevuld met contactpersonen, ` : ''}${cli.skipped} overgeslagen.`
       + ((bundle.files || []).length ? ` Bestanden: ${fil.added} nieuw, ${fil.skipped} overgeslagen.` : ''));
   } catch (err) {
     status('');

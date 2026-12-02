@@ -24,6 +24,7 @@ export const PAGES = [
 
   { path: '/werving-kandidaten.html', title: 'Kandidaten', roles: STAFF, text: 'Kandidaten zoeken en volgen' },
   { path: '/werving-klanten.html', title: 'Klanten', roles: STAFF, text: 'Klanten voor wie we werven' },
+  { path: '/werving-contactpersonen.html', title: 'Contactpersonen', roles: STAFF, text: 'Alle contactpersonen bij klanten' },
   { path: '/verkoop-aanvragen.html', title: 'Aanvragen', roles: STAFF, text: 'Binnengekomen aanvragen' },
   { path: '/verkoop-plaatsingen.html', title: 'Plaatsingen', roles: STAFF, text: 'Geplaatste kandidaten' },
   { path: '/planning-agenda.html', title: 'Agenda', roles: STAFF, text: 'Afspraken en planning' },
@@ -41,7 +42,7 @@ export const PAGES = [
 // Het menu bovenaan. Een tabblad met "items" klapt uit met die keuzes.
 export const MENU = [
   { path: '/start.html' },
-  { title: 'Werving', items: ['/werving-kandidaten.html', '/werving-klanten.html'] },
+  { title: 'Werving', items: ['/werving-kandidaten.html', '/werving-klanten.html', '/werving-contactpersonen.html'] },
   { title: 'Verkoop', items: ['/verkoop-aanvragen.html', '/verkoop-plaatsingen.html'] },
   { title: 'Planning', items: ['/planning-agenda.html', '/planning-calendly.html'] },
   { title: 'Kanalen', items: ['/kanalen-social-media.html', '/kanalen-whatsapp.html'] },

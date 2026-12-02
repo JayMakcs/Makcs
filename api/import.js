@@ -10,6 +10,27 @@ import { TYPES, MAX_FILE, validId, cleanName } from './files.js';
 const SOURCES = ['Zoho Recruit', 'Recruitment Hub'];
 const sourceOf = (s) => (SOURCES.includes(s) ? s : SOURCES[0]);
 const MAX_ITEMS = 1000;
+const MAX_CONTACTS = 8; // zelfde grens als op de klantpagina
+
+// Bestaande klant: contactpersonen uit de import aanvullen, zonder iets te overschrijven wat er al staat.
+// Zelfde contactpersoon (zelfde id): alleen ontbrekende velden erbij. Nieuwe: toevoegen (tot het maximum).
+function mergeContacts(existing, incoming) {
+  const list = (Array.isArray(existing) ? existing : []).map((c) => ({ ...c }));
+  let changed = 0;
+  for (const c of Array.isArray(incoming) ? incoming : []) {
+    if (!c || typeof c !== 'object' || !c.id) continue;
+    const cur = list.find((x) => x.id === c.id);
+    if (cur) {
+      for (const [k, v] of Object.entries(c)) {
+        if (!(k in cur)) { cur[k] = v; changed++; }
+      }
+    } else if (list.length < MAX_CONTACTS) {
+      list.push({ ...c, primary: list.some((x) => x.primary) ? false : !!c.primary });
+      changed++;
+    }
+  }
+  return changed ? list : null;
+}
 const RESERVED = ['id', 'at', 'by', 'byName', 'updatedAt'];
 
 async function importRecords(db, body) {
@@ -18,6 +39,7 @@ async function importRecords(db, body) {
   }
   let added = 0;
   let skipped = 0;
+  let updated = 0;
   await db.begin(async (tx) => {
     for (const item of body.items) {
       if (!item || typeof item !== 'object' || !validId(item.id)) { skipped++; continue; }
@@ -28,10 +50,20 @@ async function importRecords(db, body) {
         INSERT INTO ${tx(body.type)} (id, data, created_by, created_at, updated_at)
         VALUES (${item.id}, ${tx.json(data)}, ${sourceOf(body.source)}, ${at}, ${at})
         ON CONFLICT (id) DO NOTHING RETURNING id`;
-      if (rows.length) added++; else skipped++;
+      if (rows.length) { added++; continue; }
+      if (body.type === 'clients' && Array.isArray(data.contacts) && data.contacts.length) {
+        const [cur] = await tx`SELECT data FROM clients WHERE id = ${item.id} FOR UPDATE`;
+        const merged = cur && mergeContacts(cur.data.contacts, data.contacts);
+        if (merged) {
+          await tx`UPDATE clients SET data = data || ${tx.json({ contacts: merged })}, updated_at = now() WHERE id = ${item.id}`;
+          updated++;
+          continue;
+        }
+      }
+      skipped++;
     }
   });
-  return json({ added, skipped });
+  return json({ added, skipped, updated });
 }
 
 async function importFile(db, request, url) {

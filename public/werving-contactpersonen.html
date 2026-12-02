@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contactpersonen</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app" hidden>
+  <header class="topbar" id="topbar"></header>
+
+  <main class="page hub" id="main">
+    <div class="titlebar"><h1>Contactpersonen</h1></div>
+    <p class="count" id="cp-count"></p>
+    <div class="toolbar">
+      <div class="searchbox"><input type="search" id="cp-q" placeholder="Zoek op naam, functie, klant, e-mail of telefoon…" aria-label="Zoeken" /></div>
+      <div class="filters">
+        <select id="cp-type" aria-label="Klanttype"></select>
+        <label class="check"><input type="checkbox" id="cp-primary" /> Alleen primair contact</label>
+        <button type="button" class="btn small" id="cp-clear">Verwijder filters</button>
+      </div>
+    </div>
+    <p class="notice" id="cp-error" hidden></p>
+    <div class="cptable" id="cp-list"></div>
+    <div class="pager" id="cp-pager"></div>
+  </main>
+
+  <script type="module" src="js/contactpersonen.js"></script>
+</body>
+</html>

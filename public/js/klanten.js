@@ -203,6 +203,7 @@ function ccMount() {
     '</div>' +
     `<div class="sec">Afwezig</div><div class="crow2" id="cc-days">${CC_DAYS.map((x) => `<label class="check"><input type="checkbox" value="${x}"> ${x}</label>`).join('')}</div>` +
     '<div class="sec">Instellingen</div><div class="crow2"><label class="check"><input type="checkbox" id="cc-primary"> Is primair contactpersoon</label><label class="check"><input type="checkbox" id="cc-optout"> E-mail opgezegd</label></div>' +
+    '<div class="pcard full" id="cc-recruit" hidden></div>' +
     '<div class="footer"><button class="btn primary" type="submit" id="cc-save">Opslaan</button><button class="btn" type="button" id="cc-cancel">Annuleer</button><span id="cc-delbox"></span><span class="msg" id="cc-msg" role="status"></span></div>' +
   '</form></div>');
   $('cc-close').addEventListener('click', ccClose);
@@ -240,6 +241,10 @@ function ccOpen(d, idx) {
       $('cc-optout').checked = !!c.optout;
       for (const i of $('cc-days').querySelectorAll('input')) i.checked = (c.away || []).includes(i.value);
     } else if (!(d.contacts || []).length) $('cc-primary').checked = true;
+    // Gegevens uit Recruit zonder eigen veld (zoals het postadres) alleen tonen, niet bewerken.
+    const extra = c && c.recruit && typeof c.recruit === 'object' ? Object.entries(c.recruit) : [];
+    $('cc-recruit').hidden = !extra.length;
+    $('cc-recruit').innerHTML = extra.length ? `<h2>Overige gegevens uit Recruit</h2>${extra.map(([k, v]) => row(esc(k), esc(v))).join('')}` : '';
     ccDelUi();
     o.hidden = false;
     o.scrollTop = 0;
@@ -261,6 +266,7 @@ async function ccSave(e) {
   const list = (d.contacts || []).map((x) => ({ ...x }));
   if (ccIdx < 0 && list.length >= CC_MAX) return bad(`Een klant kan maximaal ${CC_MAX} contactpersonen hebben.`);
   const c = {
+    ...(ccIdx >= 0 && list[ccIdx] ? list[ccIdx] : {}),
     id: ccIdx >= 0 && list[ccIdx] ? list[ccIdx].id : `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
     sal: v('cc-sal'), first: v('cc-first'), last: v('cc-last'), title: v('cc-title-in'), dept: v('cc-dept'), linkedin: v('cc-linkedin'),
     email: v('cc-email'), email2: v('cc-email2'), mobile: v('cc-mobile'), phone: v('cc-phone'), notify: v('cc-notify'),
@@ -480,3 +486,13 @@ try {
   loadError = err.message;
 }
 clRenderList();
+
+// Link vanaf de pagina Contactpersonen: klant openen en eventueel meteen de contactpersoon.
+const jump = new URLSearchParams(location.hash.slice(1));
+const jumpClient = jump.get('klant') && clCur(jump.get('klant'));
+if (jumpClient) {
+  history.replaceState(null, '', location.pathname);
+  clScroll = 0; clDetail = jumpClient.id; clConfirm = null; clRenderDetail();
+  const idx = (jumpClient.contacts || []).findIndex((x) => x.id === jump.get('contact'));
+  if (idx >= 0) ccOpen(jumpClient, idx);
+}
