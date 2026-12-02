@@ -782,6 +782,8 @@ function wireDocDrop() {
     } catch (err) {
       dropJobs.push({ name: 'Documenten', state: 'fout', text: err.message || 'Mislukt.' });
       renderDetail();
+    } finally {
+      act.disabled = false; // bijv. nog geen datum gekozen: de knop blijft bruikbaar
     }
   });
 }

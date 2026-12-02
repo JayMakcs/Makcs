@@ -19,7 +19,7 @@ Het menu bovenaan (tabbladen met ▾ klappen uit met keuzes):
 | Klantportaal | | ✓ | | ✓ |
 | Gebruikers | uitnodigen en verwijderen | ✓ | | |
 
-Wachtwoord wijzigen staat niet in het menu maar als tegel op Start (voor iedereen). De pagina's onder Werving, Verkoop, Planning, Kanalen en Rapportage & controle zijn nog leeg.
+Wachtwoord wijzigen staat niet in het menu maar als tegel op Start (voor iedereen). De pagina's onder Verkoop, Planning, Kanalen en Rapportage & controle zijn nog leeg.
 
 Open je een pagina die niet bij je rol hoort, dan word je teruggestuurd naar Start. Let op: de vaste tekst van een pagina staat gewoon in het HTML-bestand. Alles wat geheim moet blijven (klantgegevens e.d.) komt daarom altijd via de server (`api/`), die met `requireRole` uit `lib/guard.js` de rol controleert.
 
@@ -28,6 +28,8 @@ Open je een pagina die niet bij je rol hoort, dan word je teruggestuurd naar Sta
 1. **Inloggen** (`public/index.html`): inloggen met gebruikersnaam en wachtwoord, daarna naar Start. Zonder "Ingelogd blijven" duurt een sessie 12 uur of tot je de browser sluit, mét 30 dagen.
 2. **Gebruikers** (`public/beheer.html`, alleen beheerders): een gebruiker uitnodigen met alleen een mailadres (naam optioneel, rol standaard *klant*). De app bedenkt een gebruikersnaam (uit het mailadres, bijv. `jan.de.vries`) en een tijdelijk wachtwoord. Daarna open je met één klik de kant-en-klare mail in Outlook op het web (nieuw tabblad) en klik je op Verzenden. Onder het formulier staat de lijst met alle gebruikers. Verwijderen gaat in twee stappen: eerst **Verwijderen**, dan **Ja, verwijderen** (of **Annuleren**). Beheerders kunnen niet worden verwijderd, ook niet door elkaar; dat controleert ook de server.
 3. **Wachtwoord wijzigen** (`public/wachtwoord.html`): huidig wachtwoord plus twee keer het nieuwe. Regels: minstens 10 tekens, niet je gebruikersnaam, anders dan je huidige. Na het wijzigen word je op je andere apparaten uitgelogd. Wie is uitgenodigd, komt na de eerste keer inloggen meteen hier en kan pas verder als hij een eigen wachtwoord heeft gekozen.
+4. **Kandidaten** (`public/werving-kandidaten.html`, `public/js/kandidaten.js`): kaartjes met zoeken en filters, toevoegen en bewerken op het hele scherm, profiel met voortgang (profiel, documenten, CA Flex) en een documentenkaart. Foto's en pdf's (max. 4 MB) sleep of kies je bij Documenten; daarna kies je zelf bij welk document het hoort en de datum. Pdf's bekijk je met pdf.js uit `public/vendor/pdfjs` (opnieuw kopiëren: `npm run vendor:pdf`).
+5. **Klanten** (`public/werving-klanten.html`, `public/js/klanten.js`): lijst met zoeken, filters, A-Z en pagina's van 25, klantpagina, maximaal 8 contactpersonen per klant.
 
 ## Gebruikers
 
@@ -88,7 +90,9 @@ Open daarna http://localhost:3000. Wil je uitnodigen testen zonder Outlook, zet 
 - `public/`: de pagina's, opmaak en JavaScript voor de browser
 - `public/js/roles.js`: **wie ziet wat**: de rollen en per pagina welke rollen erbij mogen
 - `public/js/layout.js`: controleert op elke pagina of je er mag zijn en tekent het menu voor jouw rol
-- `api/`: de server (Vercel Functions): `login`, `logout`, `me` (wie is er ingelogd?), `password` (wachtwoord wijzigen) en `users` (gebruikers bekijken en uitnodigen, alleen beheerders)
+- `api/`: de server (Vercel Functions): `login`, `logout`, `me` (wie is er ingelogd?), `password` (wachtwoord wijzigen), `users` (gebruikers bekijken en uitnodigen, alleen beheerders), en `candidates`, `clients` en `files` (werving, alleen beheerder en medewerker)
+- `lib/records.js`: gedeelde opslag voor kandidaten en klanten (één JSON-object per record)
+- `public/js/werving.js`: gedeelde hulp voor de wervingspagina's
 - `lib/db.js`: verbinding met de database, tabellen en de twee beheerders
 - `lib/auth.js`: wachtwoorden controleren en sessies
 - `lib/guard.js`: `requireRole`: controle op de server of je rol iets mag

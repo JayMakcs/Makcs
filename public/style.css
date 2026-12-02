@@ -647,3 +647,4 @@ a.link:hover { text-decoration: underline; }
   .hub .chead, .hub .crow { gap: 10px; padding-left: 12px; padding-right: 12px; }
   .hub .filters select { min-width: 0; flex: 1 1 140px; }
 }
+.hub .crow .pill { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
