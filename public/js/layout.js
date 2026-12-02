@@ -47,11 +47,8 @@ function renderTopbar(me, path) {
   who.className = 'who';
   who.append(Object.assign(document.createElement('b'), { textContent: me.name }));
 
-  const pw = link('/wachtwoord.html', 'Wachtwoord', path === '/wachtwoord.html');
-  pw.className = 'link';
-  pw.hidden = me.mustChange;
   const out = Object.assign(document.createElement('button'), { type: 'button', className: 'link', textContent: 'Uitloggen' });
   out.addEventListener('click', logout);
 
-  bar.replaceChildren(brand, nav, who, pw, out);
+  bar.replaceChildren(brand, nav, who, out);
 }
