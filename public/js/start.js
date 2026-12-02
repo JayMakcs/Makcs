@@ -17,15 +17,41 @@ $('greeting').textContent = `${hour < 12 ? 'Goedemorgen' : hour < 18 ? 'Goedemid
 const todayText = new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
 $('today').textContent = todayText.charAt(0).toUpperCase() + todayText.slice(1);
 if (me.role === 'beheerder') $('home-grid').classList.add('two');
+$('lead').textContent = me.role === 'klant'
+  ? 'Fijn dat je er bent. Hieronder vind je alles wat voor jou klaarstaat.'
+  : 'Fijn dat je er bent. Dit staat er vandaag voor je klaar.';
+// Korte samenvatting van de dag in de banner.
+const chips = { notes: null, agenda: null };
+function renderChips() {
+  const list = [];
+  if (chips.agenda !== null) list.push(chips.agenda === 0 ? 'Geen afspraken vandaag' : `${chips.agenda} afspra${chips.agenda === 1 ? 'ak' : 'ken'} vandaag`);
+  if (chips.notes !== null) list.push(chips.notes === 0 ? 'Geen nieuwe notities' : `${chips.notes} notitie${chips.notes === 1 ? '' : 's'}`);
+  $('chips').replaceChildren(...list.map((t) => el('li', {}, t)));
+}
+
+// Vriendelijke melding voor een leeg vak, met eventueel een knop.
+function emptyState(icon, title, text, action) {
+  const li = el('li', { className: 'empty-state' });
+  li.append(el('span', { className: 'es-icon', 'aria-hidden': 'true' }, icon), el('strong', {}, title), el('span', {}, text));
+  if (action) {
+    const b = el('button', { type: 'button', className: 'solid-btn' }, action.label);
+    b.addEventListener('click', action.onClick);
+    li.append(b);
+  }
+  return li;
+}
 
 /* ---------- notities ---------- */
 const when = (t) => new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
 
 function noteItem(n) {
   const li = el('li', { className: 'note' });
+  const initials = n.author.split(/\s+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const body = el('div', { className: 'note-body' });
   const meta = el('div', { className: 'note-meta' });
   meta.append(el('span', {}, `${n.author} · ${when(n.at)}`));
-  li.append(el('p', { className: 'note-text' }, n.text), meta);
+  body.append(el('p', { className: 'note-text' }, n.text), meta);
+  li.append(el('span', { className: 'note-avatar', 'aria-hidden': 'true' }, initials || '•'), body);
   if (isAdmin) {
     // Weghalen in twee stappen.
     const del = el('button', { type: 'button', className: 'link note-del' }, 'Weghalen');
@@ -42,7 +68,11 @@ function noteItem(n) {
 async function loadNotes() {
   const { ok, data } = await api('/api/notes').catch(() => ({ ok: false, data: {} }));
   const list = ok ? data.notes : [];
-  $('note-list').replaceChildren(...(list.length ? list.map(noteItem) : [el('li', { className: 'empty-line' }, 'Er zijn nog geen notities.')]));
+  chips.notes = list.length;
+  renderChips();
+  $('note-list').replaceChildren(...(list.length ? list.map(noteItem) : [isAdmin
+    ? emptyState('💬', 'Nog geen notities', 'Zet hier een bericht klaar voor het hele team.', { label: 'Schrijf de eerste notitie', onClick: () => $('note-new').click() })
+    : emptyState('💬', 'Geen nieuwe notities', 'Zodra er nieuws is, lees je het hier.')]));
 }
 
 if (isAdmin) {
@@ -80,7 +110,11 @@ async function loadAgenda() {
     li.append(el('span', { className: 'ag-time' }, a.time || 'Hele dag'), el('span', { className: 'ag-what' }, a.title));
     li.append(el('span', { className: 'ag-flag' }, a.important ? 'Belangrijk' : ''));
     return li;
-  }) : [el('li', { className: 'empty-line' }, ok ? 'Geen afspraken vandaag.' : 'De agenda kan nu niet worden geladen.')]));
+  }) : [ok
+    ? emptyState('☀️', 'Geen afspraken vandaag', 'Een rustige dag. Iets inplannen?', { label: 'Afspraak toevoegen', onClick: () => $('ag-add-btn').click() })
+    : el('li', { className: 'empty-line' }, 'De agenda kan nu niet worden geladen.')]));
+  chips.agenda = ok ? data.total : null;
+  renderChips();
   const more = ok ? data.total - items.length : 0;
   show('ag-more', more > 0 ? `en nog ${more} andere afspra${more === 1 ? 'ak' : 'ken'}` : '');
 }

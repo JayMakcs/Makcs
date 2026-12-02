@@ -10,16 +10,21 @@
   <header class="topbar" id="topbar"></header>
 
   <main class="page home">
-    <header class="home-head">
-      <p class="home-date" id="today"></p>
-      <h1 id="greeting"></h1>
+    <header class="hero">
+      <div class="hero-text">
+        <p class="hero-date" id="today"></p>
+        <h1 id="greeting"></h1>
+        <p class="hero-lead" id="lead"></p>
+        <ul class="hero-chips" id="chips"></ul>
+      </div>
+      <img class="hero-logo" src="/img/logo.png" alt="" width="93" height="96" />
     </header>
 
     <div class="home-grid" id="home-grid">
       <!-- Notities: beheerders zetten ze klaar, iedereen ziet ze -->
       <section class="panel" aria-labelledby="notes-title">
         <div class="panel-head">
-          <h2 id="notes-title">Notities</h2>
+          <h2 id="notes-title"><span class="ph-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/></svg></span>Notities</h2>
           <button type="button" class="ghost-btn" id="note-new" hidden>+ Nieuwe notitie</button>
         </div>
         <form id="note-form" class="composer" hidden>
@@ -38,7 +43,7 @@
       <aside class="home-side" id="blocks" hidden>
         <section class="panel" aria-labelledby="ag-title">
           <div class="panel-head">
-            <h2 id="ag-title">Vandaag</h2>
+            <h2 id="ag-title"><span class="ph-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>Vandaag</h2>
             <button type="button" class="ghost-btn" id="ag-add-btn">+ Afspraak</button>
           </div>
           <form class="ag-form" id="ag-form" hidden>
