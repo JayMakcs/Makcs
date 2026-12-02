@@ -16,8 +16,6 @@ function cell(text) {
 async function loadUsers() {
   const { ok, data } = await api('/api/users');
   if (!ok) return;
-  $('mail-off').hidden = data.mailReady;
-  $('mail-missing').textContent = (data.mailMissing || []).join(', ');
   const rows = data.users.map((u) => {
     const tr = document.createElement('tr');
     tr.append(cell(u.name), cell(u.username), cell(u.email), cell(u.role), cell(date(u.created_at)));
@@ -27,7 +25,7 @@ async function loadUsers() {
 }
 
 function message(id, text) {
-  for (const el of ['invite-error', 'invite-ok']) $(el).hidden = true;
+  for (const el of ['invite-error', 'invite-ok', 'handoff']) $(el).hidden = true;
   if (!text) return;
   $(id).textContent = text;
   $(id).hidden = false;
@@ -45,7 +43,8 @@ form.addEventListener('submit', async (e) => {
     const { ok, data } = await api('/api/users', { email, name: $('name').value, role: $('role').value });
     if (ok) {
       form.reset();
-      message('invite-ok', `Uitnodiging verstuurd naar ${data.user.email}. Gebruikersnaam: ${data.user.username}.`);
+      if (data.sent) message('invite-ok', `Uitnodiging verstuurd naar ${data.user.email}. Gebruikersnaam: ${data.user.username}.`);
+      else showHandoff(data);
       loadUsers();
     } else {
       message('invite-error', data.error || 'Uitnodigen lukt nu niet.');
@@ -55,6 +54,30 @@ form.addEventListener('submit', async (e) => {
   } finally {
     submit.disabled = false;
     submit.textContent = 'Uitnodigen';
+  }
+});
+
+// Account is aangemaakt; de beheerder verstuurt de mail zelf vanuit zijn eigen mailprogramma.
+let handoffText = '';
+function showHandoff({ user, password, mail }) {
+  message();
+  handoffText = mail.text;
+  $('handoff-title').textContent = `Account aangemaakt voor ${user.email}.`;
+  $('handoff-user').textContent = user.username;
+  $('handoff-pw').textContent = password;
+  // Outlook en andere mailprogramma's willen regeleindes als \r\n.
+  const body = mail.text.replace(/\n/g, '\r\n');
+  $('handoff-mail').href = `mailto:${encodeURIComponent(user.email)}?subject=${encodeURIComponent(mail.subject)}&body=${encodeURIComponent(body)}`;
+  $('handoff-copy').textContent = 'Mailtekst kopiëren';
+  $('handoff').hidden = false;
+}
+
+$('handoff-copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(handoffText);
+    $('handoff-copy').textContent = 'Gekopieerd ✓';
+  } catch {
+    $('handoff-copy').textContent = 'Kopiëren lukt niet';
   }
 });
 

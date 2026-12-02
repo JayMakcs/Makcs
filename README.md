@@ -5,7 +5,7 @@ Een simpele web app die we pagina voor pagina opbouwen. Draait gratis op **Verce
 ## Pagina's
 
 1. **Inloggen** (`public/index.html`): inloggen met gebruikersnaam en wachtwoord. Beheerders gaan daarna naar de beheerpagina, gewone gebruikers zien (voorlopig) een welkomstscherm. Zonder "Ingelogd blijven" duurt een sessie 12 uur of tot je de browser sluit, mét 30 dagen.
-2. **Beheer** (`public/beheer.html`, alleen voor beheerders): een gebruiker uitnodigen met alleen een mailadres (naam en rol zijn optioneel). De app bedenkt een gebruikersnaam (uit het mailadres, bijv. `jan.de.vries`) en een wachtwoord, en mailt die naar de nieuwe gebruiker. Lukt de mail niet, dan wordt de gebruiker ook niet aangemaakt. Onder het formulier staat de lijst met alle gebruikers.
+2. **Beheer** (`public/beheer.html`, alleen voor beheerders): een gebruiker uitnodigen met alleen een mailadres (naam en rol zijn optioneel). De app bedenkt een gebruikersnaam (uit het mailadres, bijv. `jan.de.vries`) en een wachtwoord, en mailt die naar de nieuwe gebruiker. Daarna opent de beheerder met één klik de kant-en-klare mail in zijn eigen Outlook en klikt op Verzenden. Daar zijn geen instellingen voor nodig. Onder het formulier staat de lijst met alle gebruikers.
 
 ## Gebruikers
 
@@ -25,7 +25,9 @@ Er zijn twee beheerders: `beheerder1` en `beheerder2`. Ze worden vanzelf in de d
 4. Ga naar **Deployments** en kies bij de bovenste **Redeploy**, zodat de app de database ziet.
 5. Open de site en log in. Bij het eerste bezoek maakt de app de tabellen en de twee beheerders zelf aan.
 
-### Mail instellen (Outlook / Microsoft 365)
+### Optioneel: mail automatisch laten versturen (Outlook / Microsoft 365)
+
+Niet nodig: zonder deze instellingen opent de app de mail in je eigen Outlook. Wil je dat de server de mail zelf verstuurt (zonder dat je op Verzenden hoeft te klikken), stel dan het volgende in.
 
 De app verstuurt mail vanuit een Outlook-mailbox van je Microsoft 365-account, via de Microsoft Graph API. Dat kost niets extra. (Gewoon inloggen met wachtwoord via SMTP heeft Microsoft uitgezet, daarom gaat het via een app-registratie.)
 
@@ -39,7 +41,7 @@ De app verstuurt mail vanuit een Outlook-mailbox van je Microsoft 365-account, v
    - `MS_CLIENT_ID`: de Application (client) ID
    - `MS_CLIENT_SECRET`: de Value van het client secret (vink **Sensitive** aan)
    - `MAIL_FROM`: de mailbox waarvandaan gemaild wordt, bijv. `noreply@jouwdomein.nl` (moet een bestaande mailbox of gedeelde mailbox in je Microsoft 365 zijn)
-7. Kies **Redeploy**. Zolang dit niet is ingesteld, zie je op de beheerpagina een melding en kun je niemand uitnodigen.
+7. Kies **Redeploy**. Lukt het versturen dan niet, dan wordt de gebruiker ook niet aangemaakt.
 
 Let op: het client secret verloopt na de gekozen looptijd. Maak dan een nieuw secret en vervang `MS_CLIENT_SECRET` in Vercel.
 

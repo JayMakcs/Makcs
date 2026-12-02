@@ -79,14 +79,17 @@ export const POST = handler(async (request) => {
   const name = String(body.name || '').trim().slice(0, 80) || email.split('@')[0];
 
   if (!EMAIL_RE.test(email) || email.length > 254) return json({ error: 'Vul een geldig mailadres in.' }, 400);
-  if (!mailConfigured()) return json({ error: 'Mail versturen is nog niet ingesteld (zie de README: Outlook instellen).' }, 503);
 
   const [existing] = await db`SELECT 1 FROM users WHERE email = ${email}`;
   if (existing) return json({ error: 'Er bestaat al een gebruiker met dit mailadres.' }, 409);
 
   const password = generatePassword();
   const url = new URL('/', request.url).href;
+  // Is Outlook (Graph) ingesteld, dan verstuurt de server de mail zelf. Zo niet, dan krijgt de beheerder
+  // de kant-en-klare mail terug en opent die in zijn eigen mailprogramma (geen instellingen nodig).
+  const autoMail = mailConfigured();
   let created;
+  let mail;
   try {
     // Alles in één transactie: lukt de mail niet, dan wordt de gebruiker ook niet aangemaakt.
     created = await db.begin(async (tx) => {
@@ -95,7 +98,8 @@ export const POST = handler(async (request) => {
         INSERT INTO users (username, email, name, role, password_hash)
         VALUES (${username}, ${email}, ${name}, ${role}, ${await hashPassword(password)})
         RETURNING username, name, email, role, created_at`;
-      await sendMail({ to: email, toName: name, ...inviteMail({ name, username, password, url, invitedBy: admin.name }) });
+      mail = inviteMail({ name, username, password, url, invitedBy: admin.name });
+      if (autoMail) await sendMail({ to: email, toName: name, ...mail });
       return row;
     });
   } catch (err) {
@@ -103,5 +107,6 @@ export const POST = handler(async (request) => {
     if (err.code === '23505') return json({ error: 'Er bestaat al een gebruiker met dit mailadres.' }, 409);
     throw err;
   }
-  return json({ user: created }, 201);
+  if (autoMail) return json({ user: created, sent: true }, 201);
+  return json({ user: created, sent: false, password, mail: { subject: mail.subject, text: mail.text } }, 201);
 });

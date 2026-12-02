@@ -178,3 +178,24 @@ table.users { width: 100%; border-collapse: collapse; font-size: 14px; }
 .users th, .users td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .users th { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); font-weight: 600; }
 .users tr:last-child td { border-bottom: 0; }
+
+/* account aangemaakt: gegevens + mail openen */
+.handoff { margin-top: 16px; }
+.handoff .success { margin: 0 0 12px; }
+.creds { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 12px; font-size: 15px; }
+.creds dt { color: var(--muted); }
+.creds dd { margin: 0; font-weight: 600; }
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+a.button {
+  display: inline-block;
+  padding: 11px 16px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 8px;
+  text-decoration: none;
+}
+a.button:hover { background: var(--accent-hover); }
+button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--border); }
+button.secondary:hover { background: transparent; border-color: var(--accent); }

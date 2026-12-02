@@ -16,9 +16,8 @@
   <main class="page">
     <section class="card wide">
       <h1>Gebruiker uitnodigen</h1>
-      <p class="sub">Vul een mailadres in. De app maakt een gebruikersnaam en wachtwoord aan en mailt die naar dit adres.</p>
+      <p class="sub">Vul een mailadres in. De app maakt een gebruikersnaam en wachtwoord aan, en zet de mail met de inloggegevens voor je klaar.</p>
 
-      <p class="notice" id="mail-off" hidden>Mail versturen is nog niet ingesteld. Deze ontbreken nog in Vercel (Settings → Environment Variables): <b id="mail-missing"></b>. Na het toevoegen: Deployments → ⋯ → Redeploy.</p>
 
       <form id="invite-form" class="invite" novalidate>
         <div class="field">
@@ -40,6 +39,19 @@
       </form>
       <p class="error" id="invite-error" role="alert" hidden></p>
       <p class="success" id="invite-ok" role="status" hidden></p>
+
+      <div class="handoff" id="handoff" hidden>
+        <p class="success" id="handoff-title"></p>
+        <dl class="creds">
+          <dt>Gebruikersnaam</dt><dd id="handoff-user"></dd>
+          <dt>Wachtwoord</dt><dd id="handoff-pw" class="mono"></dd>
+        </dl>
+        <p class="sub">Laatste stap: open de mail in je eigen Outlook en klik op <b>Verzenden</b>. Het wachtwoord zie je hier maar één keer.</p>
+        <div class="actions">
+          <a class="button" id="handoff-mail" href="#">Mail openen in Outlook</a>
+          <button type="button" class="secondary" id="handoff-copy">Mailtekst kopiëren</button>
+        </div>
+      </div>
     </section>
 
     <section class="card wide">
