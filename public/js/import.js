@@ -50,9 +50,18 @@ $('import-file').addEventListener('change', async (e) => {
   try {
     await sendRecords('candidates', bundle.candidates || [], 'Kandidaten', cand, bundle.bron);
     await sendRecords('clients', bundle.clients || [], 'Klanten', cli, bundle.bron);
+    let removed = 0;
+    const rm = bundle.removeContacts || [];
+    if (rm.length) {
+      status('Contactpersonen opschonen…');
+      const { ok, data } = await api('/api/import', { type: 'removeContacts', items: rm });
+      if (!ok) throw new Error(data.error || 'Opschonen mislukt.');
+      removed = data.removed;
+    }
     await sendFiles(bundle.files || [], fil);
     status(`Klaar. Kandidaten: ${cand.added} nieuw, ${cand.skipped} overgeslagen. `
       + `Klanten: ${cli.added} nieuw, ${cli.updated ? `${cli.updated} aangevuld met contactpersonen, ` : ''}${cli.skipped} overgeslagen.`
+      + (removed ? ` ${removed} contactperso${removed === 1 ? 'on' : 'nen'} verwijderd.` : '')
       + ((bundle.files || []).length ? ` Bestanden: ${fil.added} nieuw, ${fil.skipped} overgeslagen.` : ''));
   } catch (err) {
     status('');

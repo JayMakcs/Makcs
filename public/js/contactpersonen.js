@@ -9,7 +9,7 @@ const clients = store('/api/clients');
 let all = [];
 let page = 1;
 
-const name = (c) => [c.sal, c.first, c.last].filter(Boolean).join(' ') || 'Naamloos';
+const name = (c) => [c.first, c.last].filter(Boolean).join(' ') || 'Naamloos'; // zonder aanhef (Dhr./Mw.)
 
 function flatten(list) {
   return list.flatMap((k) => (Array.isArray(k.contacts) ? k.contacts : []).map((c) => ({ c, k })))

@@ -33,6 +33,27 @@ function mergeContacts(existing, incoming) {
 }
 const RESERVED = ['id', 'at', 'by', 'byName', 'updatedAt'];
 
+// Contactpersonen weghalen die in de import als "verwijderen" staan: [{ client, contact }].
+// Was het de primaire contactpersoon, dan wordt de eerstvolgende bij die klant primair.
+async function removeContacts(db, items) {
+  if (!Array.isArray(items) || items.length > MAX_ITEMS) return json({ error: 'Ongeldig importbestand.' }, 400);
+  let removed = 0;
+  await db.begin(async (tx) => {
+    for (const it of items) {
+      if (!it || !validId(it.client) || typeof it.contact !== 'string') continue;
+      const [cur] = await tx`SELECT data FROM clients WHERE id = ${it.client} FOR UPDATE`;
+      const list = cur && Array.isArray(cur.data.contacts) ? cur.data.contacts : [];
+      const gone = list.find((c) => c && c.id === it.contact);
+      if (!gone) continue;
+      const rest = list.filter((c) => c !== gone).map((c) => ({ ...c }));
+      if (gone.primary && rest.length && !rest.some((c) => c.primary)) rest[0].primary = true;
+      await tx`UPDATE clients SET data = data || ${tx.json({ contacts: rest })}, updated_at = now() WHERE id = ${it.client}`;
+      removed++;
+    }
+  });
+  return json({ removed });
+}
+
 async function importRecords(db, body) {
   if (!RECORD_TABLES.includes(body.type) || !Array.isArray(body.items) || body.items.length > MAX_ITEMS) {
     return json({ error: 'Ongeldig importbestand.' }, 400);
@@ -93,5 +114,6 @@ export const POST = handler(async (request) => {
   if (!isJsonRequest(request)) return json({ error: 'Ongeldige aanvraag.' }, 415);
   const body = await request.json().catch(() => null);
   if (!body) return json({ error: 'Ongeldig importbestand.' }, 400);
+  if (body.type === 'removeContacts') return removeContacts(db, body.items);
   return importRecords(db, body);
 });
