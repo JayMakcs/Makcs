@@ -1,7 +1,7 @@
 // Werving → Klanten: lijst met zoeken, filters en pagina's, klantpagina, contactpersonen en het formulier op het hele scherm.
 // Overgenomen uit de Recruitment Hub; de gegevens staan nu in onze eigen database (api/clients.js).
 import { setupPage } from './layout.js';
-import { esc, opts, $, fmtStamp, row, recruitCard, datalists, fade, store, picker, ICON_EDIT } from './werving.js';
+import { esc, opts, $, fmtStamp, fmtPhone, row, recruitCard, datalists, fade, store, picker, ICON_EDIT } from './werving.js';
 
 await setupPage();
 
@@ -236,7 +236,7 @@ function ccOpen(d, idx) {
     const set = (id, v) => { $(id).value = v == null ? '' : v; };
     if (c) {
       set('cc-sal', c.sal); set('cc-first', c.first); set('cc-last', c.last); set('cc-title-in', c.title); set('cc-dept', c.dept); set('cc-linkedin', c.linkedin);
-      set('cc-email', c.email); set('cc-email2', c.email2); set('cc-mobile', c.mobile); set('cc-phone', c.phone); set('cc-notify', c.notify);
+      set('cc-email', c.email); set('cc-email2', c.email2); set('cc-mobile', fmtPhone(c.mobile)); set('cc-phone', fmtPhone(c.phone)); set('cc-notify', c.notify);
       $('cc-primary').checked = !!c.primary;
       $('cc-optout').checked = !!c.optout;
       for (const i of $('cc-days').querySelectorAll('input')) i.checked = (c.away || []).includes(i.value);
@@ -269,7 +269,7 @@ async function ccSave(e) {
     ...(ccIdx >= 0 && list[ccIdx] ? list[ccIdx] : {}),
     id: ccIdx >= 0 && list[ccIdx] ? list[ccIdx].id : `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
     sal: v('cc-sal'), first: v('cc-first'), last: v('cc-last'), title: v('cc-title-in'), dept: v('cc-dept'), linkedin: v('cc-linkedin'),
-    email: v('cc-email'), email2: v('cc-email2'), mobile: v('cc-mobile'), phone: v('cc-phone'), notify: v('cc-notify'),
+    email: v('cc-email'), email2: v('cc-email2'), mobile: fmtPhone(v('cc-mobile')), phone: fmtPhone(v('cc-phone')), notify: v('cc-notify'),
     away: [...$('cc-days').querySelectorAll('input')].filter((i) => i.checked).map((i) => i.value),
     primary: $('cc-primary').checked, optout: $('cc-optout').checked,
   };
@@ -327,7 +327,7 @@ function clRenderDetail() {
       `<section class="pcard"><h2>Bedrijf</h2>${row('Klanttype', d.type ? `<span class="pill inrow ${clTypeCls(d.type)}">${esc(d.type)}</span>` : '')}${row('Accountmanager', esc(d.manager))}${row('Website', clWeb(d.website))}</section>` +
       `<section class="pcard"><h2>Branche</h2>${row('Hoofdbranche', tags(d.main))}${row('Sub-branche', tags(d.sub))}</section>` +
       `<section class="pcard"><h2>Info</h2>${row('KVK-nummer', esc(d.kvk))}${row('BTW-id nummer', esc(d.btw))}</section>` +
-      `<section class="pcard"><h2>Contact</h2>${row('Algemene e-mail', esc(d.email))}${row('Telefoon', esc(d.phone))}</section>` +
+      `<section class="pcard"><h2>Contact</h2>${row('Algemene e-mail', esc(d.email))}${row('Telefoon', esc(fmtPhone(d.phone)))}</section>` +
     '</div><div class="stack">' +
       `<section class="pcard"><h2>Factuuradres</h2>${addr('b')}</section>` +
       `<section class="pcard"><h2>Afleveradres</h2>${addr('s')}</section>` +
@@ -426,7 +426,7 @@ function clOpenForm(d) {
     if (d) {
       const set = (id, v) => { $(id).value = v == null ? '' : v; };
       set('k-name', d.name); set('k-type', d.type); set('k-kvk', d.kvk); set('k-btw', d.btw); set('k-manager', d.manager); set('k-web', d.website);
-      set('k-email', d.email); set('k-phone', d.phone); set('k-about', d.about);
+      set('k-email', d.email); set('k-phone', fmtPhone(d.phone)); set('k-about', d.about);
       for (const k of CL_ADDR) { set(`kb-${k.toLowerCase()}`, d[`b${k}`]); set(`ks-${k.toLowerCase()}`, d[`s${k}`]); }
       const same = CL_ADDR.every((k) => (d[`b${k}`] || '') === (d[`s${k}`] || '')) && CL_ADDR.some((k) => !!d[`b${k}`] && k !== 'Country');
       $('k-same').checked = same;
@@ -450,7 +450,7 @@ async function clSave(e) {
   clSyncSame();
   const rec = {
     name: v('k-name'), type: v('k-type'), kvk: v('k-kvk'), btw: v('k-btw').replace(/\s+/g, '').toUpperCase(), manager: v('k-manager'), website: v('k-web'),
-    email: v('k-email'), phone: v('k-phone'), about: v('k-about'), main: clPickMain.get(), sub: clPickSub.get(),
+    email: v('k-email'), phone: fmtPhone(v('k-phone')), about: v('k-about'), main: clPickMain.get(), sub: clPickSub.get(),
   };
   for (const k of CL_ADDR) { rec[`b${k}`] = v(`kb-${k.toLowerCase()}`); rec[`s${k}`] = v(`ks-${k.toLowerCase()}`); }
   btn.disabled = true;

@@ -1,7 +1,7 @@
 // Alle contactpersonen op één plek. Ze horen bij een klant (opgeslagen bij die klant);
 // klik op een contactpersoon om hem bij de juiste klant te openen en te bewerken.
 import { setupPage } from './layout.js';
-import { esc, store } from './werving.js';
+import { esc, store, fmtPhone } from './werving.js';
 
 const PER_PAGE = 25;
 const $ = (id) => document.getElementById(id);
@@ -24,16 +24,17 @@ function filtered() {
     if (onlyPrimary && !c.primary) return false;
     if (type && k.type !== type) return false;
     if (!q) return true;
-    return [c.first, c.last, c.title, c.dept, c.email, c.email2, c.phone, c.mobile, k.name]
+    return [c.first, c.last, c.title, c.dept, c.email, c.email2, c.phone, c.mobile, fmtPhone(c.phone), fmtPhone(c.mobile), k.name]
       .some((v) => String(v || '').toLowerCase().includes(q));
   });
 }
 
 function rowHtml({ c, k }) {
   const href = `/werving-klanten.html#klant=${encodeURIComponent(k.id)}&contact=${encodeURIComponent(c.id)}`;
-  const phone = c.mobile || c.phone;
+  const phone = fmtPhone(c.mobile || c.phone);
   return `<a class="cprow" href="${href}">` +
-    `<span class="cpname"><b>${esc(name(c))}</b>${c.primary ? '<span class="tag">Primair</span>' : ''}${c.title ? `<small>${esc(c.title)}</small>` : ''}</span>` +
+    `<span class="cpname"><b>${esc(name(c))}</b>${c.title ? `<small>${esc(c.title)}</small>` : ''}</span>` +
+    `<span class="cpprim">${c.primary ? '<span class="tag">Primair</span>' : ''}</span>` +
     `<span class="cpclient">${esc(k.name || '–')}</span>` +
     `<span class="cpmail">${c.email ? esc(c.email) : '<span class="dash">–</span>'}</span>` +
     `<span class="cpphone">${phone ? esc(phone) : '<span class="dash">–</span>'}</span></a>`;
@@ -45,7 +46,7 @@ function render() {
   page = Math.min(page, pages);
   $('cp-count').textContent = `${list.length} ${list.length === 1 ? 'contactpersoon' : 'contactpersonen'}`;
   $('cp-list').innerHTML = list.length
-    ? '<div class="cphead"><span>Naam</span><span>Klant</span><span>E-mail</span><span>Telefoon</span></div>' +
+    ? '<div class="cphead"><span>Naam</span><span class="sr-only">Primair</span><span>Klant</span><span>E-mail</span><span>Telefoon</span></div>' +
       list.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(rowHtml).join('')
     : '<p class="empty">Geen contactpersonen gevonden.</p>';
   $('cp-pager').innerHTML = pages > 1

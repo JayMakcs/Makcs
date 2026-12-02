@@ -3,7 +3,7 @@
 // Overgenomen uit de Recruitment Hub; de gegevens staan nu in onze eigen database (api/candidates.js, api/files.js).
 import { setupPage } from './layout.js';
 import { api } from './api.js';
-import { esc, opts, $, fmtDay, fmtShort, fmtStamp, row, recruitCard, datalists, fade, store, picker, ICON_EDIT } from './werving.js';
+import { esc, opts, $, fmtDay, fmtShort, fmtStamp, fmtPhone, row, recruitCard, datalists, fade, store, picker, ICON_EDIT } from './werving.js';
 
 await setupPage();
 
@@ -210,7 +210,7 @@ function resetForm() {
 }
 function fillForm(d) {
   const set = (id, v) => { $(id).value = v == null ? '' : v; };
-  set('c-first', d.first); set('c-last', d.last); set('c-mobile', d.mobile || d.phone); set('c-mail', d.email);
+  set('c-first', d.first); set('c-last', d.last); set('c-mobile', fmtPhone(d.mobile || d.phone)); set('c-mail', d.email);
   set('c-birth', d.birth); set('c-title2', d.title); set('c-years', d.years);
   set('c-employment', d.employment); set('c-rate', rateNum(d.rate)); set('c-notice', d.notice); set('c-avail', d.available);
   set('c-street', d.street); set('c-zip', d.zip); set('c-city', d.city); set('c-prov', d.province); set('c-country', d.country);
@@ -286,7 +286,7 @@ async function saveCandidate(e) {
   const yrs = val('c-years');
   const rec = {
     first: val('c-first'), last,
-    mobile: val('c-mobile'), email: val('c-mail'), birth: val('c-birth'),
+    mobile: fmtPhone(val('c-mobile')), email: val('c-mail'), birth: val('c-birth'),
     title: val('c-title2'), years: yrs === '' ? null : Number(yrs),
     employment: val('c-employment'), rate: val('c-rate') === '' ? '' : Number(val('c-rate')),
     notice: val('c-notice') !== '' ? Number(val('c-notice')) : null,
@@ -963,7 +963,7 @@ function renderDetail() {
       `</section>${zz ? companyCard(d) : `<section class="pcard"><h2>Mobiliteit en talen</h2>${mobRows}</section>`}</div>` +
       '<div class="stack">' +
         '<section class="pcard"><h2>Contact</h2>' +
-          row('Mobiel', esc(d.mobile || d.phone)) + row('E-mail', esc(d.email)) +
+          row('Mobiel', esc(fmtPhone(d.mobile || d.phone))) + row('E-mail', esc(d.email)) +
           row('Geboortedatum', d.birth ? esc(fmtDay(d.birth)) + (ageOf(d.birth) != null ? ` (${ageOf(d.birth)} jaar)` : '') : '') + '</section>' +
         '<section class="pcard"><h2>Adres</h2>' +
           row('Straat', esc(d.street)) + row('Postcode', esc(d.zip)) + row('Plaats', esc(d.city)) +

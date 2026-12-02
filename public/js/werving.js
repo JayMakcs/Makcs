@@ -31,6 +31,26 @@ export function fmtStamp(t) {
   return `${d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' })} ${d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}`;
 }
 
+// Nederlandse nummers altijd in dezelfde vorm: mobiel "+31 6 12345678", vast "+31 10 1234567" of "+31 413 123456".
+// Buitenlandse of onherkenbare nummers blijven zoals ze zijn.
+const AREA2 = ['10', '13', '15', '20', '23', '24', '26', '30', '33', '35', '36', '38', '40', '43', '45', '46', '50', '53', '55', '58',
+  '70', '71', '72', '73', '74', '75', '76', '77', '78', '79', '85', '88', '97'];
+export function fmtPhone(v) {
+  const raw = String(v == null ? '' : v).trim();
+  if (!raw) return '';
+  let n = raw.replace(/\D/g, '');
+  if (raw.startsWith('+') || raw.startsWith('00')) {
+    n = n.replace(/^00/, '');
+    if (!n.startsWith('31')) return raw; // buitenlands nummer
+    n = n.slice(2);
+  } else if (n.startsWith('31') && n.length >= 11) n = n.slice(2);
+  n = n.replace(/^0+/, '');
+  if (n.length !== 9) return raw;
+  if (n.startsWith('6')) return `+31 6 ${n.slice(1)}`;
+  const a = AREA2.includes(n.slice(0, 2)) ? 2 : 3;
+  return `+31 ${n.slice(0, a)} ${n.slice(a)}`;
+}
+
 export function row(label, html) {
   return `<div class="rw"><div class="k">${label}</div><div class="v${html ? '' : ' dash'}">${html || '–'}</div></div>`;
 }
