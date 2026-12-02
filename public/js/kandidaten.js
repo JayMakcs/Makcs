@@ -3,7 +3,7 @@
 // Overgenomen uit de Recruitment Hub; de gegevens staan nu in onze eigen database (api/candidates.js, api/files.js).
 import { setupPage } from './layout.js';
 import { api } from './api.js';
-import { esc, opts, $, fmtDay, fmtShort, fmtStamp, row, datalists, fade, store, picker, ICON_EDIT } from './werving.js';
+import { esc, opts, $, fmtDay, fmtShort, fmtStamp, row, recruitCard, datalists, fade, store, picker, ICON_EDIT } from './werving.js';
 
 await setupPage();
 
@@ -973,6 +973,7 @@ function renderDetail() {
     (zz ? `<section class="pcard full"><h2>Mobiliteit en talen</h2><div class="trio">${mobRows}</div></section>` : '') +
     docsCard(d) +
     (d.note ? `<section class="pcard full"><h2>Notitie</h2><div class="ktext">${esc(d.note)}</div></section>` : '') +
+    recruitCard(d) +
     `<div class="dfoot"><span>Toegevoegd door ${esc(by)}${d.at ? ` op ${esc(fmtStamp(d.at))}` : ''}</span>${delHtml}</div></div>`;
   $('d-back').addEventListener('click', closeDetail);
   wireDocDrop();

@@ -8,10 +8,10 @@ const fail = (t) => { $('import-error').textContent = t; $('import-error').hidde
 
 const CHUNK = 200; // records per aanvraag
 
-async function sendRecords(type, items, label, totals) {
+async function sendRecords(type, items, label, totals, source) {
   for (let i = 0; i < items.length; i += CHUNK) {
     status(`${label}: ${Math.min(i + CHUNK, items.length)} van ${items.length}…`);
-    const { ok, data } = await api('/api/import', { type, items: items.slice(i, i + CHUNK) });
+    const { ok, data } = await api('/api/import', { type, source, items: items.slice(i, i + CHUNK) });
     if (!ok) throw new Error(data.error || `${label} importeren mislukt.`);
     totals.added += data.added;
     totals.skipped += data.skipped;
@@ -47,12 +47,12 @@ $('import-file').addEventListener('change', async (e) => {
   const cli = { added: 0, skipped: 0 };
   const fil = { added: 0, skipped: 0 };
   try {
-    await sendRecords('candidates', bundle.candidates || [], 'Kandidaten', cand);
-    await sendRecords('clients', bundle.clients || [], 'Klanten', cli);
+    await sendRecords('candidates', bundle.candidates || [], 'Kandidaten', cand, bundle.bron);
+    await sendRecords('clients', bundle.clients || [], 'Klanten', cli, bundle.bron);
     await sendFiles(bundle.files || [], fil);
     status(`Klaar. Kandidaten: ${cand.added} nieuw, ${cand.skipped} overgeslagen. `
-      + `Klanten: ${cli.added} nieuw, ${cli.skipped} overgeslagen. `
-      + `Bestanden: ${fil.added} nieuw, ${fil.skipped} overgeslagen.`);
+      + `Klanten: ${cli.added} nieuw, ${cli.skipped} overgeslagen.`
+      + ((bundle.files || []).length ? ` Bestanden: ${fil.added} nieuw, ${fil.skipped} overgeslagen.` : ''));
   } catch (err) {
     status('');
     fail(`${err.message} Wat al gelukt was, is bewaard; kies het bestand opnieuw om verder te gaan.`);

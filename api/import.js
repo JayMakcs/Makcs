@@ -1,4 +1,4 @@
-// Eenmalig overzetten van kandidaten, klanten en bestanden uit de Recruitment Hub (alleen beheerders).
+// Eenmalig overzetten van kandidaten en klanten (uit Zoho Recruit of de Recruitment Hub), alleen beheerders.
 // Bestaat iets al (zelfde id), dan wordt het overgeslagen; je kunt de import dus veilig opnieuw draaien.
 //   POST /api/import  { type: 'candidates' | 'clients', items: [...] }          → records (JSON)
 //   POST /api/import?file=<id>&owner=candidates&ownerId=<id>&name=<naam>   → één bestand (body = bestand)
@@ -7,7 +7,8 @@ import { json, isJsonRequest, handler } from '../lib/http.js';
 import { RECORD_TABLES } from '../lib/records.js';
 import { TYPES, MAX_FILE, validId, cleanName } from './files.js';
 
-const SOURCE = 'Recruitment Hub';
+const SOURCES = ['Zoho Recruit', 'Recruitment Hub'];
+const sourceOf = (s) => (SOURCES.includes(s) ? s : SOURCES[0]);
 const MAX_ITEMS = 1000;
 const RESERVED = ['id', 'at', 'by', 'byName', 'updatedAt'];
 
@@ -25,7 +26,7 @@ async function importRecords(db, body) {
       const at = Number(item.at) > 0 ? new Date(Number(item.at)) : new Date();
       const rows = await tx`
         INSERT INTO ${tx(body.type)} (id, data, created_by, created_at, updated_at)
-        VALUES (${item.id}, ${tx.json(data)}, ${SOURCE}, ${at}, ${at})
+        VALUES (${item.id}, ${tx.json(data)}, ${sourceOf(body.source)}, ${at}, ${at})
         ON CONFLICT (id) DO NOTHING RETURNING id`;
       if (rows.length) added++; else skipped++;
     }
@@ -47,7 +48,7 @@ async function importFile(db, request, url) {
   const name = cleanName(url.searchParams.get('name'), mime);
   const rows = await db`
     INSERT INTO files (id, owner_type, owner_id, name, mime, size, bytes, created_by)
-    VALUES (${id}, ${owner}, ${ownerId}, ${name}, ${mime}, ${bytes.length}, ${bytes}, ${SOURCE})
+    VALUES (${id}, ${owner}, ${ownerId}, ${name}, ${mime}, ${bytes.length}, ${bytes}, ${sourceOf(url.searchParams.get('source'))})
     ON CONFLICT (id) DO NOTHING RETURNING id`;
   return json({ added: rows.length, skipped: rows.length ? 0 : 1 });
 }

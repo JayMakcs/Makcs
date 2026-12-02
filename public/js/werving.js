@@ -35,6 +35,17 @@ export function row(label, html) {
   return `<div class="rw"><div class="k">${label}</div><div class="v${html ? '' : ' dash'}">${html || '–'}</div></div>`;
 }
 
+// Gegevens uit Zoho Recruit die geen eigen plek in de app hebben (bij het importeren bewaard onder "recruit").
+export function recruitCard(d) {
+  const x = d && d.recruit && typeof d.recruit === 'object' ? d.recruit : null;
+  if (!x || !Object.keys(x).length) return '';
+  const rows = Object.entries(x).map(([k, v]) => {
+    const long = typeof v === 'string' && (v.length > 80 || v.includes('\n'));
+    return row(esc(k), long ? `<div class="ktext">${esc(v)}</div>` : esc(v));
+  }).join('');
+  return `<section class="pcard full"><h2>Overige gegevens uit Recruit</h2>${rows}</section>`;
+}
+
 export function datalists() {
   return `<datalist id="dl-prov">${PROVINCES.map((p) => `<option value="${esc(p)}">`).join('')}</datalist>` +
     `<datalist id="dl-country">${COUNTRIES.map((p) => `<option value="${esc(p)}">`).join('')}</datalist>`;

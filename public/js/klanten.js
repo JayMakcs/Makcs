@@ -1,7 +1,7 @@
 // Werving → Klanten: lijst met zoeken, filters en pagina's, klantpagina, contactpersonen en het formulier op het hele scherm.
 // Overgenomen uit de Recruitment Hub; de gegevens staan nu in onze eigen database (api/clients.js).
 import { setupPage } from './layout.js';
-import { esc, opts, $, fmtStamp, row, datalists, fade, store, picker, ICON_EDIT } from './werving.js';
+import { esc, opts, $, fmtStamp, row, recruitCard, datalists, fade, store, picker, ICON_EDIT } from './werving.js';
 
 await setupPage();
 
@@ -328,6 +328,7 @@ function clRenderDetail() {
     '</div></div>' +
     clContactsHtml(d) +
     `<section class="pcard full"><h2>Omschrijving</h2><div class="ktext">${d.about ? esc(d.about) : '<span class="dash">–</span>'}</div></section>` +
+    recruitCard(d) +
     `<div class="dfoot"><span>Toegevoegd door ${esc(by)}${d.at ? ` op ${esc(fmtStamp(d.at))}` : ''}</span>${del}</div></div>`;
   $('cd-back').addEventListener('click', clClose);
   for (const b of main.querySelectorAll('button[data-cc]')) b.addEventListener('click', () => ccOpen(d, parseInt(b.dataset.cc, 10)));
