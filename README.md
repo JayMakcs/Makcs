@@ -5,7 +5,7 @@ Een simpele web app die we pagina voor pagina opbouwen. Draait gratis op **Verce
 ## Pagina's
 
 1. **Inloggen** (`public/index.html`): inloggen met gebruikersnaam en wachtwoord. Beheerders gaan daarna naar de beheerpagina, gewone gebruikers zien (voorlopig) een welkomstscherm. Zonder "Ingelogd blijven" duurt een sessie 12 uur of tot je de browser sluit, mét 30 dagen.
-2. **Beheer** (`public/beheer.html`, alleen voor beheerders): een gebruiker uitnodigen met alleen een mailadres (naam en rol zijn optioneel). De app bedenkt een gebruikersnaam (uit het mailadres, bijv. `jan.de.vries`) en een wachtwoord, en mailt die naar de nieuwe gebruiker. Daarna opent de beheerder met één klik de kant-en-klare mail in zijn eigen Outlook en klikt op Verzenden. Daar zijn geen instellingen voor nodig. Onder het formulier staat de lijst met alle gebruikers.
+2. **Beheer** (`public/beheer.html`, alleen voor beheerders): een gebruiker uitnodigen met alleen een mailadres (naam en rol zijn optioneel). De app bedenkt een gebruikersnaam (uit het mailadres, bijv. `jan.de.vries`) en een wachtwoord, en mailt die naar de nieuwe gebruiker. Daarna opent de beheerder met één klik de kant-en-klare mail in Outlook op het web (opent in een nieuw tabblad) en klikt op Verzenden. Daar zijn geen instellingen voor nodig. Onder het formulier staat de lijst met alle gebruikers.
 
 ## Gebruikers
 
@@ -27,7 +27,7 @@ Er zijn twee beheerders: `beheerder1` en `beheerder2`. Ze worden vanzelf in de d
 
 ### Optioneel: mail automatisch laten versturen (Outlook / Microsoft 365)
 
-Niet nodig: zonder deze instellingen opent de app de mail in je eigen Outlook. Wil je dat de server de mail zelf verstuurt (zonder dat je op Verzenden hoeft te klikken), stel dan het volgende in.
+Niet nodig: zonder deze instellingen opent de app de mail in Outlook op het web. Wil je dat de server de mail zelf verstuurt (zonder dat je op Verzenden hoeft te klikken), stel dan het volgende in.
 
 De app verstuurt mail vanuit een Outlook-mailbox van je Microsoft 365-account, via de Microsoft Graph API. Dat kost niets extra. (Gewoon inloggen met wachtwoord via SMTP heeft Microsoft uitgezet, daarom gaat het via een app-registratie.)
 

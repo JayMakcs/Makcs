@@ -65,9 +65,9 @@ function showHandoff({ user, password, mail }) {
   $('handoff-title').textContent = `Account aangemaakt voor ${user.email}.`;
   $('handoff-user').textContent = user.username;
   $('handoff-pw').textContent = password;
-  // Outlook en andere mailprogramma's willen regeleindes als \r\n.
-  const body = mail.text.replace(/\n/g, '\r\n');
-  $('handoff-mail').href = `mailto:${encodeURIComponent(user.email)}?subject=${encodeURIComponent(mail.subject)}&body=${encodeURIComponent(body)}`;
+  // Opent een nieuwe mail in Outlook op het web (Microsoft 365), met alles al ingevuld.
+  const params = new URLSearchParams({ to: user.email, subject: mail.subject, body: mail.text });
+  $('handoff-mail').href = `https://outlook.office.com/mail/deeplink/compose?${params.toString().replace(/\+/g, '%20')}`;
   $('handoff-copy').textContent = 'Mailtekst kopiëren';
   $('handoff').hidden = false;
 }
