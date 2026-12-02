@@ -13,7 +13,7 @@ export const MAX_FILE = 4 * 1024 * 1024;
 const TOO_BIG = 'Dit bestand is te groot. Het maximum is 4 MB. Verklein de foto of pdf en probeer het opnieuw.';
 
 // Toegestane soorten, met hoe het begin van het bestand eruitziet (zo kan er niets anders binnenkomen).
-const TYPES = {
+export const TYPES = {
   'application/pdf': (b) => b.subarray(0, 5).toString('latin1') === '%PDF-',
   'image/png': (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
   'image/jpeg': (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
@@ -21,10 +21,10 @@ const TYPES = {
   'image/webp': (b) => b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP',
 };
 
-const validId = (id) => typeof id === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(id);
+export const validId = (id) => typeof id === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(id);
 const kindOf = (mime) => (mime === 'application/pdf' ? 'pdf' : 'img');
 
-function cleanName(name, mime) {
+export function cleanName(name, mime) {
   const n = String(name || '').replace(/[\u0000-\u001f\u007f/\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 150);
   return n || `bestand.${mime.split('/')[1]}`;
 }
