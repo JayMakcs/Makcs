@@ -7,21 +7,12 @@ const ITERATIONS = 100_000;
 const SESSION_KEY = 'app-sessie';
 
 export const USERS = [
-  { username: 'admin', name: 'Beheerder', role: 'beheerder',
-    salt: '6f4ae9cbe55a389c6e9dda933efe9cd3',
-    hash: '016d51160d722cc1ca1cbc004a2134ee05656df3fd84b786f4bece7ac635fd57' },
-  { username: 'lisa', name: 'Lisa de Vries', role: 'gebruiker',
-    salt: '804e01a3c357051c6bb565e44a15a6b3',
-    hash: 'f097be35d12ad10082acf25defce753a23f8b08abbf575670458cb9c23a1adf0' },
-  { username: 'mark', name: 'Mark Jansen', role: 'gebruiker',
-    salt: '6c2abd3f27abd1cc82dde6b9ab6e3084',
-    hash: '0eac5183f867d1ff85cc27253976126e273c5ae27aa3d51f0b2b824ed5b97140' },
-  { username: 'sophie', name: 'Sophie Bakker', role: 'gebruiker',
-    salt: 'd5eadad345c56736c4ab8c61b7d598af',
-    hash: '5b982392feb82b4f1c9c14fadadf30f3c4767f4437616ba6cf0ef6ba5ed391f6' },
-  { username: 'bram', name: 'Bram Visser', role: 'gebruiker',
-    salt: 'b5583cd245a4d0105e1a3e823b9830c8',
-    hash: '7825f382747f461971883ef57a3d6e79a02e5e170f092cb7425a090496bf0182' },
+  { username: 'beheerder1', name: 'Beheerder 1', role: 'beheerder',
+    salt: '0a21f63bb57a8515c68a256771cc2e19',
+    hash: 'e450f7cb082e05075cff8f749fb99b2ee12962cff1ddfe0f6ff2ded9446a2200' },
+  { username: 'beheerder2', name: 'Beheerder 2', role: 'beheerder',
+    salt: 'f55da77483eba43ac49d0377a451cc81',
+    hash: '5b692519a4d644350101d2b1907a3d58596df36acf82af67b423ef4c18d35964' },
 ];
 
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
