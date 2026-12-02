@@ -6,13 +6,20 @@ Een simpele web app die we pagina voor pagina opbouwen. Draait gratis op **Verce
 
 Er zijn drie rollen: **beheerder**, **medewerker** en **klant**. Wie welke pagina ziet, staat op één plek: `public/js/roles.js`. Het menu bovenaan past zich daar vanzelf op aan, en de server gebruikt hetzelfde bestand om te controleren wie welke gegevens mag ophalen.
 
-| Pagina | Beheerder | Medewerker | Klant |
-|---|---|---|---|
-| Start (`start.html`): welkom + tegels naar jouw onderdelen | ✓ | ✓ | ✓ |
-| Medewerkers (`medewerkers.html`), nog leeg | ✓ | ✓ | |
-| Klantportaal (`klanten.html`), nog leeg | ✓ | | ✓ |
-| Gebruikers (`beheer.html`): uitnodigen en verwijderen | ✓ | | |
-| Wachtwoord wijzigen (`wachtwoord.html`) | ✓ | ✓ | ✓ |
+Het menu bovenaan (tabbladen met ▾ klappen uit met keuzes):
+
+| Tabblad | Keuzes | Beheerder | Medewerker | Klant |
+|---|---|---|---|---|
+| Start | welkom + tegels naar jouw onderdelen | ✓ | ✓ | ✓ |
+| Werving ▾ | Kandidaten, Klanten | ✓ | ✓ | |
+| Verkoop ▾ | Aanvragen, Plaatsingen | ✓ | ✓ | |
+| Planning ▾ | Agenda, Calendly | ✓ | ✓ | |
+| Kanalen ▾ | Social media, WhatsApp | ✓ | ✓ | |
+| Rapportage & controle ▾ | Rapportage, Controle | ✓ | | |
+| Klantportaal | | ✓ | | ✓ |
+| Gebruikers | uitnodigen en verwijderen | ✓ | | |
+
+Wachtwoord wijzigen staat niet in het menu maar als tegel op Start (voor iedereen). De pagina's onder Werving, Verkoop, Planning, Kanalen en Rapportage & controle zijn nog leeg.
 
 Open je een pagina die niet bij je rol hoort, dan word je teruggestuurd naar Start. Let op: de vaste tekst van een pagina staat gewoon in het HTML-bestand. Alles wat geheim moet blijven (klantgegevens e.d.) komt daarom altijd via de server (`api/`), die met `requireRole` uit `lib/guard.js` de rol controleert.
 

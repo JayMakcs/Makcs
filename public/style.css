@@ -300,3 +300,44 @@ a.link:hover { text-decoration: underline; }
 /* logo linksboven */
 .topbar .brand { display: inline-flex; align-items: center; padding: 2px 4px 2px 0; }
 .topbar .brand img { display: block; height: 32px; width: auto; }
+
+/* uitklapmenu's in de bovenbalk */
+.dropdown { position: relative; }
+.topbar .menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 14px;
+}
+.topbar .menu-btn:hover, .topbar .menu-btn[aria-expanded="true"] { color: var(--text); background: var(--bg); }
+.topbar .menu-btn.active { color: var(--accent); background: var(--bg); }
+.caret { display: inline-block; font-size: 11px; line-height: 1; transition: transform .15s; }
+.menu-btn[aria-expanded="true"] .caret { transform: rotate(180deg); }
+.submenu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  min-width: 180px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .12);
+}
+.submenu.align-right { left: auto; right: 0; }
+.topbar .submenu a { padding: 8px 10px; white-space: nowrap; color: var(--text); font-weight: 500; }
+.topbar .submenu a:hover { background: var(--bg); }
+.topbar .submenu a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+
+/* startpagina: groepen tegels */
+.tile-group + .tile-group { margin-top: 20px; }
+.tile-group h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin: 0 0 8px; }
+.crumb { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }

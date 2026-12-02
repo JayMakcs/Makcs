@@ -43,7 +43,9 @@ function renderTopbar(me, path) {
   const nav = document.createElement('nav');
   nav.className = 'menu';
   nav.setAttribute('aria-label', 'Menu');
-  if (!me.mustChange) for (const p of menuFor(me.role)) nav.append(link(p.path, p.title, p.path === path));
+  if (!me.mustChange) {
+    for (const entry of menuFor(me.role)) nav.append(entry.items ? dropdown(entry, path) : link(entry.path, entry.title, entry.path === path));
+  }
 
   const who = document.createElement('span');
   who.className = 'who';
@@ -54,3 +56,38 @@ function renderTopbar(me, path) {
 
   bar.replaceChildren(brand, nav, who, out);
 }
+
+// Tabblad dat uitklapt met keuzes (bijv. Werving → Kandidaten, Klanten). Openen met klik of tik.
+function dropdown(entry, path) {
+  const wrap = Object.assign(document.createElement('div'), { className: 'dropdown' });
+  const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'menu-btn' });
+  btn.append(entry.title, Object.assign(document.createElement('span'), { className: 'caret', textContent: '▾' }));
+  btn.setAttribute('aria-expanded', 'false');
+  if (entry.items.some((p) => p.path === path)) btn.classList.add('active');
+
+  const list = Object.assign(document.createElement('div'), { className: 'submenu', hidden: true });
+  for (const p of entry.items) list.append(link(p.path, p.title, p.path === path));
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = list.hidden;
+    closeMenus();
+    if (open) {
+      list.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      // Past het niet meer rechts in beeld (telefoon)? Dan rechts uitlijnen.
+      list.classList.remove('align-right');
+      if (list.getBoundingClientRect().right > window.innerWidth - 8) list.classList.add('align-right');
+    }
+  });
+  wrap.append(btn, list);
+  return wrap;
+}
+
+function closeMenus() {
+  for (const l of document.querySelectorAll('.submenu')) l.hidden = true;
+  for (const b of document.querySelectorAll('.menu-btn')) b.setAttribute('aria-expanded', 'false');
+}
+
+document.addEventListener('click', (e) => { if (!e.target.closest('.dropdown')) closeMenus(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus(); });

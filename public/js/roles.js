@@ -1,7 +1,7 @@
 // HIER bepaal je wie wat ziet. Dit bestand gebruiken zowel de browser (menu, pagina's)
 // als de server (wie mag welke gegevens ophalen).
 //
-// Nieuwe pagina? Zet hem in PAGES met de rollen die hem mogen zien. Het menu past zich vanzelf aan.
+// Nieuwe pagina? Zet hem in PAGES met de rollen die hem mogen zien, en in MENU waar hij moet staan.
 
 export const ROLES = {
   beheerder: { label: 'Beheerder', description: 'Beheert gebruikers en ziet alles' },
@@ -14,23 +14,59 @@ export const ROLE_NAMES = Object.keys(ROLES);
 // Rol die een nieuwe uitnodiging standaard krijgt: de rol met de minste rechten.
 export const DEFAULT_ROLE = 'klant';
 
-// Alle pagina's na het inloggen. "menu: false" = wel toegankelijk, maar niet in het menu.
+const ALL = ['beheerder', 'medewerker', 'klant'];
+const STAFF = ['beheerder', 'medewerker'];
+const ADMIN = ['beheerder'];
+
+// Alle pagina's na het inloggen, met wie ze mag zien.
 export const PAGES = [
-  { path: '/start.html', title: 'Start', roles: ['beheerder', 'medewerker', 'klant'] },
-  { path: '/medewerkers.html', title: 'Medewerkers', roles: ['beheerder', 'medewerker'] },
-  { path: '/klanten.html', title: 'Klantportaal', roles: ['beheerder', 'klant'] },
-  { path: '/beheer.html', title: 'Gebruikers', roles: ['beheerder'] },
-  { path: '/wachtwoord.html', title: 'Wachtwoord wijzigen', roles: ['beheerder', 'medewerker', 'klant'], menu: false },
+  { path: '/start.html', title: 'Start', roles: ALL },
+
+  { path: '/werving-kandidaten.html', title: 'Kandidaten', roles: STAFF, text: 'Kandidaten zoeken en volgen' },
+  { path: '/werving-klanten.html', title: 'Klanten', roles: STAFF, text: 'Klanten voor wie we werven' },
+  { path: '/verkoop-aanvragen.html', title: 'Aanvragen', roles: STAFF, text: 'Binnengekomen aanvragen' },
+  { path: '/verkoop-plaatsingen.html', title: 'Plaatsingen', roles: STAFF, text: 'Geplaatste kandidaten' },
+  { path: '/planning-agenda.html', title: 'Agenda', roles: STAFF, text: 'Afspraken en planning' },
+  { path: '/planning-calendly.html', title: 'Calendly', roles: STAFF, text: 'Ingeplande Calendly-afspraken' },
+  { path: '/kanalen-social-media.html', title: 'Social media', roles: STAFF, text: 'Berichten en posts' },
+  { path: '/kanalen-whatsapp.html', title: 'WhatsApp', roles: STAFF, text: 'WhatsApp-gesprekken' },
+  { path: '/rapportage.html', title: 'Rapportage', roles: ADMIN, text: 'Cijfers en overzichten' },
+  { path: '/controle.html', title: 'Controle', roles: ADMIN, text: 'Controles en signaleringen' },
+
+  { path: '/klanten.html', title: 'Klantportaal', roles: ['beheerder', 'klant'], text: 'Jouw klantgegevens en overzicht' },
+  { path: '/beheer.html', title: 'Gebruikers', roles: ADMIN, text: 'Gebruikers uitnodigen en verwijderen' },
+  { path: '/wachtwoord.html', title: 'Wachtwoord wijzigen', roles: ALL, text: 'Kies een nieuw wachtwoord' },
+];
+
+// Het menu bovenaan. Een tabblad met "items" klapt uit met die keuzes.
+export const MENU = [
+  { path: '/start.html' },
+  { title: 'Werving', items: ['/werving-kandidaten.html', '/werving-klanten.html'] },
+  { title: 'Verkoop', items: ['/verkoop-aanvragen.html', '/verkoop-plaatsingen.html'] },
+  { title: 'Planning', items: ['/planning-agenda.html', '/planning-calendly.html'] },
+  { title: 'Kanalen', items: ['/kanalen-social-media.html', '/kanalen-whatsapp.html'] },
+  { title: 'Rapportage & controle', items: ['/rapportage.html', '/controle.html'] },
+  { path: '/klanten.html' },
+  { path: '/beheer.html' },
 ];
 
 export const roleLabel = (role) => ROLES[role]?.label ?? role;
 
+export const pageFor = (path) => PAGES.find((p) => p.path === path);
+
 export function canSee(role, path) {
-  const page = PAGES.find((p) => p.path === path);
+  const page = pageFor(path);
   return Boolean(page && page.roles.includes(role));
 }
 
-export const menuFor = (role) => PAGES.filter((p) => p.menu !== false && p.roles.includes(role));
+// Het menu voor één rol: alleen wat die rol mag zien; een tabblad zonder zichtbare keuzes valt weg.
+export function menuFor(role) {
+  return MENU.flatMap((entry) => {
+    if (entry.path) return canSee(role, entry.path) ? [pageFor(entry.path)] : [];
+    const items = entry.items.filter((p) => canSee(role, p)).map(pageFor);
+    return items.length ? [{ title: entry.title, items }] : [];
+  });
+}
 
 // Waar je terechtkomt na het inloggen.
 export const HOME = '/start.html';
