@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inloggen</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="card">
+    <section id="login-view">
+      <h1>Inloggen</h1>
+      <p class="sub">Log in met je gebruikersnaam en wachtwoord.</p>
+
+      <form id="login-form" novalidate>
+        <label for="username">Gebruikersnaam</label>
+        <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" required autofocus />
+
+        <label for="password">Wachtwoord</label>
+        <div class="pw">
+          <input id="password" name="password" type="password" autocomplete="current-password" required />
+          <button type="button" id="toggle-pw" aria-label="Wachtwoord tonen">Toon</button>
+        </div>
+
+        <label class="check"><input id="remember" type="checkbox" /> Ingelogd blijven</label>
+
+        <p class="error" id="error" role="alert" hidden></p>
+        <button type="submit" id="submit">Inloggen</button>
+      </form>
+    </section>
+
+    <section id="welcome-view" hidden>
+      <h1>Welkom, <span id="welcome-name"></span></h1>
+      <p class="sub">Je bent ingelogd als <b id="welcome-user"></b> (<span id="welcome-role"></span>).</p>
+      <button type="button" id="logout">Uitloggen</button>
+    </section>
+  </main>
+
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>
