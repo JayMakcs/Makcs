@@ -264,19 +264,6 @@ a.link:hover { text-decoration: underline; }
 .topbar .who { margin-left: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
 .topbar a.link[aria-current="page"] { text-decoration: underline; }
 
-.badge {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .4px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--bg);
-  color: var(--muted);
-  border: 1px solid var(--border);
-}
-.badge.role-beheerder { color: var(--accent); border-color: var(--accent); }
-.badge.role-medewerker { color: var(--ok); border-color: var(--ok); }
 
 /* startpagina */
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }

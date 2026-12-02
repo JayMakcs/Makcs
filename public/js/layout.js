@@ -3,7 +3,7 @@
 //
 // Gebruik bovenaan een pagina-script:   const me = await setupPage();
 import { api, logout } from './api.js';
-import { canSee, menuFor, roleLabel, HOME } from './roles.js';
+import { canSee, menuFor, HOME } from './roles.js';
 
 export async function setupPage() {
   const { data } = await api('/api/me').catch(() => ({ data: {} }));
@@ -45,9 +45,7 @@ function renderTopbar(me, path) {
 
   const who = document.createElement('span');
   who.className = 'who';
-  const name = Object.assign(document.createElement('b'), { textContent: me.name });
-  const badge = Object.assign(document.createElement('span'), { className: `badge role-${me.role}`, textContent: roleLabel(me.role) });
-  who.append(name, ' ', badge);
+  who.append(Object.assign(document.createElement('b'), { textContent: me.name }));
 
   const pw = link('/wachtwoord.html', 'Wachtwoord', path === '/wachtwoord.html');
   pw.className = 'link';
