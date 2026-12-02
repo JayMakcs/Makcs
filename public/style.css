@@ -13,6 +13,7 @@
   --notice-bg: #fff4dc;
   /* werving (kandidaten en klanten) */
   --accent-soft: #e8effd;
+  --glow: 47, 111, 237; /* themakleur als r, g, b (voor de neongloed) */
   --neutral-bg: #eef1f4;
   --warn: #7a5b00;
   --orange: #8a4300;
@@ -37,6 +38,7 @@
     --ok-bg: #18322a;
     --notice-bg: #3a3020;
     --accent-soft: #22304d;
+    --glow: 91, 140, 255;
     --neutral-bg: #2a2e3a;
     --warn: #e9c46a;
     --orange: #f0a35e;
@@ -780,3 +782,49 @@ label.button:hover { background: var(--accent-hover); }
 .empty-state strong { font-size: 17px; }
 .empty-state span:not(.es-icon) { font-size: 15px; color: var(--muted); }
 .home .empty-state .solid-btn { margin-top: 10px; }
+
+/* ---------- beweging ---------- */
+/* Pagina openen: blokken komen kort na elkaar binnen, van licht wazig naar scherp. */
+@keyframes binnenkomen {
+  from { opacity: 0; transform: translateY(10px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.page > *, .home-grid > *, .home-side > *, .home-tiles .tile-group {
+  animation: binnenkomen .55s cubic-bezier(.2, .7, .2, 1) backwards; /* na afloop geen restanten (filter/transform) */
+}
+.page > :nth-child(2), .home-grid > :nth-child(1) { animation-delay: .06s; }
+.page > :nth-child(3), .home-grid > :nth-child(2), .home-side > :nth-child(1) { animation-delay: .12s; }
+.page > :nth-child(4), .home-side > :nth-child(2) { animation-delay: .18s; }
+.home-tiles .tile-group:nth-child(2) { animation-delay: .1s; }
+.home-tiles .tile-group:nth-child(3) { animation-delay: .14s; }
+.home-tiles .tile-group:nth-child(n+4) { animation-delay: .18s; }
+
+/* Tabbladen: vloeiende neongloed bij hover, met een glans die eroverheen glijdt. */
+.topbar .menu a, .topbar .menu-btn {
+  position: relative;
+  overflow: hidden;
+  transition: color .25s ease, background-color .25s ease, box-shadow .35s ease, text-shadow .35s ease;
+}
+.topbar .menu a::after, .topbar .menu-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(var(--glow), .28) 50%, transparent 80%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+.topbar .menu a:hover, .topbar .menu-btn:hover, .topbar .menu-btn[aria-expanded="true"] {
+  color: rgb(var(--glow));
+  background: rgba(var(--glow), .08);
+  box-shadow: 0 0 0 1px rgba(var(--glow), .45), 0 0 12px rgba(var(--glow), .45), 0 0 26px rgba(var(--glow), .2);
+  text-shadow: 0 0 8px rgba(var(--glow), .55);
+}
+.topbar .menu a:hover::after, .topbar .menu-btn:hover::after { animation: glans .9s ease forwards; }
+@keyframes glans { to { transform: translateX(120%); } }
+/* het uitklapmenu mag niet worden afgekapt door overflow: hidden op de knop */
+.dropdown { overflow: visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page > *, .home-grid > *, .home-side > *, .home-tiles .tile-group { animation: none; }
+  .topbar .menu a:hover::after, .topbar .menu-btn:hover::after { animation: none; }
+}
