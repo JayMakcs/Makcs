@@ -13,6 +13,40 @@
     <section class="card wide">
       <h1>Welkom, <span id="name"></span></h1>
       <p class="sub" id="role-text"></p>
+
+      <!-- Notities: beheerders zetten ze klaar, iedereen ziet ze -->
+      <section class="notes" aria-labelledby="notes-title">
+        <h2 id="notes-title">Notities</h2>
+        <form id="note-form" class="note-form" hidden>
+          <textarea id="note-text" rows="2" maxlength="1000" placeholder="Schrijf een notitie voor iedereen…" aria-label="Nieuwe notitie"></textarea>
+          <button type="submit" id="note-save">Plaatsen</button>
+        </form>
+        <p class="error" id="note-error" role="alert" hidden></p>
+        <ul class="note-list" id="note-list"></ul>
+      </section>
+
+      <!-- Beheerders: twee blokjes -->
+      <div class="blocks" id="blocks" hidden>
+        <a class="tile block" href="/wachtwoord.html">
+          <strong>Wachtwoord wijzigen</strong>
+          <span>Kies een nieuw wachtwoord</span>
+        </a>
+        <section class="tile block mini-agenda" aria-labelledby="ag-title">
+          <div class="ag-head"><strong id="ag-title">Agenda vandaag</strong><span id="ag-date"></span></div>
+          <ol class="ag-list" id="ag-list"></ol>
+          <p class="ag-more" id="ag-more" hidden></p>
+          <button type="button" class="link ag-add-btn" id="ag-add-btn">+ Afspraak toevoegen</button>
+          <form class="ag-form" id="ag-form" hidden>
+            <input id="ag-time" type="time" aria-label="Tijd" />
+            <input id="ag-title-in" type="text" maxlength="200" placeholder="Omschrijving" aria-label="Omschrijving" />
+            <label class="check"><input id="ag-imp" type="checkbox" /> Belangrijk</label>
+            <div class="ag-actions"><button type="submit" id="ag-save">Opslaan</button><button type="button" class="secondary" id="ag-cancel">Annuleren</button></div>
+            <p class="error" id="ag-error" role="alert" hidden></p>
+          </form>
+        </section>
+      </div>
+
+      <!-- Medewerkers en klanten: tegels naar hun onderdelen -->
       <div id="tiles"></div>
     </section>
   </main>

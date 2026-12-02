@@ -10,7 +10,7 @@ Het menu bovenaan (tabbladen met ▾ klappen uit met keuzes):
 
 | Tabblad | Keuzes | Beheerder | Medewerker | Klant |
 |---|---|---|---|---|
-| Start | welkom + tegels naar jouw onderdelen | ✓ | ✓ | ✓ |
+| Start | notities voor iedereen (beheerders plaatsen ze); beheerders: blokjes Wachtwoord wijzigen + mini-agenda (3 belangrijkste afspraken van vandaag); anderen: tegels | ✓ | ✓ | ✓ |
 | Werving ▾ | Kandidaten, Klanten | ✓ | ✓ | |
 | Verkoop ▾ | Aanvragen, Plaatsingen | ✓ | ✓ | |
 | Planning ▾ | Agenda, Calendly | ✓ | ✓ | |
