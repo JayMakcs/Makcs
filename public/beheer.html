@@ -7,12 +7,7 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="app" hidden>
-  <header class="topbar">
-    <span class="brand">Beheer</span>
-    <span class="who">Ingelogd als <b id="me-name"></b></span>
-    <a class="link" href="/wachtwoord.html">Wachtwoord wijzigen</a>
-    <button type="button" class="link" id="logout">Uitloggen</button>
-  </header>
+  <header class="topbar" id="topbar"></header>
 
   <main class="page">
     <section class="card wide">
@@ -32,8 +27,7 @@
         <div class="field">
           <label for="role">Rol</label>
           <select id="role">
-            <option value="gebruiker">Gebruiker</option>
-            <option value="beheerder">Beheerder</option>
+
           </select>
         </div>
         <button type="submit" id="invite-submit">Uitnodigen</button>

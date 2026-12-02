@@ -1,13 +1,13 @@
 // Pagina "Wachtwoord wijzigen". Voor iedereen die is ingelogd.
-import { api, logout } from './api.js';
+import { api } from './api.js';
+import { setupPage } from './layout.js';
+import { HOME } from './roles.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('pw-form');
 const submit = $('submit');
 let me = null;
 
-// Waar je naartoe gaat na het opslaan of met "Terug".
-const home = (user) => (user.role === 'beheerder' ? '/beheer.html' : '/');
 
 function message(id, text) {
   for (const x of ['error', 'ok']) $(x).hidden = true;
@@ -65,7 +65,7 @@ form.addEventListener('submit', async (e) => {
       checkRules();
       $('must-change').hidden = true;
       message('ok', 'Je wachtwoord is gewijzigd. Je wordt doorgestuurd…');
-      setTimeout(() => location.replace(home(data.user)), 1500);
+      setTimeout(() => location.replace(HOME), 1500);
     } else {
       message('error', data.error || 'Wijzigen lukt nu niet. Probeer het later opnieuw.');
     }
@@ -77,19 +77,7 @@ form.addEventListener('submit', async (e) => {
   }
 });
 
-$('logout').addEventListener('click', logout);
-
-// Alleen voor ingelogde gebruikers.
-const { data } = await api('/api/me').catch(() => ({ data: {} }));
-if (!data.user) {
-  location.replace('/');
-} else {
-  me = data.user;
-  $('me-name').textContent = me.name;
-  $('back').href = home(me);
-  // Moet je eerst een eigen wachtwoord kiezen, dan kun je nog nergens anders heen.
-  $('must-change').hidden = !me.mustChange;
-  $('back').hidden = me.mustChange;
-  document.body.hidden = false;
-  $('current').focus();
-}
+// Voor iedereen die is ingelogd. Moet je eerst een eigen wachtwoord kiezen, dan is het menu leeg.
+me = await setupPage();
+$('must-change').hidden = !me.mustChange;
+$('current').focus();

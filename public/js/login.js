@@ -1,6 +1,7 @@
-// Inlogpagina. Beheerders gaan na het inloggen naar de beheerpagina,
-// andere gebruikers zien (voorlopig) een welkomstscherm.
-import { api, logout } from './api.js';
+// Inlogpagina. Na het inloggen ga je naar de startpagina (of eerst naar "wachtwoord wijzigen"
+// als je nog een eigen wachtwoord moet kiezen).
+import { api } from './api.js';
+import { HOME } from './roles.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('login-form');
@@ -8,19 +9,12 @@ const error = $('error');
 const submit = $('submit');
 
 function showLogin() {
-  $('welcome-view').hidden = true;
   $('login-view').hidden = false;
   $('username').focus();
 }
 
 function enter(user) {
-  if (user.mustChange) return location.replace('/wachtwoord.html');
-  if (user.role === 'beheerder') return location.replace('/beheer.html');
-  $('welcome-name').textContent = user.name;
-  $('welcome-user').textContent = user.username;
-  $('welcome-role').textContent = user.role;
-  $('login-view').hidden = true;
-  $('welcome-view').hidden = false;
+  location.replace(user.mustChange ? '/wachtwoord.html' : HOME);
 }
 
 function showError(msg) {
@@ -61,8 +55,6 @@ $('toggle-pw').addEventListener('click', () => {
   $('toggle-pw').textContent = show ? 'Verberg' : 'Toon';
   $('toggle-pw').setAttribute('aria-label', show ? 'Wachtwoord verbergen' : 'Wachtwoord tonen');
 });
-
-$('logout').addEventListener('click', logout);
 
 // Ben je al ingelogd? Dan meteen door.
 api('/api/me')

@@ -2,11 +2,25 @@
 
 Een simpele web app die we pagina voor pagina opbouwen. Draait gratis op **Vercel** met een gratis **Neon**-database (Postgres).
 
-## Pagina's
+## Rollen en pagina's
 
-1. **Inloggen** (`public/index.html`): inloggen met gebruikersnaam en wachtwoord. Beheerders gaan daarna naar de beheerpagina, gewone gebruikers zien (voorlopig) een welkomstscherm. Zonder "Ingelogd blijven" duurt een sessie 12 uur of tot je de browser sluit, mét 30 dagen.
-2. **Beheer** (`public/beheer.html`, alleen voor beheerders): een gebruiker uitnodigen met alleen een mailadres (naam en rol zijn optioneel). De app bedenkt een gebruikersnaam (uit het mailadres, bijv. `jan.de.vries`) en een wachtwoord, en mailt die naar de nieuwe gebruiker. Daarna opent de beheerder met één klik de kant-en-klare mail in Outlook op het web (opent in een nieuw tabblad) en klikt op Verzenden. Daar zijn geen instellingen voor nodig. Onder het formulier staat de lijst met alle gebruikers. Daar kun je een gebruiker verwijderen in twee stappen: eerst **Verwijderen**, dan **Ja, verwijderen** (of **Annuleren**). Beheerders kunnen niet worden verwijderd, ook niet door elkaar; dat controleert ook de server.
-3. **Wachtwoord wijzigen** (`public/wachtwoord.html`, voor iedereen die is ingelogd): huidig wachtwoord plus twee keer het nieuwe. Regels: minstens 10 tekens, niet je gebruikersnaam, anders dan je huidige. Na het wijzigen word je op je andere apparaten uitgelogd. Wie is uitgenodigd, komt na de eerste keer inloggen meteen hier en kan pas verder als hij een eigen wachtwoord heeft gekozen.
+Er zijn drie rollen: **beheerder**, **medewerker** en **klant**. Wie welke pagina ziet, staat op één plek: `public/js/roles.js`. Het menu bovenaan past zich daar vanzelf op aan, en de server gebruikt hetzelfde bestand om te controleren wie welke gegevens mag ophalen.
+
+| Pagina | Beheerder | Medewerker | Klant |
+|---|---|---|---|
+| Start (`start.html`): welkom + tegels naar jouw onderdelen | ✓ | ✓ | ✓ |
+| Medewerkers (`medewerkers.html`), nog leeg | ✓ | ✓ | |
+| Klantportaal (`klanten.html`), nog leeg | ✓ | | ✓ |
+| Gebruikers (`beheer.html`): uitnodigen en verwijderen | ✓ | | |
+| Wachtwoord wijzigen (`wachtwoord.html`) | ✓ | ✓ | ✓ |
+
+Open je een pagina die niet bij je rol hoort, dan word je teruggestuurd naar Start. Let op: de vaste tekst van een pagina staat gewoon in het HTML-bestand. Alles wat geheim moet blijven (klantgegevens e.d.) komt daarom altijd via de server (`api/`), die met `requireRole` uit `lib/guard.js` de rol controleert.
+
+### Pagina's in detail
+
+1. **Inloggen** (`public/index.html`): inloggen met gebruikersnaam en wachtwoord, daarna naar Start. Zonder "Ingelogd blijven" duurt een sessie 12 uur of tot je de browser sluit, mét 30 dagen.
+2. **Gebruikers** (`public/beheer.html`, alleen beheerders): een gebruiker uitnodigen met alleen een mailadres (naam optioneel, rol standaard *klant*). De app bedenkt een gebruikersnaam (uit het mailadres, bijv. `jan.de.vries`) en een tijdelijk wachtwoord. Daarna open je met één klik de kant-en-klare mail in Outlook op het web (nieuw tabblad) en klik je op Verzenden. Onder het formulier staat de lijst met alle gebruikers. Verwijderen gaat in twee stappen: eerst **Verwijderen**, dan **Ja, verwijderen** (of **Annuleren**). Beheerders kunnen niet worden verwijderd, ook niet door elkaar; dat controleert ook de server.
+3. **Wachtwoord wijzigen** (`public/wachtwoord.html`): huidig wachtwoord plus twee keer het nieuwe. Regels: minstens 10 tekens, niet je gebruikersnaam, anders dan je huidige. Na het wijzigen word je op je andere apparaten uitgelogd. Wie is uitgenodigd, komt na de eerste keer inloggen meteen hier en kan pas verder als hij een eigen wachtwoord heeft gekozen.
 
 ## Gebruikers
 
@@ -65,8 +79,11 @@ Open daarna http://localhost:3000. Wil je uitnodigen testen zonder Outlook, zet 
 ## Wat zit erin
 
 - `public/`: de pagina's, opmaak en JavaScript voor de browser
+- `public/js/roles.js`: **wie ziet wat**: de rollen en per pagina welke rollen erbij mogen
+- `public/js/layout.js`: controleert op elke pagina of je er mag zijn en tekent het menu voor jouw rol
 - `api/`: de server (Vercel Functions): `login`, `logout`, `me` (wie is er ingelogd?), `password` (wachtwoord wijzigen) en `users` (gebruikers bekijken en uitnodigen, alleen beheerders)
 - `lib/db.js`: verbinding met de database, tabellen en de twee beheerders
 - `lib/auth.js`: wachtwoorden controleren en sessies
+- `lib/guard.js`: `requireRole`: controle op de server of je rol iets mag
 - `lib/mail.js`: mail versturen via Outlook (Microsoft Graph)
 - `scripts/dev.js`: lokale testserver die werkt zoals Vercel

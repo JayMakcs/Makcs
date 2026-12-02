@@ -248,7 +248,64 @@ a.link:hover { text-decoration: underline; }
 .rules li.done { color: var(--ok); }
 .rules li.done::before { content: "✓"; font-weight: 700; }
 #pw-form .success { margin: 0 0 16px; }
-@media (max-width: 520px) {
-  .topbar { flex-wrap: wrap; gap: 8px 14px; }
-  .who { flex-basis: 100%; order: 3; margin-left: 0; }
+
+/* menu per rol (bovenbalk) */
+.topbar .menu { display: flex; flex-wrap: wrap; gap: 2px; flex: 1; min-width: 0; }
+.topbar .menu a {
+  padding: 6px 10px;
+  border-radius: 7px;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+}
+.topbar .menu a:hover { color: var(--text); background: var(--bg); }
+.topbar .menu a[aria-current="page"] { color: var(--accent); background: var(--bg); }
+.topbar .who { margin-left: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
+.topbar a.link[aria-current="page"] { text-decoration: underline; }
+
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.badge.role-beheerder { color: var(--accent); border-color: var(--accent); }
+.badge.role-medewerker { color: var(--ok); border-color: var(--ok); }
+
+/* startpagina */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--card);
+}
+.tile:hover { border-color: var(--accent); }
+.tile strong { font-size: 16px; }
+.tile span { font-size: 13px; color: var(--muted); }
+
+.placeholder {
+  margin: 8px 0 0;
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+
+@media (max-width: 700px) {
+  .topbar { flex-wrap: wrap; gap: 6px 12px; }
+  .topbar .menu { order: 5; flex-basis: 100%; margin: 0 -10px; }
+  .topbar .who { margin-left: auto; flex-basis: auto; order: 0; }
 }

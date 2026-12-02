@@ -5,22 +5,14 @@
 //   DELETE /api/users → gebruiker verwijderen: { username, confirm: true }
 //                      Beheerders kunnen niet worden verwijderd (ook niet door elkaar).
 import { randomInt } from 'node:crypto';
-import { getDb } from '../lib/db.js';
-import { currentUser, hashPassword } from '../lib/auth.js';
+import { hashPassword } from '../lib/auth.js';
+import { requireRole } from '../lib/guard.js';
+import { ROLE_NAMES, DEFAULT_ROLE } from '../public/js/roles.js';
 import { sendMail, mailConfigured, missingMailSettings, MailError } from '../lib/mail.js';
 import { json, isJsonRequest, handler } from '../lib/http.js';
 
 const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
-const ROLES = ['gebruiker', 'beheerder'];
-
-async function requireAdmin(request) {
-  const db = await getDb();
-  const user = await currentUser(db, request);
-  if (!user) return { error: json({ error: 'Je bent niet ingelogd.' }, 401) };
-  if (user.role !== 'beheerder') return { error: json({ error: 'Alleen beheerders mogen dit.' }, 403) };
-  if (user.must_change) return { error: json({ error: 'Kies eerst een eigen wachtwoord.' }, 403) };
-  return { db, user };
-}
+const requireAdmin = (request) => requireRole(request, ['beheerder']);
 
 export const GET = handler(async (request) => {
   const { db, error } = await requireAdmin(request);
@@ -78,7 +70,7 @@ export const POST = handler(async (request) => {
 
   const body = await request.json().catch(() => ({}));
   const email = String(body.email || '').trim().toLowerCase();
-  const role = ROLES.includes(body.role) ? body.role : 'gebruiker';
+  const role = ROLE_NAMES.includes(body.role) ? body.role : DEFAULT_ROLE;
   const name = String(body.name || '').trim().slice(0, 80) || email.split('@')[0];
 
   if (!EMAIL_RE.test(email) || email.length > 254) return json({ error: 'Vul een geldig mailadres in.' }, 400);

@@ -1,5 +1,7 @@
 // Beheerpagina: gebruikers uitnodigen en de lijst met gebruikers.
-import { api, logout } from './api.js';
+import { api } from './api.js';
+import { setupPage } from './layout.js';
+import { ROLES, DEFAULT_ROLE, roleLabel } from './roles.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('invite-form');
@@ -18,7 +20,7 @@ async function loadUsers() {
   if (!ok) return;
   const rows = data.users.map((u) => {
     const tr = document.createElement('tr');
-    tr.append(cell(u.name), cell(u.username), cell(u.email), cell(u.role), cell(date(u.created_at)), actionsCell(u));
+    tr.append(cell(u.name), cell(u.username), cell(u.email), cell(roleLabel(u.role)), cell(date(u.created_at)), actionsCell(u));
     return tr;
   });
   $('users').replaceChildren(...rows);
@@ -131,17 +133,12 @@ $('handoff-copy').addEventListener('click', async () => {
   }
 });
 
-$('logout').addEventListener('click', logout);
+// Keuzelijst met rollen (uit roles.js); standaard de rol met de minste rechten.
+$('role').replaceChildren(...Object.entries(ROLES).map(([value, r]) =>
+  Object.assign(document.createElement('option'), { value, textContent: r.label, selected: value === DEFAULT_ROLE })));
+form.addEventListener('reset', () => setTimeout(() => { $('role').value = DEFAULT_ROLE; }));
 
-// Alleen beheerders mogen hier zijn; anderen gaan terug naar de inlogpagina.
-const { data } = await api('/api/me').catch(() => ({ data: {} }));
-if (data.user?.role !== 'beheerder') {
-  location.replace('/');
-} else if (data.user.mustChange) {
-  location.replace('/wachtwoord.html');
-} else {
-  $('me-name').textContent = data.user.name;
-  document.body.hidden = false;
-  await loadUsers();
-  $('email').focus();
-}
+// Alleen beheerders mogen hier zijn (geregeld in roles.js).
+await setupPage();
+await loadUsers();
+$('email').focus();
