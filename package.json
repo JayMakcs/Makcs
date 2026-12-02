@@ -2,11 +2,17 @@
   "name": "makcs",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "dev": "node --env-file-if-exists=.env scripts/dev.js"
+    "dev": "node --env-file-if-exists=.env scripts/dev.js",
+    "vendor:pdf": "node scripts/vendor-pdf.js"
   },
   "dependencies": {
     "postgres": "^3.4.5"
+  },
+  "devDependencies": {
+    "pdfjs-dist": "4.10.38"
   }
 }

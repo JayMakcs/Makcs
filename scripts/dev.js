@@ -8,7 +8,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+// Dezelfde beveiligingsheaders als op Vercel (vercel.json), zodat je lokaal ook merkt wat de CSP tegenhoudt.
+const vercel = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+const HEADERS = Object.fromEntries((vercel.headers || []).filter((h) => h.source === '/(.*)').flatMap((h) => h.headers.map((x) => [x.key, x.value])));
 
 async function runApi(req, res, url) {
   const name = url.pathname.slice('/api/'.length);
@@ -30,7 +33,7 @@ async function runApi(req, res, url) {
   const request = new Request(url, { method: req.method, headers, body: chunks.length ? Buffer.concat(chunks) : undefined });
 
   const response = await fn(request);
-  res.writeHead(response.status, Object.fromEntries(response.headers));
+  res.writeHead(response.status, { ...HEADERS, ...Object.fromEntries(response.headers) });
   res.end(Buffer.from(await response.arrayBuffer()));
 }
 
@@ -41,7 +44,7 @@ async function serveFile(res, url) {
   if (!file.startsWith(join(root, 'public'))) return send(res, 403, 'Verboden');
   try {
     const body = await readFile(file);
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
+    res.writeHead(200, { ...HEADERS, 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
     res.end(body);
   } catch {
     send(res, 404, 'Niet gevonden');
