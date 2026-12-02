@@ -17,6 +17,7 @@ async function loadUsers() {
   const { ok, data } = await api('/api/users');
   if (!ok) return;
   $('mail-off').hidden = data.mailReady;
+  $('mail-missing').textContent = (data.mailMissing || []).join(', ');
   const rows = data.users.map((u) => {
     const tr = document.createElement('tr');
     tr.append(cell(u.name), cell(u.username), cell(u.email), cell(u.role), cell(date(u.created_at)));

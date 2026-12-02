@@ -5,7 +5,7 @@
 import { randomInt } from 'node:crypto';
 import { getDb } from '../lib/db.js';
 import { currentUser, hashPassword } from '../lib/auth.js';
-import { sendMail, mailConfigured, MailError } from '../lib/mail.js';
+import { sendMail, mailConfigured, missingMailSettings, MailError } from '../lib/mail.js';
 import { json, isJsonRequest, handler } from '../lib/http.js';
 
 const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
@@ -24,7 +24,7 @@ export const GET = handler(async (request) => {
   if (error) return error;
   const users = await db`
     SELECT username, name, email, role, created_at FROM users ORDER BY created_at, id`;
-  return json({ users, mailReady: mailConfigured() });
+  return json({ users, mailReady: mailConfigured(), mailMissing: missingMailSettings() });
 });
 
 // Wachtwoord zoals "Kp7m-Xq2r-Bn4t": goed te lezen, zonder tekens die op elkaar lijken (0/O, 1/l/I).
