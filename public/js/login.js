@@ -1,9 +1,22 @@
-import { login, logout, currentUser } from './auth.js';
-
+// Inlogpagina: praat met de server via /api/login, /api/me en /api/logout.
 const $ = (id) => document.getElementById(id);
 const form = $('login-form');
 const error = $('error');
 const submit = $('submit');
+
+async function api(path, body) {
+  const res = await fetch(path, body === undefined
+    ? { credentials: 'same-origin' }
+    : { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, data };
+}
+
+function showLogin() {
+  $('welcome-view').hidden = true;
+  $('login-view').hidden = false;
+  $('username').focus();
+}
 
 function showWelcome(user) {
   $('welcome-name').textContent = user.name;
@@ -28,16 +41,16 @@ form.addEventListener('submit', async (e) => {
   submit.disabled = true;
   submit.textContent = 'Bezig…';
   try {
-    const user = await login(username, password, $('remember').checked);
-    if (user) {
+    const { ok, data } = await api('/api/login', { username, password, remember: $('remember').checked });
+    if (ok) {
       form.reset();
-      showWelcome(currentUser());
+      showWelcome(data.user);
     } else {
-      showError('Gebruikersnaam of wachtwoord klopt niet.');
+      showError(data.error || 'Inloggen lukt nu niet. Probeer het later opnieuw.');
       $('password').select();
     }
   } catch {
-    showError('Inloggen lukt niet in deze browser. Open de pagina via http://localhost of https.');
+    showError('Geen verbinding met de server. Controleer je internet en probeer het opnieuw.');
   } finally {
     submit.disabled = false;
     submit.textContent = 'Inloggen';
@@ -52,7 +65,12 @@ $('toggle-pw').addEventListener('click', () => {
   $('toggle-pw').setAttribute('aria-label', show ? 'Wachtwoord verbergen' : 'Wachtwoord tonen');
 });
 
-$('logout').addEventListener('click', logout);
+$('logout').addEventListener('click', async () => {
+  await api('/api/logout', {}).catch(() => {});
+  showLogin();
+});
 
-const existing = currentUser();
-if (existing) showWelcome(existing);
+// Ben je al ingelogd? Dan meteen het welkomstscherm.
+api('/api/me')
+  .then(({ ok, data }) => (ok && data.user ? showWelcome(data.user) : showLogin()))
+  .catch(showLogin);

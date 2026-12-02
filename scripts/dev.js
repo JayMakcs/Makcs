@@ -1,0 +1,65 @@
+// Lokale testserver die doet wat Vercel doet: bestanden uit public/ serveren
+// en /api/<naam> doorsturen naar api/<naam>.js. Zo kun je zonder Vercel-account testen.
+//   npm run dev   →  http://localhost:3000
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { join, extname, normalize } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const PORT = Number(process.env.PORT) || 3000;
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+
+async function runApi(req, res, url) {
+  const name = url.pathname.slice('/api/'.length);
+  if (!/^[a-z0-9-]+$/.test(name)) return send(res, 404, 'Niet gevonden');
+  let mod;
+  try {
+    mod = await import(pathToFileURL(join(root, 'api', `${name}.js`)).href);
+  } catch {
+    return send(res, 404, 'Niet gevonden');
+  }
+  const fn = mod[req.method];
+  if (!fn) return send(res, 405, 'Methode niet toegestaan');
+
+  const chunks = [];
+  for await (const c of req) chunks.push(c);
+  const headers = new Headers();
+  for (const [k, v] of Object.entries(req.headers)) headers.set(k, Array.isArray(v) ? v.join(', ') : v);
+  headers.set('x-forwarded-for', req.socket.remoteAddress || '');
+  const request = new Request(url, { method: req.method, headers, body: chunks.length ? Buffer.concat(chunks) : undefined });
+
+  const response = await fn(request);
+  res.writeHead(response.status, Object.fromEntries(response.headers));
+  res.end(Buffer.from(await response.arrayBuffer()));
+}
+
+async function serveFile(res, url) {
+  let path = normalize(decodeURIComponent(url.pathname)).replace(/^([/\\])+/, '');
+  if (path === '' || path.endsWith('/')) path += 'index.html';
+  const file = join(root, 'public', path);
+  if (!file.startsWith(join(root, 'public'))) return send(res, 403, 'Verboden');
+  try {
+    const body = await readFile(file);
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
+    res.end(body);
+  } catch {
+    send(res, 404, 'Niet gevonden');
+  }
+}
+
+function send(res, status, text) {
+  res.writeHead(status, { 'content-type': 'text/plain; charset=utf-8' });
+  res.end(text);
+}
+
+createServer(async (req, res) => {
+  const url = new URL(req.url, `http://${req.headers.host}`);
+  try {
+    if (url.pathname.startsWith('/api/')) await runApi(req, res, url);
+    else await serveFile(res, url);
+  } catch (err) {
+    console.error(err);
+    send(res, 500, 'Serverfout');
+  }
+}).listen(PORT, () => console.log(`Klaar: http://localhost:${PORT}`));
