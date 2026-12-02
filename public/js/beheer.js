@@ -18,10 +18,60 @@ async function loadUsers() {
   if (!ok) return;
   const rows = data.users.map((u) => {
     const tr = document.createElement('tr');
-    tr.append(cell(u.name), cell(u.username), cell(u.email), cell(u.role), cell(date(u.created_at)));
+    tr.append(cell(u.name), cell(u.username), cell(u.email), cell(u.role), cell(date(u.created_at)), actionsCell(u));
     return tr;
   });
   $('users').replaceChildren(...rows);
+}
+
+function el(tag, props = {}, text) {
+  const node = Object.assign(document.createElement(tag), props);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function listMessage(id, text) {
+  for (const x of ['users-error', 'users-ok']) $(x).hidden = true;
+  if (!text) return;
+  $(id).textContent = text;
+  $(id).hidden = false;
+}
+
+// Verwijderen in twee stappen: eerst "Verwijderen", dan "Ja, verwijderen" of "Annuleren".
+// Beheerders krijgen geen knop: die kunnen niet worden verwijderd.
+function actionsCell(u) {
+  const td = el('td', { className: 'row-actions' });
+  if (u.role === 'beheerder') {
+    td.append(el('span', { className: 'muted', title: 'Beheerders kunnen niet worden verwijderd' }, 'beschermd'));
+    return td;
+  }
+  const start = el('button', { type: 'button', className: 'danger-link' }, 'Verwijderen');
+  start.addEventListener('click', () => {
+    listMessage();
+    const confirm = el('span', { className: 'confirm' });
+    const question = el('span', {}, 'Zeker weten?');
+    const yes = el('button', { type: 'button', className: 'danger' }, 'Ja, verwijderen');
+    const no = el('button', { type: 'button', className: 'secondary small' }, 'Annuleren');
+    no.addEventListener('click', () => td.replaceChildren(start));
+    yes.addEventListener('click', async () => {
+      yes.disabled = no.disabled = true;
+      yes.textContent = 'Bezig…';
+      const { ok, data } = await api('/api/users', { username: u.username, confirm: true }, 'DELETE')
+        .catch(() => ({ ok: false, data: { error: 'Geen verbinding met de server. Probeer het opnieuw.' } }));
+      if (ok) {
+        listMessage('users-ok', `${data.deleted.name} (${data.deleted.username}) is verwijderd.`);
+        loadUsers();
+      } else {
+        listMessage('users-error', data.error || 'Verwijderen lukt nu niet.');
+        td.replaceChildren(start);
+      }
+    });
+    confirm.append(question, yes, no);
+    td.replaceChildren(confirm);
+    no.focus();
+  });
+  td.append(start);
+  return td;
 }
 
 function message(id, text) {

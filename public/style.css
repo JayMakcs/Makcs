@@ -132,7 +132,7 @@ button.link:hover { background: transparent; text-decoration: underline; }
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-width: 900px;
+  max-width: 1040px;
   margin: 24px auto;
   padding: 0 16px;
 }
@@ -199,3 +199,38 @@ a.button {
 a.button:hover { background: var(--accent-hover); }
 button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--border); }
 button.secondary:hover { background: transparent; border-color: var(--accent); }
+
+/* gebruikers verwijderen (twee stappen) */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#users-error, #users-ok { margin: 0 0 12px; }
+.users td.row-actions { text-align: right; padding-right: 0; }
+.muted { color: var(--muted); font-size: 13px; }
+.confirm { display: inline-flex; align-items: center; gap: 8px; }
+.confirm > span { font-size: 13px; font-weight: 600; }
+button.danger-link { background: transparent; color: var(--error); padding: 4px 0; font-weight: 600; font-size: 14px; }
+button.danger-link:hover { background: transparent; text-decoration: underline; }
+button.danger { background: var(--error); color: #fff; padding: 6px 10px; font-size: 13px; }
+button.danger:hover { background: var(--error); filter: brightness(.9); }
+button.secondary.small { padding: 5px 10px; font-size: 13px; }
+.users td.row-actions { white-space: nowrap; }
+
+/* telefoon: elke gebruiker als blokje i.p.v. een brede tabel */
+.page > .card { min-width: 0; }
+@media (max-width: 700px) {
+  .card.wide { padding: 20px 16px; }
+  .users thead { display: none; }
+  .users tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .users tr:last-child { border-bottom: 0; }
+  .users td { grid-column: 1; padding: 1px 0; border: 0; white-space: normal; overflow-wrap: anywhere; font-size: 13px; color: var(--muted); }
+  .users td:nth-child(1) { font-size: 15px; font-weight: 600; color: var(--text); }
+  .users td:nth-child(5) { display: none; }
+  .users td.row-actions { grid-column: 2; grid-row: 1 / span 4; align-self: center; width: auto; }
+  .confirm { flex-direction: column; align-items: stretch; gap: 6px; }
+  .confirm > span { text-align: center; }
+}

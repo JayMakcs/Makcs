@@ -2,6 +2,8 @@
 //   GET  /api/users  → lijst van alle gebruikers
 //   POST /api/users  → nieuwe gebruiker uitnodigen: { email, name?, role? }
 //                      De app bedenkt een gebruikersnaam en wachtwoord en mailt die naar het mailadres.
+//   DELETE /api/users → gebruiker verwijderen: { username, confirm: true }
+//                      Beheerders kunnen niet worden verwijderd (ook niet door elkaar).
 import { randomInt } from 'node:crypto';
 import { getDb } from '../lib/db.js';
 import { currentUser, hashPassword } from '../lib/auth.js';
@@ -109,4 +111,26 @@ export const POST = handler(async (request) => {
   }
   if (autoMail) return json({ user: created, sent: true }, 201);
   return json({ user: created, sent: false, password, mail: { subject: mail.subject, text: mail.text } }, 201);
+});
+
+export const DELETE = handler(async (request) => {
+  if (!isJsonRequest(request)) return json({ error: 'Ongeldige aanvraag.' }, 415);
+  const { db, error } = await requireAdmin(request);
+  if (error) return error;
+
+  const body = await request.json().catch(() => ({}));
+  const username = String(body.username || '').trim().toLowerCase();
+  if (!username) return json({ error: 'Geen gebruiker gekozen.' }, 400);
+  // Tweede stap verplicht: de pagina stuurt dit pas mee na "Ja, verwijderen".
+  if (body.confirm !== true) return json({ error: 'Bevestig eerst dat je deze gebruiker wilt verwijderen.' }, 400);
+
+  // Beheerders worden nooit verwijderd; de controle zit in de query zelf.
+  const deleted = await db`
+    DELETE FROM users WHERE username = ${username} AND role <> 'beheerder'
+    RETURNING username, name`;
+  if (deleted.length) return json({ deleted: deleted[0] });
+
+  const [exists] = await db`SELECT role FROM users WHERE username = ${username}`;
+  if (exists) return json({ error: 'Beheerders kunnen niet worden verwijderd.' }, 403);
+  return json({ error: 'Deze gebruiker bestaat niet (meer).' }, 404);
 });

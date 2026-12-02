@@ -5,7 +5,7 @@ Een simpele web app die we pagina voor pagina opbouwen. Draait gratis op **Verce
 ## Pagina's
 
 1. **Inloggen** (`public/index.html`): inloggen met gebruikersnaam en wachtwoord. Beheerders gaan daarna naar de beheerpagina, gewone gebruikers zien (voorlopig) een welkomstscherm. Zonder "Ingelogd blijven" duurt een sessie 12 uur of tot je de browser sluit, mét 30 dagen.
-2. **Beheer** (`public/beheer.html`, alleen voor beheerders): een gebruiker uitnodigen met alleen een mailadres (naam en rol zijn optioneel). De app bedenkt een gebruikersnaam (uit het mailadres, bijv. `jan.de.vries`) en een wachtwoord, en mailt die naar de nieuwe gebruiker. Daarna opent de beheerder met één klik de kant-en-klare mail in Outlook op het web (opent in een nieuw tabblad) en klikt op Verzenden. Daar zijn geen instellingen voor nodig. Onder het formulier staat de lijst met alle gebruikers.
+2. **Beheer** (`public/beheer.html`, alleen voor beheerders): een gebruiker uitnodigen met alleen een mailadres (naam en rol zijn optioneel). De app bedenkt een gebruikersnaam (uit het mailadres, bijv. `jan.de.vries`) en een wachtwoord, en mailt die naar de nieuwe gebruiker. Daarna opent de beheerder met één klik de kant-en-klare mail in Outlook op het web (opent in een nieuw tabblad) en klikt op Verzenden. Daar zijn geen instellingen voor nodig. Onder het formulier staat de lijst met alle gebruikers. Daar kun je een gebruiker verwijderen in twee stappen: eerst **Verwijderen**, dan **Ja, verwijderen** (of **Annuleren**). Beheerders kunnen niet worden verwijderd, ook niet door elkaar; dat controleert ook de server.
 
 ## Gebruikers
 

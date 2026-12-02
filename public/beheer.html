@@ -56,9 +56,11 @@
 
     <section class="card wide">
       <h2>Gebruikers</h2>
+      <p class="error" id="users-error" role="alert" hidden></p>
+      <p class="success" id="users-ok" role="status" hidden></p>
       <div class="table-wrap">
         <table class="users">
-          <thead><tr><th>Naam</th><th>Gebruikersnaam</th><th>Mailadres</th><th>Rol</th><th>Sinds</th></tr></thead>
+          <thead><tr><th>Naam</th><th>Gebruikersnaam</th><th>Mailadres</th><th>Rol</th><th>Sinds</th><th><span class="sr-only">Acties</span></th></tr></thead>
           <tbody id="users"></tbody>
         </table>
       </div>
