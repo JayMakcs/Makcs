@@ -24,7 +24,7 @@ Open je een pagina die niet bij je rol hoort, dan word je teruggestuurd naar Sta
 
 ## Gebruikers
 
-Er zijn twee beheerders: `beheerder1` en `beheerder2`. Ze worden vanzelf in de database gezet bij de eerste aanvraag (zie `lib/db.js`). In de code staat alleen een hash van hun wachtwoord, niet het wachtwoord zelf.
+Er zijn twee beheerders: `jayjay` (JayJay) en `casper` (Casper). Ze worden vanzelf in de database gezet bij de eerste aanvraag (zie `lib/db.js`). In de code staat alleen een hash van hun wachtwoord, niet het wachtwoord zelf.
 
 ## Beveiliging
 
