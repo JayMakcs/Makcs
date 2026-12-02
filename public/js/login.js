@@ -14,6 +14,7 @@ function showLogin() {
 }
 
 function enter(user) {
+  if (user.mustChange) return location.replace('/wachtwoord.html');
   if (user.role === 'beheerder') return location.replace('/beheer.html');
   $('welcome-name').textContent = user.name;
   $('welcome-user').textContent = user.username;

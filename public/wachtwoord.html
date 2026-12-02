@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wachtwoord wijzigen</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app" hidden>
+  <header class="topbar">
+    <a class="brand" id="back" href="/">← Terug</a>
+    <span class="who">Ingelogd als <b id="me-name"></b></span>
+    <button type="button" class="link" id="logout">Uitloggen</button>
+  </header>
+
+  <main class="page narrow">
+    <section class="card wide">
+      <h1>Wachtwoord wijzigen</h1>
+      <p class="notice" id="must-change" hidden>Welkom! Kies eerst een eigen wachtwoord voordat je verdergaat.</p>
+      <p class="sub">Je wordt daarna op je andere apparaten uitgelogd.</p>
+
+      <form id="pw-form" novalidate>
+        <label for="current">Huidig wachtwoord</label>
+        <div class="pw">
+          <input id="current" type="password" autocomplete="current-password" required />
+          <button type="button" class="toggle" data-for="current" aria-label="Wachtwoord tonen">Toon</button>
+        </div>
+
+        <label for="next">Nieuw wachtwoord</label>
+        <div class="pw">
+          <input id="next" type="password" autocomplete="new-password" minlength="10" required aria-describedby="rules" />
+          <button type="button" class="toggle" data-for="next" aria-label="Wachtwoord tonen">Toon</button>
+        </div>
+
+        <label for="repeat">Herhaal nieuw wachtwoord</label>
+        <div class="pw">
+          <input id="repeat" type="password" autocomplete="new-password" required />
+          <button type="button" class="toggle" data-for="repeat" aria-label="Wachtwoord tonen">Toon</button>
+        </div>
+
+        <ul class="rules" id="rules">
+          <li data-rule="length">Minstens 10 tekens</li>
+          <li data-rule="user">Niet je gebruikersnaam</li>
+          <li data-rule="same">Anders dan je huidige wachtwoord</li>
+          <li data-rule="match">Beide nieuwe wachtwoorden zijn gelijk</li>
+        </ul>
+
+        <p class="error" id="error" role="alert" hidden></p>
+        <p class="success" id="ok" role="status" hidden></p>
+        <button type="submit" id="submit">Wachtwoord opslaan</button>
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="js/wachtwoord.js"></script>
+</body>
+</html>

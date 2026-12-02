@@ -1,5 +1,5 @@
 import { getDb } from '../lib/db.js';
-import { verifyPassword, createSession, DUMMY_HASH } from '../lib/auth.js';
+import { verifyPassword, createSession, publicUser, DUMMY_HASH } from '../lib/auth.js';
 import { json, isJsonRequest, clientIp, handler } from '../lib/http.js';
 
 const MAX_FAILURES = 10;   // mislukte pogingen per IP-adres...
@@ -23,7 +23,7 @@ export const POST = handler(async (request) => {
     return json({ error: `Te veel mislukte pogingen. Probeer het over ${WINDOW_MINUTES} minuten opnieuw.` }, 429);
   }
 
-  const [user] = await db`SELECT id, username, name, role, password_hash FROM users WHERE username = ${username}`;
+  const [user] = await db`SELECT id, username, name, role, must_change, password_hash FROM users WHERE username = ${username}`;
   const ok = await verifyPassword(password, user ? user.password_hash : DUMMY_HASH);
   if (!user || !ok) {
     await db`INSERT INTO login_attempts (ip) VALUES (${ip})`;
@@ -34,5 +34,5 @@ export const POST = handler(async (request) => {
   await db`DELETE FROM login_attempts WHERE ip = ${ip}`;
   await db`DELETE FROM sessions WHERE expires_at < now()`;
   const cookie = await createSession(db, request, user.id, remember);
-  return json({ user: { username: user.username, name: user.name, role: user.role } }, 200, { 'set-cookie': cookie });
+  return json({ user: publicUser(user) }, 200, { 'set-cookie': cookie });
 });

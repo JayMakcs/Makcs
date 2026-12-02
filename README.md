@@ -6,6 +6,7 @@ Een simpele web app die we pagina voor pagina opbouwen. Draait gratis op **Verce
 
 1. **Inloggen** (`public/index.html`): inloggen met gebruikersnaam en wachtwoord. Beheerders gaan daarna naar de beheerpagina, gewone gebruikers zien (voorlopig) een welkomstscherm. Zonder "Ingelogd blijven" duurt een sessie 12 uur of tot je de browser sluit, mét 30 dagen.
 2. **Beheer** (`public/beheer.html`, alleen voor beheerders): een gebruiker uitnodigen met alleen een mailadres (naam en rol zijn optioneel). De app bedenkt een gebruikersnaam (uit het mailadres, bijv. `jan.de.vries`) en een wachtwoord, en mailt die naar de nieuwe gebruiker. Daarna opent de beheerder met één klik de kant-en-klare mail in Outlook op het web (opent in een nieuw tabblad) en klikt op Verzenden. Daar zijn geen instellingen voor nodig. Onder het formulier staat de lijst met alle gebruikers. Daar kun je een gebruiker verwijderen in twee stappen: eerst **Verwijderen**, dan **Ja, verwijderen** (of **Annuleren**). Beheerders kunnen niet worden verwijderd, ook niet door elkaar; dat controleert ook de server.
+3. **Wachtwoord wijzigen** (`public/wachtwoord.html`, voor iedereen die is ingelogd): huidig wachtwoord plus twee keer het nieuwe. Regels: minstens 10 tekens, niet je gebruikersnaam, anders dan je huidige. Na het wijzigen word je op je andere apparaten uitgelogd. Wie is uitgenodigd, komt na de eerste keer inloggen meteen hier en kan pas verder als hij een eigen wachtwoord heeft gekozen.
 
 ## Gebruikers
 
@@ -64,7 +65,7 @@ Open daarna http://localhost:3000. Wil je uitnodigen testen zonder Outlook, zet 
 ## Wat zit erin
 
 - `public/`: de pagina's, opmaak en JavaScript voor de browser
-- `api/`: de server (Vercel Functions): `login`, `logout`, `me` (wie is er ingelogd?) en `users` (gebruikers bekijken en uitnodigen, alleen beheerders)
+- `api/`: de server (Vercel Functions): `login`, `logout`, `me` (wie is er ingelogd?), `password` (wachtwoord wijzigen) en `users` (gebruikers bekijken en uitnodigen, alleen beheerders)
 - `lib/db.js`: verbinding met de database, tabellen en de twee beheerders
 - `lib/auth.js`: wachtwoorden controleren en sessies
 - `lib/mail.js`: mail versturen via Outlook (Microsoft Graph)

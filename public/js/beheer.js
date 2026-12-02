@@ -137,6 +137,8 @@ $('logout').addEventListener('click', logout);
 const { data } = await api('/api/me').catch(() => ({ data: {} }));
 if (data.user?.role !== 'beheerder') {
   location.replace('/');
+} else if (data.user.mustChange) {
+  location.replace('/wachtwoord.html');
 } else {
   $('me-name').textContent = data.user.name;
   document.body.hidden = false;

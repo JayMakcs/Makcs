@@ -18,6 +18,7 @@ async function requireAdmin(request) {
   const user = await currentUser(db, request);
   if (!user) return { error: json({ error: 'Je bent niet ingelogd.' }, 401) };
   if (user.role !== 'beheerder') return { error: json({ error: 'Alleen beheerders mogen dit.' }, 403) };
+  if (user.must_change) return { error: json({ error: 'Kies eerst een eigen wachtwoord.' }, 403) };
   return { db, user };
 }
 
@@ -97,8 +98,8 @@ export const POST = handler(async (request) => {
     created = await db.begin(async (tx) => {
       const username = await uniqueUsername(tx, email);
       const [row] = await tx`
-        INSERT INTO users (username, email, name, role, password_hash)
-        VALUES (${username}, ${email}, ${name}, ${role}, ${await hashPassword(password)})
+        INSERT INTO users (username, email, name, role, password_hash, must_change)
+        VALUES (${username}, ${email}, ${name}, ${role}, ${await hashPassword(password)}, true)
         RETURNING username, name, email, role, created_at`;
       mail = inviteMail({ name, username, password, url, invitedBy: admin.name });
       if (autoMail) await sendMail({ to: email, toName: name, ...mail });
