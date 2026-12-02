@@ -46,7 +46,7 @@ function render() {
   page = Math.min(page, pages);
   $('cp-count').textContent = `${list.length} ${list.length === 1 ? 'contactpersoon' : 'contactpersonen'}`;
   $('cp-list').innerHTML = list.length
-    ? '<div class="cphead"><span>Naam</span><span class="sr-only">Primair</span><span>Klant</span><span>E-mail</span><span>Telefoon</span></div>' +
+    ? '<div class="cphead"><span>Naam</span><span aria-hidden="true"></span><span>Klant</span><span>E-mail</span><span>Telefoon</span></div>' +
       list.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(rowHtml).join('')
     : '<p class="empty">Geen contactpersonen gevonden.</p>';
   $('cp-pager').innerHTML = pages > 1
