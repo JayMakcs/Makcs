@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gebruikers beheren</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app" hidden>
+  <header class="topbar">
+    <span class="brand">Beheer</span>
+    <span class="who">Ingelogd als <b id="me-name"></b></span>
+    <button type="button" class="link" id="logout">Uitloggen</button>
+  </header>
+
+  <main class="page">
+    <section class="card wide">
+      <h1>Gebruiker uitnodigen</h1>
+      <p class="sub">Vul een mailadres in. De app maakt een gebruikersnaam en wachtwoord aan en mailt die naar dit adres.</p>
+
+      <p class="notice" id="mail-off" hidden>Mail versturen is nog niet ingesteld. Zet <code>BREVO_API_KEY</code> en <code>MAIL_FROM</code> in Vercel (zie de README).</p>
+
+      <form id="invite-form" class="invite" novalidate>
+        <div class="field">
+          <label for="email">Mailadres</label>
+          <input id="email" type="email" autocomplete="off" required placeholder="naam@voorbeeld.nl" />
+        </div>
+        <div class="field">
+          <label for="name">Naam <span class="opt">(optioneel)</span></label>
+          <input id="name" type="text" autocomplete="off" maxlength="80" />
+        </div>
+        <div class="field">
+          <label for="role">Rol</label>
+          <select id="role">
+            <option value="gebruiker">Gebruiker</option>
+            <option value="beheerder">Beheerder</option>
+          </select>
+        </div>
+        <button type="submit" id="invite-submit">Uitnodigen</button>
+      </form>
+      <p class="error" id="invite-error" role="alert" hidden></p>
+      <p class="success" id="invite-ok" role="status" hidden></p>
+    </section>
+
+    <section class="card wide">
+      <h2>Gebruikers</h2>
+      <div class="table-wrap">
+        <table class="users">
+          <thead><tr><th>Naam</th><th>Gebruikersnaam</th><th>Mailadres</th><th>Rol</th><th>Sinds</th></tr></thead>
+          <tbody id="users"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/beheer.js"></script>
+</body>
+</html>

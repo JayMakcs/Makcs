@@ -1,16 +1,11 @@
-// Inlogpagina: praat met de server via /api/login, /api/me en /api/logout.
+// Inlogpagina. Beheerders gaan na het inloggen naar de beheerpagina,
+// andere gebruikers zien (voorlopig) een welkomstscherm.
+import { api, logout } from './api.js';
+
 const $ = (id) => document.getElementById(id);
 const form = $('login-form');
 const error = $('error');
 const submit = $('submit');
-
-async function api(path, body) {
-  const res = await fetch(path, body === undefined
-    ? { credentials: 'same-origin' }
-    : { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-  const data = await res.json().catch(() => ({}));
-  return { ok: res.ok, data };
-}
 
 function showLogin() {
   $('welcome-view').hidden = true;
@@ -18,7 +13,8 @@ function showLogin() {
   $('username').focus();
 }
 
-function showWelcome(user) {
+function enter(user) {
+  if (user.role === 'beheerder') return location.replace('/beheer.html');
   $('welcome-name').textContent = user.name;
   $('welcome-user').textContent = user.username;
   $('welcome-role').textContent = user.role;
@@ -44,7 +40,7 @@ form.addEventListener('submit', async (e) => {
     const { ok, data } = await api('/api/login', { username, password, remember: $('remember').checked });
     if (ok) {
       form.reset();
-      showWelcome(data.user);
+      enter(data.user);
     } else {
       showError(data.error || 'Inloggen lukt nu niet. Probeer het later opnieuw.');
       $('password').select();
@@ -65,12 +61,9 @@ $('toggle-pw').addEventListener('click', () => {
   $('toggle-pw').setAttribute('aria-label', show ? 'Wachtwoord verbergen' : 'Wachtwoord tonen');
 });
 
-$('logout').addEventListener('click', async () => {
-  await api('/api/logout', {}).catch(() => {});
-  showLogin();
-});
+$('logout').addEventListener('click', logout);
 
-// Ben je al ingelogd? Dan meteen het welkomstscherm.
+// Ben je al ingelogd? Dan meteen door.
 api('/api/me')
-  .then(({ ok, data }) => (ok && data.user ? showWelcome(data.user) : showLogin()))
+  .then(({ ok, data }) => (ok && data.user ? enter(data.user) : showLogin()))
   .catch(showLogin);

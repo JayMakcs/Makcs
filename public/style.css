@@ -8,6 +8,9 @@
   --accent-hover: #2459c4;
   --error: #c5283d;
   --error-bg: #fdecee;
+  --ok: #1f7a4d;
+  --ok-bg: #e6f5ec;
+  --notice-bg: #fff4dc;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -22,6 +25,9 @@
     --accent-hover: #7aa2ff;
     --error: #ff7b8a;
     --error-bg: #3a1d23;
+    --ok: #6fd39d;
+    --ok-bg: #18322a;
+    --notice-bg: #3a3020;
   }
 }
 
@@ -103,3 +109,72 @@ button {
 button:hover { background: var(--accent-hover); }
 button:disabled { opacity: .6; cursor: wait; }
 .pw button:hover { background: transparent; text-decoration: underline; }
+
+/* ---------- beheerpagina ---------- */
+body.app { display: block; place-items: normal; padding: 0; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+.brand { font-weight: 700; }
+.who { margin-left: auto; font-size: 14px; color: var(--muted); }
+.who b { color: var(--text); }
+
+button.link { background: transparent; color: var(--accent); padding: 6px 0; }
+button.link:hover { background: transparent; text-decoration: underline; }
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 900px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+.card.wide { max-width: none; padding: 24px; }
+h2 { margin: 0 0 12px; font-size: 18px; }
+
+.invite {
+  display: grid;
+  grid-template-columns: 2fr 1.5fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+.field { display: flex; flex-direction: column; min-width: 0; }
+.field input, .field select { margin-bottom: 0; }
+.opt { font-weight: 400; color: var(--muted); }
+
+input[type="email"], select {
+  font: inherit;
+  width: 100%;
+  padding: 10px 12px;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+@media (max-width: 700px) {
+  .invite { grid-template-columns: 1fr; }
+}
+
+.invite + .error, .success, .notice { margin: 16px 0 0; }
+.success, .notice {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.success { color: var(--ok); background: var(--ok-bg); }
+.notice { margin: 0 0 16px; color: var(--text); background: var(--notice-bg); }
+code { font-size: 13px; }
+
+.table-wrap { overflow-x: auto; }
+table.users { width: 100%; border-collapse: collapse; font-size: 14px; }
+.users th, .users td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.users th { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); font-weight: 600; }
+.users tr:last-child td { border-bottom: 0; }
