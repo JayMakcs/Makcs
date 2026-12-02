@@ -55,6 +55,7 @@ function renderTopbar(me, path) {
   out.addEventListener('click', logout);
 
   bar.replaceChildren(brand, nav, who, out);
+  if (!me.mustChange) glowFollow(nav);
 }
 
 // Tabblad dat uitklapt met keuzes (bijv. Werving → Kandidaten, Klanten). Openen met klik of tik.
@@ -91,3 +92,40 @@ function closeMenus() {
 
 document.addEventListener('click', (e) => { if (!e.target.closest('.dropdown')) closeMenus(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus(); });
+
+// Eén neongloed achter de tabbladen die soepel meeglijdt naar het tabblad onder de muis.
+// Gaat de muis van het menu af, dan glijdt hij terug naar het tabblad van de huidige pagina (gedimd).
+function glowFollow(nav) {
+  const glow = Object.assign(document.createElement('span'), { className: 'menu-glow' });
+  glow.setAttribute('aria-hidden', 'true');
+  nav.prepend(glow);
+  const tabs = () => [...nav.querySelectorAll(':scope > a, :scope > .dropdown > .menu-btn')];
+  const current = () => tabs().find((t) => t.getAttribute('aria-current') === 'page' || t.classList.contains('active'));
+  const openTab = () => nav.querySelector('.menu-btn[aria-expanded="true"]');
+
+  function moveTo(tab, mode) {
+    if (!tab) { glow.className = 'menu-glow'; return; }
+    const n = nav.getBoundingClientRect();
+    const r = tab.getBoundingClientRect();
+    glow.style.width = `${r.width}px`;
+    glow.style.height = `${r.height}px`;
+    glow.style.transform = `translate(${r.left - n.left}px, ${r.top - n.top}px)`;
+    glow.className = `menu-glow ${mode}`;
+  }
+  const rest = () => { const t = openTab(); moveTo(t || current(), t ? 'on' : 'rest'); };
+
+  // Eerste plaatsing zonder animatie, pas als de pagina zichtbaar is (en opnieuw als de letters geladen zijn).
+  const place = () => { glow.classList.add('instant'); rest(); requestAnimationFrame(() => requestAnimationFrame(() => glow.classList.remove('instant'))); };
+  requestAnimationFrame(place);
+  if (document.fonts) document.fonts.ready.then(place);
+
+  for (const t of tabs()) {
+    t.addEventListener('mouseenter', () => moveTo(t, 'on'));
+    t.addEventListener('focus', () => moveTo(t, 'on'));
+    t.addEventListener('click', () => setTimeout(rest, 0));
+  }
+  nav.addEventListener('mouseleave', rest);
+  nav.addEventListener('focusout', (e) => { if (!nav.contains(e.relatedTarget)) rest(); });
+  document.addEventListener('click', () => setTimeout(rest, 0));
+  window.addEventListener('resize', place);
+}

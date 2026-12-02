@@ -799,32 +799,35 @@ label.button:hover { background: var(--accent-hover); }
 .home-tiles .tile-group:nth-child(3) { animation-delay: .14s; }
 .home-tiles .tile-group:nth-child(n+4) { animation-delay: .18s; }
 
-/* Tabbladen: vloeiende neongloed bij hover, met een glans die eroverheen glijdt. */
-.topbar .menu a, .topbar .menu-btn {
-  position: relative;
-  overflow: hidden;
-  transition: color .25s ease, background-color .25s ease, box-shadow .35s ease, text-shadow .35s ease;
-}
-.topbar .menu a::after, .topbar .menu-btn::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 20%, rgba(var(--glow), .28) 50%, transparent 80%);
-  transform: translateX(-120%);
-  pointer-events: none;
-}
-.topbar .menu a:hover, .topbar .menu-btn:hover, .topbar .menu-btn[aria-expanded="true"] {
+/* Tabbladen: één neongloed achter de tabbladen die soepel meeglijdt (zie glowFollow in layout.js). */
+.topbar .menu { position: relative; }
+.topbar .menu > a, .topbar .menu > .dropdown { position: relative; z-index: 1; }
+.topbar .menu a, .topbar .menu-btn { transition: color .3s ease, text-shadow .3s ease; }
+/* de achtergrond van tabbladen weg bij hover: de gloed eronder doet het werk */
+.topbar .menu > a:hover, .topbar .menu-btn:hover, .topbar .menu-btn[aria-expanded="true"] { background: transparent; }
+.topbar .menu > a:hover, .topbar .menu-btn:hover, .topbar .menu-btn[aria-expanded="true"] {
   color: rgb(var(--glow));
-  background: rgba(var(--glow), .08);
-  box-shadow: 0 0 0 1px rgba(var(--glow), .45), 0 0 12px rgba(var(--glow), .45), 0 0 26px rgba(var(--glow), .2);
-  text-shadow: 0 0 8px rgba(var(--glow), .55);
+  text-shadow: 0 0 8px rgba(var(--glow), .5);
 }
-.topbar .menu a:hover::after, .topbar .menu-btn:hover::after { animation: glans .9s ease forwards; }
-@keyframes glans { to { transform: translateX(120%); } }
-/* het uitklapmenu mag niet worden afgekapt door overflow: hidden op de knop */
-.dropdown { overflow: visible; }
+.menu-glow {
+  position: absolute; left: 0; top: 0; z-index: 0;
+  width: 0; height: 0;
+  border-radius: 8px;
+  background: rgba(var(--glow), .10);
+  box-shadow: 0 0 0 1px rgba(var(--glow), .45), 0 0 14px rgba(var(--glow), .45), 0 0 30px rgba(var(--glow), .22);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform .5s cubic-bezier(.22, .9, .25, 1),
+    width .5s cubic-bezier(.22, .9, .25, 1),
+    height .5s cubic-bezier(.22, .9, .25, 1),
+    opacity .35s ease, box-shadow .35s ease;
+}
+.menu-glow.on { opacity: 1; }
+.menu-glow.rest { opacity: .55; box-shadow: 0 0 0 1px rgba(var(--glow), .25), 0 0 10px rgba(var(--glow), .2); }
+.menu-glow.instant { transition: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .page > *, .home-grid > *, .home-side > *, .home-tiles .tile-group { animation: none; }
-  .topbar .menu a:hover::after, .topbar .menu-btn:hover::after { animation: none; }
+  .menu-glow { transition: opacity .2s ease; }
 }
