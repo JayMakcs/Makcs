@@ -25,16 +25,23 @@ Er zijn twee beheerders: `beheerder1` en `beheerder2`. Ze worden vanzelf in de d
 4. Ga naar **Deployments** en kies bij de bovenste **Redeploy**, zodat de app de database ziet.
 5. Open de site en log in. Bij het eerste bezoek maakt de app de tabellen en de twee beheerders zelf aan.
 
-### Mail instellen (Brevo, gratis)
+### Mail instellen (Outlook / Microsoft 365)
 
-1. Maak een gratis account op [brevo.com](https://www.brevo.com).
-2. Bevestig onder **Senders, Domains & Dedicated IPs** het afzenderadres waarmee je wilt mailen (bijv. `noreply@jouwdomein.nl`). Voeg voor de beste aflevering ook je domein toe en zet de DNS-records die Brevo geeft bij je domeinbeheer.
-3. Maak onder **SMTP & API → API Keys** een API-sleutel.
-4. Zet in Vercel onder **Settings → Environment Variables**:
-   - `BREVO_API_KEY`: de API-sleutel
-   - `MAIL_FROM`: het bevestigde afzenderadres
-   - `MAIL_FROM_NAME` (optioneel): de naam van de afzender, standaard `Makcs`
-5. Kies **Redeploy**. Zolang dit niet is ingesteld, zie je op de beheerpagina een melding en kun je niemand uitnodigen.
+De app verstuurt mail vanuit een Outlook-mailbox van je Microsoft 365-account, via de Microsoft Graph API. Dat kost niets extra. (Gewoon inloggen met wachtwoord via SMTP heeft Microsoft uitgezet, daarom gaat het via een app-registratie.)
+
+1. Ga naar [entra.microsoft.com](https://entra.microsoft.com) en log in als beheerder van je Microsoft 365.
+2. **App registrations → New registration**. Naam bijv. `Makcs web app`, laat de rest staan en klik **Register**.
+3. Noteer op de overzichtspagina de **Application (client) ID** en de **Directory (tenant) ID**.
+4. **Certificates & secrets → New client secret**, kies een looptijd (max. 24 maanden) en kopieer de **Value** (die zie je maar één keer).
+5. **API permissions → Add a permission → Microsoft Graph → Application permissions → Mail.Send → Add permissions**. Klik daarna op **Grant admin consent** en bevestig.
+6. Zet in Vercel onder **Settings → Environment Variables**:
+   - `MS_TENANT_ID`: de Directory (tenant) ID
+   - `MS_CLIENT_ID`: de Application (client) ID
+   - `MS_CLIENT_SECRET`: de Value van het client secret (vink **Sensitive** aan)
+   - `MAIL_FROM`: de mailbox waarvandaan gemaild wordt, bijv. `noreply@jouwdomein.nl` (moet een bestaande mailbox of gedeelde mailbox in je Microsoft 365 zijn)
+7. Kies **Redeploy**. Zolang dit niet is ingesteld, zie je op de beheerpagina een melding en kun je niemand uitnodigen.
+
+Let op: het client secret verloopt na de gekozen looptijd. Maak dan een nieuw secret en vervang `MS_CLIENT_SECRET` in Vercel.
 
 Daarna zet Vercel elke push naar GitHub vanzelf online.
 
@@ -50,7 +57,7 @@ npm install
 npm run dev
 ```
 
-Open daarna http://localhost:3000. Wil je uitnodigen testen zonder Brevo, zet dan `MAIL_LOG=1` in `.env`: de mail verschijnt dan in de terminal in plaats van in een mailbox.
+Open daarna http://localhost:3000. Wil je uitnodigen testen zonder Outlook, zet dan `MAIL_LOG=1` in `.env`: de mail verschijnt dan in de terminal in plaats van in een mailbox.
 
 ## Wat zit erin
 
@@ -58,5 +65,5 @@ Open daarna http://localhost:3000. Wil je uitnodigen testen zonder Brevo, zet da
 - `api/`: de server (Vercel Functions): `login`, `logout`, `me` (wie is er ingelogd?) en `users` (gebruikers bekijken en uitnodigen, alleen beheerders)
 - `lib/db.js`: verbinding met de database, tabellen en de twee beheerders
 - `lib/auth.js`: wachtwoorden controleren en sessies
-- `lib/mail.js`: mail versturen via Brevo
+- `lib/mail.js`: mail versturen via Outlook (Microsoft Graph)
 - `scripts/dev.js`: lokale testserver die werkt zoals Vercel

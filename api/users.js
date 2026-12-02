@@ -79,7 +79,7 @@ export const POST = handler(async (request) => {
   const name = String(body.name || '').trim().slice(0, 80) || email.split('@')[0];
 
   if (!EMAIL_RE.test(email) || email.length > 254) return json({ error: 'Vul een geldig mailadres in.' }, 400);
-  if (!mailConfigured()) return json({ error: 'Mail versturen is nog niet ingesteld (BREVO_API_KEY of MAIL_FROM ontbreekt).' }, 503);
+  if (!mailConfigured()) return json({ error: 'Mail versturen is nog niet ingesteld (zie de README: Outlook instellen).' }, 503);
 
   const [existing] = await db`SELECT 1 FROM users WHERE email = ${email}`;
   if (existing) return json({ error: 'Er bestaat al een gebruiker met dit mailadres.' }, 409);
