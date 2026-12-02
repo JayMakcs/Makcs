@@ -33,7 +33,7 @@ function rowHtml({ c, k }) {
   const href = `/werving-klanten.html#klant=${encodeURIComponent(k.id)}&contact=${encodeURIComponent(c.id)}`;
   const phone = fmtPhone(c.mobile || c.phone);
   return `<a class="cprow" href="${href}">` +
-    `<span class="cpname"><b>${esc(name(c))}</b>${c.title ? `<small>${esc(c.title)}</small>` : ''}</span>` +
+    `<span class="cpname"><b>${esc(name(c))}</b><small>${c.title ? esc(c.title) : '&nbsp;'}</small></span>` +
     `<span class="cpprim">${c.primary ? '<span class="tag">Primair</span>' : ''}</span>` +
     `<span class="cpclient">${esc(k.name || '–')}</span>` +
     `<span class="cpmail">${c.email ? esc(c.email) : '<span class="dash">–</span>'}</span>` +

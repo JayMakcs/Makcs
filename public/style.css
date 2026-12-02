@@ -673,7 +673,7 @@ label.button:hover { background: var(--accent-hover); }
   .cprow > .cpname { grid-column: 1; grid-row: 1; }
   .cprow > .cpprim { grid-column: 2; grid-row: 1; justify-content: flex-end; align-self: start; padding-top: 2px; }
   .cprow > .cpclient, .cprow > .cpmail, .cprow > .cpphone { grid-column: 1 / -1; }
-  .cprow > span { white-space: normal; overflow-wrap: anywhere; }
+  .cprow > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* elke rij even hoog */
   .cpclient { font-weight: 600; }
   .cpmail, .cpphone { color: var(--muted); font-size: 13px; }
 }
