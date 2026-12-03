@@ -34,6 +34,7 @@ export const PAGES = [
   { path: '/rapportage.html', title: 'Rapportage', roles: ADMIN, text: 'Cijfers en overzichten' },
   { path: '/controle.html', title: 'Controle', roles: ADMIN, text: 'Controles en signaleringen' },
   { path: '/connecties-plaud.html', title: 'Plaud', roles: ADMIN, text: 'De Plaud-recorders van Casper en JayJay' },
+  { path: '/connecties-callendar.html', title: 'Callendar', roles: ADMIN, text: 'Gesprekken per Plaud in een maandkalender', parent: '/connecties-plaud.html' }, // via de Plaud-pagina, niet in het menu
 
   { path: '/klanten.html', title: 'Klantportaal', roles: ['beheerder', 'klant'], text: 'Jouw klantgegevens en overzicht' },
   { path: '/beheer.html', title: 'Gebruikers', roles: ADMIN, text: 'Gebruikers uitnodigen en verwijderen' },

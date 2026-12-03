@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Callendar</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app" hidden>
+  <header class="topbar" id="topbar"></header>
+
+  <main class="page">
+    <section class="card wide cal">
+      <div class="cal-head">
+        <div>
+          <p class="crumb"><a href="connecties-plaud.html">Connecties · Plaud</a></p>
+          <h1 class="cw cw-big" aria-label="Callendar"><span class="cw-call" aria-hidden="true">CALL</span><span class="cw-endar" aria-hidden="true">endar</span></h1>
+          <p class="sub">Alle gesprekken van de Plaud, per dag.</p>
+        </div>
+        <div class="cal-owner" role="group" aria-label="Welke Plaud">
+          <button type="button" data-owner="casper">Plaud Casper</button>
+          <button type="button" data-owner="jayjay">Plaud JayJay</button>
+        </div>
+      </div>
+
+      <div class="cal-body">
+        <div class="cal-month">
+          <div class="cal-nav">
+            <button type="button" class="ghost-btn" id="cal-prev" aria-label="Vorige maand">‹</button>
+            <h2 id="cal-title"></h2>
+            <button type="button" class="ghost-btn" id="cal-next" aria-label="Volgende maand">›</button>
+            <button type="button" class="ghost-btn" id="cal-today">Vandaag</button>
+          </div>
+          <div class="cal-grid" id="cal-grid" role="grid"></div>
+          <p class="muted" id="cal-sum"></p>
+        </div>
+
+        <aside class="cal-day">
+          <h2 id="day-title"></h2>
+          <ul class="cal-calls" id="day-list"></ul>
+          <button type="button" class="solid-btn" id="call-new">Gesprek toevoegen</button>
+          <form class="cal-form" id="call-form" hidden>
+            <div class="cal-row">
+              <label class="field"><span>Tijd</span><input id="call-time" type="time" /></label>
+              <label class="field"><span>Duur (min)</span><input id="call-min" type="number" min="0" max="1440" step="1" inputmode="numeric" /></label>
+            </div>
+            <label class="field"><span>Met wie</span><input id="call-who" type="text" maxlength="120" placeholder="Naam of bedrijf" /></label>
+            <label class="field"><span>Onderwerp <span class="opt">(optioneel)</span></span><input id="call-title" type="text" maxlength="200" /></label>
+            <label class="field"><span>Samenvatting <span class="opt">(optioneel, bijv. uit Plaud geplakt)</span></span><textarea id="call-sum" rows="4" maxlength="5000"></textarea></label>
+            <div class="composer-actions">
+              <button type="button" class="ghost-btn" id="call-cancel">Annuleren</button>
+              <button type="submit" class="solid-btn" id="call-save">Opslaan</button>
+            </div>
+            <p class="error" id="call-error" role="alert" hidden></p>
+          </form>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/callendar.js"></script>
+</body>
+</html>

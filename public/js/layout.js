@@ -4,7 +4,7 @@
 // Gebruik bovenaan een pagina-script:   const me = await setupPage();
 import { api, logout } from './api.js';
 import './select.js'; // eigen uitklaplijst voor alle keuzelijsten
-import { canSee, menuFor, HOME } from './roles.js';
+import { canSee, menuFor, pageFor, HOME } from './roles.js';
 
 export async function setupPage() {
   const { data } = await api('/api/me').catch(() => ({ data: {} }));
@@ -17,7 +17,8 @@ export async function setupPage() {
   // Mag deze rol deze pagina niet zien? Terug naar de startpagina.
   if (!canSee(me.role, path)) return stop(HOME);
 
-  renderTopbar(me, path);
+  // Een subpagina (bijv. Callendar onder Plaud) licht het tabblad van zijn hoofdpagina op.
+  renderTopbar(me, pageFor(path)?.parent || path);
   document.body.hidden = false;
   return me;
 }
