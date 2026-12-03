@@ -2,6 +2,7 @@
 // als je nog een eigen wachtwoord moet kiezen).
 import { api } from './api.js';
 import { HOME } from './roles.js';
+import { queueIntro } from './intro.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('login-form');
@@ -35,6 +36,7 @@ form.addEventListener('submit', async (e) => {
     const { ok, data } = await api('/api/login', { username, password, remember: $('remember').checked });
     if (ok) {
       form.reset();
+      queueIntro(); // na het inloggen speelt de startpagina eenmalig de logo-intro
       enter(data.user);
     } else {
       showError(data.error || 'Inloggen lukt nu niet. Probeer het later opnieuw.');

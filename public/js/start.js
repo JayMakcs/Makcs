@@ -5,11 +5,13 @@
 import { setupPage } from './layout.js';
 import { api } from './api.js';
 import { menuFor, pageFor, HOME } from './roles.js';
+import { playIntroIfQueued } from './intro.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, text) => Object.assign(document.createElement(tag), props, text === undefined ? {} : { textContent: text });
 const show = (id, text) => { $(id).textContent = text || ''; $(id).hidden = !text; };
 
+playIntroIfQueued(); // net ingelogd? dan eerst de logo-intro over de pagina heen
 const me = await setupPage();
 const isAdmin = me.role === 'beheerder';
 const hour = new Date().getHours();
