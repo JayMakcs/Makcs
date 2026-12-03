@@ -1253,3 +1253,81 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 .kcall-when { color: var(--accent); font-weight: 700; }
 .kcall-min { color: var(--muted); font-size: 13px; }
 .kcall p { margin: 8px 0 0; white-space: pre-wrap; font-size: 14px; line-height: 1.5; }
+
+/* Rapportage (uit de Recruitment Hub, in onze eigen kleuren) */
+.hub .rp-msg { margin: 10px 0 12px; padding: 10px 12px; border-radius: 10px; font-size: 14px; background: var(--notice-bg); color: var(--text); overflow-wrap: anywhere; }
+.hub .rp-msg.bad { background: var(--error-bg); color: var(--error); }
+.hub .rp-msg.good { background: var(--ok-bg); color: var(--ok); }
+.hub .rp-stamp { font-size: 13px; color: var(--muted); }
+.hub .rp-foot { margin: 18px 0 0; font-size: 13px; color: var(--muted); }
+.hub .rp-foot .link { font-size: 13px; padding: 0; color: var(--muted); text-decoration: underline; }
+.hub .rp-foot .link.sure { color: var(--error); font-weight: 600; }
+.hub .rpbtns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.hub .rpgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 6px 0 4px; }
+.hub .rpcard { display: flex; align-items: center; gap: 14px; padding: 12px 18px; text-align: left; font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 16px; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.hub .rpcard:hover { border-color: var(--accent); box-shadow: 0 6px 22px rgba(var(--glow), .14); transform: translateY(-2px); }
+.hub .rpcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.hub .rpcard .rpav { flex: none; width: 56px; height: 56px; font-size: 24px; }
+.hub .rpname { display: block; font-size: 19px; font-weight: 800; }
+.hub .rpgo { display: block; font-size: 13px; font-weight: 700; color: var(--accent); }
+.hub .rpseg { display: inline-flex; border: 1px solid var(--accent); border-radius: 999px; overflow: hidden; }
+.hub .rpseg button { border: 0; background: var(--card); padding: 8px 18px; font: inherit; font-weight: 700; cursor: pointer; color: var(--accent); }
+.hub .rpseg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.hub .rd-h { margin: 16px 0 8px; font-size: 18px; }
+.hub .rd-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.hub .rd-tile { border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; background: var(--card); min-width: 0; }
+.hub .rd-tile .tv { font-size: 28px; font-weight: 800; line-height: 1.1; }
+.hub .rd-tile .tv small { font-size: 13px; font-weight: 700; margin-left: 6px; color: var(--muted); }
+.hub .rd-tile .tl { font-size: 13px; margin-top: 2px; }
+.hub .rd-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.hub .rd-card { border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; background: var(--card); min-width: 0; }
+.hub .rd-card h3 { margin: 0 0 8px; font-size: 14px; }
+.hub .rd-wide { margin-top: 10px; }
+.hub .rd-empty { font-size: 13px; padding: 14px 0; text-align: center; color: var(--muted); }
+.hub .rd-bars { display: flex; align-items: flex-end; gap: 6px; height: 190px; }
+.hub .rd-grp { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; }
+.hub .rd-cols { flex: 1; display: flex; align-items: flex-end; gap: 2px; width: 100%; justify-content: center; }
+.hub .rd-col { flex: 1; max-width: 26px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.hub .rd-col b { font-size: 11px; line-height: 1.2; min-height: 13px; }
+.hub .rd-col i { display: block; width: 100%; border-radius: 4px 4px 0 0; min-height: 2px; }
+.hub .rd-grp span { font-size: 11px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.hub .rd-key { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 12px; }
+.hub .rd-key span { display: flex; align-items: center; gap: 5px; }
+.hub .rd-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.hub .rd-col i.all, .hub .rd-key i.all { background: var(--accent); }
+.hub .rd-col i.ok, .hub .rd-key i.ok { background: var(--ok); }
+.hub .rd-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.hub .rd-list li { display: flex; flex-direction: column; gap: 1px; padding-top: 6px; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.hub .rd-list li:first-child { border-top: 0; padding-top: 0; }
+.hub .rd-sub { font-size: 12px; color: var(--muted); }
+.hub .rd-card .donut { flex-direction: column; align-items: stretch; gap: 8px; }
+.hub .rd-card .donut svg { align-self: center; width: 150px; height: 150px; }
+.hub .rd-card .legend { min-width: 0; width: 100%; font-size: 12px; }
+.hub .profile.rpwide { max-width: none; }
+.hub .rpwide .rd-tiles, .hub .rpwide .rd-row { gap: 14px; }
+.hub .rpwide .rd-row, .hub .rpwide .rd-wide { margin-top: 14px; }
+.hub .rpwide .rd-tile { padding: 20px 24px; }
+.hub .rpwide .rd-tile .tv { font-size: 46px; }
+.hub .rpwide .rd-tile .tv small { font-size: 16px; }
+.hub .rpwide .rd-tile .tl { font-size: 16px; margin-top: 4px; }
+.hub .rpwide .rd-card { padding: 20px 24px; }
+.hub .rpwide .rd-card h3 { font-size: 18px; margin-bottom: 14px; }
+.hub .rpwide .rd-bars { height: 300px; }
+.hub .rpwide .rd-col { max-width: 48px; }
+.hub .rpwide .rd-col b, .hub .rpwide .rd-grp span, .hub .rpwide .rd-key { font-size: 14px; }
+.hub .rpwide .rd-card .donut svg { width: 230px; height: 230px; }
+.hub .rpwide .rd-card .legend { font-size: 15px; }
+.hub .rpwide .rd-list { font-size: 16px; gap: 10px; }
+.hub .rpwide .rd-list li { padding-top: 10px; }
+.hub .rpwide .rd-sub { font-size: 14px; }
+.hub .rp-connect { max-width: 720px; padding-bottom: 16px; }
+.hub .rp-steps { margin: 6px 0 14px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.5; }
+.hub .rp-steps code { background: var(--neutral-bg); padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+.hub .rp-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.hub .rp-form input[type=password] { width: 100%; font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; min-height: 40px; margin: 0; }
+.hub .rp-form .rp-go { grid-column: 1 / -1; }
+@media (max-width: 860px) {
+  .hub .rd-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hub .rd-row, .hub .rpgrid, .hub .rp-form { grid-template-columns: 1fr; }
+  .hub .rpwide .rd-tile .tv { font-size: 34px; }
+}

@@ -14,6 +14,7 @@ import * as r_password from '../lib/api/password.js';
 import * as r_plaud from '../lib/api/plaud.js';
 import * as r_plaud_calls from '../lib/api/plaud-calls.js';
 import * as r_plaud_cron from '../lib/api/plaud-cron.js';
+import * as r_rapportage from '../lib/api/rapportage.js';
 import * as r_requests from '../lib/api/requests.js';
 import * as r_social from '../lib/api/social.js';
 import * as r_social_posts from '../lib/api/social-posts.js';
@@ -34,6 +35,7 @@ const ROUTES = {
   'plaud': r_plaud,
   'plaud-calls': r_plaud_calls,
   'plaud-cron': r_plaud_cron,
+  'rapportage': r_rapportage,
   'requests': r_requests,
   'social': r_social,
   'social-posts': r_social_posts,
