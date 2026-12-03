@@ -2,22 +2,17 @@
 <html lang="nl">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Aanvragen</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="app" hidden>
   <header class="topbar" id="topbar"></header>
 
-  <main class="page">
-    <section class="card wide">
-      <p class="crumb">Verkoop</p>
-      <h1>Aanvragen</h1>
-      <p class="sub">Hier komen de binnengekomen aanvragen.</p>
-      <p class="placeholder">Nog leeg. Vertel wat hier moet komen, dan bouw ik het.</p>
-    </section>
-  </main>
+  <main class="page hub" id="main"></main>
+  <!-- formulier op het hele scherm -->
+  <div class="hub" id="overlays"></div>
 
-  <script type="module" src="js/area.js"></script>
+  <script type="module" src="js/aanvragen.js"></script>
 </body>
 </html>
