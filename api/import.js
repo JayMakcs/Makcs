@@ -4,7 +4,7 @@
 //   POST /api/import?file=<id>&owner=candidates&ownerId=<id>&name=<naam>   → één bestand (body = bestand)
 import { requireRole } from '../lib/guard.js';
 import { json, isJsonRequest, handler } from '../lib/http.js';
-import { FILE_TABLES } from '../lib/records.js';
+import { IMPORT_TABLES } from '../lib/records.js';
 import { TYPES, MAX_FILE, validId, cleanName } from './files.js';
 
 const SOURCES = ['Zoho Recruit', 'Recruitment Hub'];
@@ -55,7 +55,7 @@ async function removeContacts(db, items) {
 }
 
 async function importRecords(db, body) {
-  if (!FILE_TABLES.includes(body.type) || !Array.isArray(body.items) || body.items.length > MAX_ITEMS) {
+  if (!IMPORT_TABLES.includes(body.type) || !Array.isArray(body.items) || body.items.length > MAX_ITEMS) {
     return json({ error: 'Ongeldig importbestand.' }, 400);
   }
   let added = 0;
@@ -92,7 +92,7 @@ async function importFile(db, request, url) {
   const id = url.searchParams.get('file');
   const owner = url.searchParams.get('owner');
   const ownerId = url.searchParams.get('ownerId');
-  if (!TYPES[mime] || !validId(id) || !FILE_TABLES.includes(owner) || !validId(ownerId)) {
+  if (!TYPES[mime] || !validId(id) || !IMPORT_TABLES.includes(owner) || !validId(ownerId)) {
     return json({ error: 'Ongeldig bestand in de import.' }, 400);
   }
   const bytes = Buffer.from(await request.arrayBuffer());

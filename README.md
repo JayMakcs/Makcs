@@ -30,6 +30,7 @@ Open je een pagina die niet bij je rol hoort, dan word je teruggestuurd naar Sta
 3. **Wachtwoord wijzigen** (`public/wachtwoord.html`): huidig wachtwoord plus twee keer het nieuwe. Regels: minstens 10 tekens, niet je gebruikersnaam, anders dan je huidige. Na het wijzigen word je op je andere apparaten uitgelogd. Wie is uitgenodigd, komt na de eerste keer inloggen meteen hier en kan pas verder als hij een eigen wachtwoord heeft gekozen.
 4. **Kandidaten** (`public/werving-kandidaten.html`, `public/js/kandidaten.js`): kaartjes met zoeken en filters, toevoegen en bewerken op het hele scherm, profiel met voortgang (profiel, documenten, CA Flex) en een documentenkaart. Foto's en pdf's (max. 4 MB) sleep of kies je bij Documenten; daarna kies je zelf bij welk document het hoort en de datum. Pdf's bekijk je met pdf.js uit `public/vendor/pdfjs` (opnieuw kopiëren: `npm run vendor:pdf`).
 5. **Klanten** (`public/werving-klanten.html`, `public/js/klanten.js`): lijst met zoeken, filters, A-Z en pagina's van 25, klantpagina, maximaal 8 contactpersonen per klant.
+6. **Social media** (`public/kanalen-social-media.html`, `public/js/social.js`): kanalen en dashboard uit Zoho Social. Voorlopig een momentopname (`data/social-snapshot.json` via `api/social.js`); later live via de Claude API. Nieuwe berichten (tekst, kanalen, max. 4 afbeeldingen, nu of ingepland) worden klaargezet in `social_posts` met status `wacht` (`api/social-posts.js`), zodat ze later geplaatst kunnen worden. Netwerklogo's staan in `public/img/networks/`.
 
 ## Gebruikers
 

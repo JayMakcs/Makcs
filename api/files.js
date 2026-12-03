@@ -1,4 +1,5 @@
-// Bestanden bij een kandidaat (foto's en pdf's van documenten), alleen voor beheerder en medewerker.
+// Bestanden bij een kandidaat of klant (foto's en pdf's van documenten) en afbeeldingen bij een klaargezet social-mediabericht
+// (owner=social_posts, alleen afbeeldingen), alleen voor beheerder en medewerker.
 //   POST   /api/files?owner=candidates&id=<id>&name=<naam>  → bestand uploaden; de body is het bestand zelf
 //                                                             (content-type = soort bestand, maximaal 4 MB)
 //   GET    /api/files?id=<id>[&download=1]                  → bestand bekijken of downloaden
@@ -39,6 +40,7 @@ export const POST = handler(async (request) => {
   const owner = url.searchParams.get('owner');
   const ownerId = url.searchParams.get('id');
   if (!FILE_TABLES.includes(owner) || !validId(ownerId)) return json({ error: 'Ongeldige aanvraag.' }, 400);
+  if (owner === 'social_posts' && !mime.startsWith('image/')) return json({ error: 'Alleen jpg, png, webp en gif zijn toegestaan.' }, 415);
   if (Number(request.headers.get('content-length')) > MAX_FILE) return json({ error: TOO_BIG }, 413);
 
   const bytes = Buffer.from(await request.arrayBuffer());
@@ -47,7 +49,7 @@ export const POST = handler(async (request) => {
   if (!TYPES[mime](bytes)) return json({ error: 'Dit bestand is geen geldige foto of pdf.' }, 400);
 
   const [exists] = await db`SELECT 1 FROM ${db(owner)} WHERE id = ${ownerId}`;
-  if (!exists) return json({ error: 'Deze kandidaat bestaat niet (meer).' }, 404);
+  if (!exists) return json({ error: owner === 'social_posts' ? 'Dit bericht bestaat niet (meer).' : 'Deze kandidaat bestaat niet (meer).' }, 404);
 
   const name = cleanName(url.searchParams.get('name'), mime);
   const [row] = await db`
