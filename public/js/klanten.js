@@ -2,6 +2,7 @@
 // Overgenomen uit de Recruitment Hub; de gegevens staan nu in onze eigen database (api/clients.js).
 import { setupPage } from './layout.js';
 import { api } from './api.js';
+import { cleanSummary } from './plaudtext.js';
 import { esc, opts, $, fmtStamp, fmtPhone, row, recruitCard, datalists, fade, store, picker, ICON_EDIT, rqSection } from './werving.js';
 
 const me = await setupPage();
@@ -311,7 +312,7 @@ async function ccDelete() {
 }
 
 /* -- gesprekken (uit de Callendar) die aan deze klant gekoppeld zijn; alleen voor beheerders -- */
-const plainMd = (md) => md.replace(/^#{1,6}\s*/gm, '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^\s*[-*]\s+/gm, '• ').trim();
+const plainMd = cleanSummary;
 async function callsFor(d) {
   const { ok, data } = await api(`/api/plaud-calls?client=${encodeURIComponent(d.id)}`).catch(() => ({ ok: false, data: {} }));
   const box = $('cd-calls');

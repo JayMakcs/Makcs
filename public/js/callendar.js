@@ -1,6 +1,7 @@
 // Callendar: per Plaud (Casper of JayJay) een maandkalender met gesprekken. Alleen voor beheerders.
 import { setupPage } from './layout.js';
 import { api } from './api.js';
+import { cleanSummary } from './plaudtext.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, text) => Object.assign(document.createElement(tag), props, text === undefined ? {} : { textContent: text });
@@ -211,7 +212,7 @@ function renderDay() {
 }
 
 // Plaud-samenvattingen zijn markdown; voor het lezen halen we de opmaaktekens weg.
-const plain = (md) => md.replace(/^#{1,6}\s*/gm, '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^\s*[-*]\s+/gm, '• ').trim();
+const plain = cleanSummary;
 
 function fold(label, text, open) {
   const d = el('details', { className: 'cal-more' });
