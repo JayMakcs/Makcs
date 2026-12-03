@@ -103,7 +103,8 @@ function renderConn(note = '', bad = false) {
 async function doSync(force) {
   const a = accounts[state.owner];
   if (!a?.connected || syncing) return;
-  if (!force && a.lastSync && Date.now() - new Date(a.lastSync).getTime() < 10 * 60000) return;
+  // Ging het de vorige keer mis, dan meteen opnieuw proberen; anders hooguit eens per 10 minuten.
+  if (!force && !a.lastError && a.lastSync && Date.now() - new Date(a.lastSync).getTime() < 10 * 60000) return;
   const owner = state.owner;
   syncing = true;
   renderConn();
