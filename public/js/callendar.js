@@ -220,22 +220,89 @@ function fold(label, text, open) {
   return d;
 }
 
-function whoEditor(c, li) {
-  const b = el('button', { type: 'button', className: 'link cal-who-btn' }, c.who ? 'Wijzig' : 'Met wie? Toevoegen');
-  b.addEventListener('click', () => {
-    const f = el('form', { className: 'cal-who-form' });
-    const i = el('input', { type: 'text', maxLength: 120, value: c.who, placeholder: 'Naam of bedrijf' });
-    i.setAttribute('aria-label', 'Met wie');
-    f.append(i, el('button', { type: 'submit', className: 'solid-btn' }, 'Opslaan'));
-    f.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const { ok } = await api('/api/plaud-calls', { id: c.id, who: i.value }, 'PUT').catch(() => ({ ok: false }));
-      if (ok) load();
-    });
-    b.replaceWith(f);
-    i.focus();
-  });
-  return b;
+/* ---------- gesprek koppelen aan een klant of contactpersoon ---------- */
+let clientList = null; // klanten (met contactpersonen), één keer opgehaald
+async function loadClients() {
+  if (!clientList) {
+    const { ok, data } = await api('/api/clients', undefined, 'GET').catch(() => ({ ok: false, data: {} }));
+    if (!ok) throw new Error(data.error || 'Klanten ophalen lukt nu niet.');
+    clientList = data.items || [];
+  }
+  return clientList;
+}
+const personName = (p) => [p.first, p.last].filter(Boolean).join(' ') || 'Contactpersoon';
+// Alle keuzes: elke klant zelf, en elke contactpersoon bij die klant.
+function choices(list) {
+  const out = [];
+  for (const k of list) {
+    out.push({ client: k.id, contact: '', label: k.name || 'Naamloos', sub: k.type || 'Klant', hay: `${k.name || ''} ${k.city || ''}`.toLowerCase() });
+    for (const p of Array.isArray(k.contacts) ? k.contacts : []) {
+      out.push({ client: k.id, contact: p.id, label: personName(p), sub: k.name || 'Naamloos',
+        hay: `${personName(p)} ${p.email || ''} ${p.phone || ''} ${p.mobile || ''} ${k.name || ''}`.toLowerCase() });
+    }
+  }
+  return out;
+}
+function linkLabel(c) {
+  const k = (clientList || []).find((x) => x.id === c.client);
+  if (!k) return null;
+  const p = c.contact && (k.contacts || []).find((x) => x.id === c.contact);
+  return { href: `werving-klanten.html#klant=${encodeURIComponent(k.id)}`,
+    text: p ? `${personName(p)} · ${k.name || 'Naamloos'}` : (k.name || 'Naamloos') };
+}
+async function saveLink(c, client, contact) {
+  const { ok, data } = await api('/api/plaud-calls', { id: c.id, client, contact }, 'PUT').catch(() => ({ ok: false, data: {} }));
+  if (!ok) throw new Error(data.error || 'Koppelen lukt nu niet.');
+  Object.assign(c, { client: data.item.client, contact: data.item.contact });
+}
+
+function linkBox(c) {
+  const box = el('div', { className: 'cal-link' });
+  const draw = () => {
+    const l = c.client ? linkLabel(c) : null;
+    if (l) {
+      const a = el('a', { href: l.href, className: 'cal-link-chip' }, l.text);
+      const other = el('button', { type: 'button', className: 'link' }, 'Wijzig');
+      const off = el('button', { type: 'button', className: 'link' }, 'Ontkoppelen');
+      other.addEventListener('click', pick);
+      off.addEventListener('click', async () => { try { await saveLink(c, '', ''); draw(); } catch (e) { off.textContent = e.message; } });
+      box.replaceChildren(el('span', { className: 'cal-link-lbl' }, 'Gekoppeld aan'), a, other, off);
+    } else {
+      const b = el('button', { type: 'button', className: 'solid-btn small cal-link-btn' }, 'Koppelen aan klant of contactpersoon');
+      b.addEventListener('click', pick);
+      box.replaceChildren(b);
+    }
+  };
+  async function pick() {
+    const q = el('input', { type: 'search', placeholder: 'Zoek klant of contactpersoon…', autocomplete: 'off' });
+    q.setAttribute('aria-label', 'Zoek klant of contactpersoon');
+    const list = el('ul', { className: 'cal-pick' });
+    const cancel = el('button', { type: 'button', className: 'link' }, 'Annuleren');
+    cancel.addEventListener('click', draw);
+    box.replaceChildren(el('div', { className: 'cal-pick-row' }, ''), list);
+    box.firstChild.append(q, cancel);
+    let all = [];
+    const fill = () => {
+      const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const hits = all.filter((o) => words.every((w) => o.hay.includes(w))).slice(0, 8);
+      list.replaceChildren(...(hits.length ? hits.map((o) => {
+        const b = el('button', { type: 'button' });
+        b.append(el('b', {}, o.label), el('small', {}, o.contact ? `Contactpersoon · ${o.sub}` : o.sub));
+        b.addEventListener('click', async () => {
+          b.disabled = true;
+          try { await saveLink(c, o.client, o.contact); draw(); } catch (e) { list.replaceChildren(el('li', { className: 'muted' }, e.message)); }
+        });
+        const li = el('li'); li.append(b); return li;
+      }) : [el('li', { className: 'muted' }, words.length ? 'Niets gevonden.' : 'Nog geen klanten.')]));
+    };
+    q.addEventListener('input', fill);
+    q.focus();
+    try { all = choices(await loadClients()); fill(); } catch (e) { list.replaceChildren(el('li', { className: 'muted' }, e.message)); }
+  }
+  draw();
+  // Namen van klant en contactpersoon komen uit de klantenlijst; die halen we op de achtergrond op.
+  if (c.client && !clientList) loadClients().then(draw, () => {});
+  return box;
 }
 
 function callItem(c) {
@@ -249,8 +316,8 @@ function callItem(c) {
   if (c.minutes != null) top.append(el('span', { className: 'cal-min' }, `${c.minutes} min`));
   li.append(top);
   if (title && c.who) li.append(el('p', { className: 'cal-subject' }, title));
+  li.append(linkBox(c));
   if (c.plaud) {
-    li.append(whoEditor(c, li));
     if (c.summary) li.append(fold('Samenvatting', plain(c.summary), true));
     else if (c.pending) li.append(el('p', { className: 'muted' }, 'De samenvatting volgt zodra Plaud hem klaar heeft.'));
     if (c.transcript) li.append(fold('Transcript', c.transcript, false));

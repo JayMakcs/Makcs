@@ -1218,13 +1218,31 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 .cal-more { width: 100%; }
 .cal-more summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); }
 .cal-more .cal-summary { margin-top: 6px; max-height: 260px; overflow-y: auto; }
-.cal-who-btn { font-size: 13px; padding: 0; }
-.cal-who-form { display: flex; flex-direction: row; align-items: center; gap: 8px; width: 100%; margin: 0; }
-.cal-who-form .solid-btn { width: auto; flex: 0 0 auto; }
-.cal-who-form input { flex: 1; min-width: 0; margin: 0; font: inherit; font-size: 14px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
-.cal-who-form .solid-btn { padding: 6px 12px; }
+.cal-link { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; }
+.cal .cal-link .solid-btn.small { font-size: 13px; padding: 6px 12px; }
+.cal-link .link { font-size: 13px; padding: 0; }
+.cal-link-lbl { color: var(--muted); }
+.cal-link-chip { color: var(--accent); background: var(--accent-soft); font-weight: 600; text-decoration: none; padding: 3px 10px; border-radius: 999px; }
+.cal-link-chip:hover { text-decoration: underline; }
+.cal-pick-row { display: flex; align-items: center; gap: 10px; width: 100%; }
+.cal-pick-row input { flex: 1; min-width: 0; margin: 0; font: inherit; font-size: 14px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
+.cal-pick { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow-y: auto; }
+.cal-pick li.muted { padding: 6px 2px; }
+.cal-pick button { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 1px; background: transparent; color: var(--text); border: 1px solid transparent; border-radius: 8px; padding: 6px 10px; cursor: pointer; font: inherit; }
+.cal-pick button:hover, .cal-pick button:focus-visible { background: var(--accent-soft); border-color: var(--accent-soft); }
+.cal-pick button b { font-size: 14px; font-weight: 600; }
+.cal-pick button small { font-size: 12px; color: var(--muted); }
 .pc-devices { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .pc-device { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 13px; font-weight: 500; }
 .pc-device strong { font-size: 15px; }
 .pc-device .muted { overflow-wrap: anywhere; }
 .pc-device:hover { background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 0 14px rgba(var(--glow), .3); }
+
+/* Klantpagina: gekoppelde gesprekken uit de Callendar */
+.kcall { border-top: 1px solid var(--border); padding: 10px 0; }
+.kcall:first-of-type { border-top: 0; }
+.kcall summary, .kcall-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; cursor: pointer; font-size: 14px; }
+.kcall-head { cursor: default; }
+.kcall-when { color: var(--accent); font-weight: 700; }
+.kcall-min { color: var(--muted); font-size: 13px; }
+.kcall p { margin: 8px 0 0; white-space: pre-wrap; font-size: 14px; line-height: 1.5; }

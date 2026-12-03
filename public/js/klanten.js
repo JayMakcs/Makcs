@@ -1,9 +1,10 @@
 // Werving → Klanten: lijst met zoeken, filters en pagina's, klantpagina, contactpersonen en het formulier op het hele scherm.
 // Overgenomen uit de Recruitment Hub; de gegevens staan nu in onze eigen database (api/clients.js).
 import { setupPage } from './layout.js';
+import { api } from './api.js';
 import { esc, opts, $, fmtStamp, fmtPhone, row, recruitCard, datalists, fade, store, picker, ICON_EDIT, rqSection } from './werving.js';
 
-await setupPage();
+const me = await setupPage();
 
 const CL_TYPES = ['Klant', 'Prospect warm', 'Prospect lauw', 'Prospect koud', 'Nieuwe prospect', 'Prospect mailing', 'Prospect geen interesse', 'Zwarte lijst'];
 const CL_TYPE_ALIAS = { 'Warme prospect': 'Prospect warm', 'Lauwe prospect': 'Prospect lauw', 'Koude prospect': 'Prospect koud', 'Mailing prospect': 'Prospect mailing', 'Vaste leveranciers prospect': 'Prospect geen interesse' };
@@ -309,6 +310,27 @@ async function ccDelete() {
   }
 }
 
+/* -- gesprekken (uit de Callendar) die aan deze klant gekoppeld zijn; alleen voor beheerders -- */
+const plainMd = (md) => md.replace(/^#{1,6}\s*/gm, '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^\s*[-*]\s+/gm, '• ').trim();
+async function callsFor(d) {
+  const { ok, data } = await api(`/api/plaud-calls?client=${encodeURIComponent(d.id)}`).catch(() => ({ ok: false, data: {} }));
+  const box = $('cd-calls');
+  if (!box || clDetail !== d.id) return;
+  const items = ok ? data.items : null;
+  const body = !items ? '<div class="ktext"><span class="dash">De gesprekken kunnen nu niet worden geladen.</span></div>'
+    : !items.length ? '<div class="ktext"><span class="dash">Nog geen gesprekken gekoppeld. Koppel ze in de Callendar.</span></div>'
+    : items.map((c) => {
+      const p = c.contact && (d.contacts || []).find((x) => x.id === c.contact);
+      const who = p ? [p.first, p.last].filter(Boolean).join(' ') : '';
+      const day = new Date(`${c.day}T12:00:00`).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      const head = `<span class="kcall-when">${esc(day)}${c.time ? ` · ${esc(c.time)}` : ''}</span>${who ? `<b>${esc(who)}</b>` : ''}` +
+        `${c.minutes != null ? `<span class="kcall-min">${c.minutes} min</span>` : ''}`;
+      const text = c.summary ? (c.plaud ? plainMd(c.summary) : c.summary) : '';
+      return text ? `<details class="kcall"><summary>${head}</summary><p>${esc(text)}</p></details>` : `<div class="kcall"><div class="kcall-head">${head}</div></div>`;
+    }).join('');
+  box.innerHTML = `<h2>Gesprekken${items && items.length ? ` (${items.length})` : ''}</h2>${body}`;
+}
+
 /* -- klantpagina -- */
 function clOpen(id) { fade(() => { clScroll = window.scrollY; clDetail = id; clConfirm = null; clRenderDetail(); window.scrollTo(0, 0); }); }
 function clClose() { fade(() => { clDetail = null; clConfirm = null; clRenderShell(); clRenderList(); window.scrollTo(0, clScroll); }); }
@@ -339,10 +361,12 @@ function clRenderDetail() {
     '</div></div>' +
     clContactsHtml(d) +
     rqSection(rqDocs === null ? null : rqFor(d), rqError) +
+    (me.role === 'beheerder' ? '<section class="pcard full" id="cd-calls"><h2>Gesprekken</h2><div class="ktext"><span class="dash">Laden…</span></div></section>' : '') +
     `<section class="pcard full"><h2>Omschrijving</h2><div class="ktext">${d.about ? esc(d.about) : '<span class="dash">–</span>'}</div></section>` +
     recruitCard(d) +
     `<div class="dfoot"><span>Toegevoegd door ${esc(by)}${d.at ? ` op ${esc(fmtStamp(d.at))}` : ''}</span>${del}</div></div>`;
   $('cd-back').addEventListener('click', clClose);
+  if ($('cd-calls')) callsFor(d);
   for (const b of main.querySelectorAll('button[data-cc]')) b.addEventListener('click', () => ccOpen(d, parseInt(b.dataset.cc, 10)));
   const ca = main.querySelector('button[data-ccadd]');
   if (ca) ca.addEventListener('click', () => ccOpen(d, -1));
