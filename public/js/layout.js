@@ -3,6 +3,7 @@
 //
 // Gebruik bovenaan een pagina-script:   const me = await setupPage();
 import { api, logout } from './api.js';
+import './select.js'; // eigen uitklaplijst voor alle keuzelijsten
 import { canSee, menuFor, HOME } from './roles.js';
 
 export async function setupPage() {

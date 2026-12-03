@@ -902,3 +902,51 @@ body.login-page { display: block; place-items: normal; padding: 0; min-height: 1
   body.fit .empty-state { padding: 10px 12px; justify-content: center; height: 100%; box-sizing: border-box; }
   body.fit .es-icon { width: 48px; height: 48px; font-size: 22px; }
 }
+
+/* ---------- keuzelijsten (select) in eigen stijl ---------- */
+/* De dichte knop: eigen pijltje (getekend met verlopen, want plaatjes van buiten mogen niet), afgeronde hoeken. */
+select:not([multiple]):not([size]) {
+  -webkit-appearance: none; appearance: none;
+  padding-right: 36px !important;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%) !important;
+  background-position: calc(100% - 19px) 52%, calc(100% - 14px) 52% !important;
+  background-size: 5px 5px, 5px 5px !important;
+  background-repeat: no-repeat !important;
+  cursor: pointer;
+  transition: border-color .2s ease, box-shadow .25s ease;
+}
+select:not([multiple]):not([size]):hover { border-color: rgba(var(--glow), .6); }
+select:not([multiple]):not([size]):focus-visible, select.sel-open {
+  outline: none;
+  border-color: rgb(var(--glow));
+  box-shadow: 0 0 0 3px rgba(var(--glow), .18);
+}
+select.sel-open { background-image: linear-gradient(-45deg, transparent 50%, currentColor 50%), linear-gradient(-135deg, currentColor 50%, transparent 50%) !important; }
+
+/* De open lijst */
+.sel-pop {
+  position: fixed; z-index: 1000;
+  max-width: min(420px, calc(100vw - 16px));
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 6px;
+  background: var(--card); color: var(--text);
+  border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .16), 0 0 0 1px rgba(var(--glow), .06);
+  font-size: 14px;
+  animation: sel-in .14s ease-out;
+  transform-origin: top center;
+}
+.sel-pop.up { transform-origin: bottom center; }
+@keyframes sel-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+.sel-opt {
+  position: relative;
+  padding: 9px 34px 9px 12px;
+  border-radius: 8px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  cursor: pointer;
+}
+.sel-opt.active { background: var(--accent-soft); color: var(--accent); }
+.sel-opt.selected { font-weight: 600; }
+.sel-opt.selected::after { content: "✓"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--accent); font-weight: 700; }
+.sel-opt.disabled { opacity: .45; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .sel-pop { animation: none; } }
