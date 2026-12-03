@@ -10,11 +10,12 @@ const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate(
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const NAMES = { casper: 'Casper', jayjay: 'JayJay' };
 
-await setupPage();
+const me = await setupPage();
 
 const params = new URLSearchParams(location.search);
 const state = {
-  owner: NAMES[params.get('plaud')] ? params.get('plaud') : 'jayjay',
+  // Via het menu (zonder ?plaud=) opent je eigen Plaud.
+  owner: NAMES[params.get('plaud')] ? params.get('plaud') : (NAMES[me.username] ? me.username : 'jayjay'),
   month: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
   day: iso(new Date()),
   items: [],
