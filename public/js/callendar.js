@@ -23,6 +23,7 @@ const state = {
 
 /* ---------- koppeling met Plaud ---------- */
 const accounts = {};
+let devices = []; // Plauds (serienummers) in de gedeelde teamruimte
 // Tijd van de laatste keer ophalen (vandaag alleen de tijd, anders met datum ervoor).
 const stamp = (t) => {
   if (!t) return '—';
@@ -34,7 +35,7 @@ let syncing = false;
 
 async function loadAccounts() {
   const { ok, data } = await api('/api/plaud').catch(() => ({ ok: false, data: {} }));
-  if (ok) for (const a of data.accounts) accounts[a.owner] = a;
+  if (ok) { for (const a of data.accounts) accounts[a.owner] = a; devices = data.devices || []; }
 }
 
 function renderConn(note = '', bad = false) {
@@ -42,19 +43,51 @@ function renderConn(note = '', bad = false) {
   const box = $('conn');
   const name = `Plaud ${NAMES[state.owner]}`;
   const parts = [];
-  if (a.connected) {
+  if (a.connected || a.viaOther) {
     box.className = 'plaud-conn on';
-    // Alleen naam + tijd van de laatste keer ophalen, en rechts Verwijderen (ontkoppelen).
-    const line = el('p', { className: 'pc-line' });
-    line.append(el('span', { className: 'pc-dot', 'aria-hidden': 'true' }), el('strong', {}, `${name} is gekoppeld`), el('span', { className: 'muted' }, ` · ${syncing ? 'bezig…' : stamp(a.lastSync)}`));
+    // Verwijderen: eigen koppeling weg, of (via de koppeling van de ander) alleen de gekozen Plaud.
     const off = el('button', { type: 'button', className: 'danger-link' }, 'Verwijderen');
     off.addEventListener('click', async () => {
       if (!off.classList.contains('sure')) { off.classList.add('sure'); off.textContent = 'Zeker weten?'; return; }
-      const { ok, data } = await api('/api/plaud', { action: 'disconnect', owner: state.owner }).catch(() => ({ ok: false, data: {} }));
+      const body = a.connected ? { action: 'disconnect', owner: state.owner } : { action: 'device', owner: state.owner, serial: '' };
+      const { ok, data } = await api('/api/plaud', body).catch(() => ({ ok: false, data: {} }));
       if (data.account) accounts[state.owner] = data.account;
       renderConn(ok ? '' : data.error || 'Verwijderen lukt nu niet.', !ok);
+      if (ok) load();
     });
-    parts.push(line, off);
+    if (a.device) {
+      // Alleen naam + tijd van de laatste keer ophalen, en rechts Verwijderen.
+      const line = el('p', { className: 'pc-line' });
+      line.append(el('span', { className: 'pc-dot', 'aria-hidden': 'true' }), el('strong', {}, `${name} is gekoppeld`), el('span', { className: 'muted' }, ` · ${syncing ? 'bezig…' : stamp(a.lastSync)}`));
+      parts.push(line, off);
+    } else {
+      // Gedeelde teamruimte: kies welke Plaud bij deze CALLendar hoort.
+      const q = el('p', { className: 'pc-line' });
+      q.append(el('strong', {}, `Welke Plaud is van ${NAMES[state.owner]}?`));
+      if (!devices.length) q.append(el('span', { className: 'muted' }, syncing ? ' · opnames worden opgehaald…' : ' · nog geen opnames gevonden'));
+      parts.push(q);
+      if (a.connected) parts.push(off);
+      const takenBy = (serial) => Object.values(accounts).find((x) => x.device === serial && x.owner !== state.owner);
+      const list = el('div', { className: 'pc-devices' });
+      for (const d of devices) {
+        const b = el('button', { type: 'button', className: 'pc-device' });
+        const day = d.latestDay ? new Date(`${d.latestDay}T12:00:00`).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }) : '';
+        const other = takenBy(d.serial);
+        b.append(
+          el('strong', {}, `Plaud ···${d.serial.slice(-4)}`),
+          el('span', {}, `${d.count} opname${d.count === 1 ? '' : 's'}${other ? ` · nu bij ${NAMES[other.owner]}` : ''}`),
+          el('span', { className: 'muted' }, `Laatste: ${d.latestTitle}${day ? ` (${day})` : ''}`),
+        );
+        b.addEventListener('click', async () => {
+          const { ok, data } = await api('/api/plaud', { action: 'device', owner: state.owner, serial: d.serial }).catch(() => ({ ok: false, data: {} }));
+          if (data.account) accounts[state.owner] = data.account;
+          renderConn(ok ? '' : data.error || 'Kiezen lukt nu niet.', !ok);
+          if (ok) load();
+        });
+        list.append(b);
+      }
+      if (devices.length) parts.push(list);
+    }
   } else {
     box.className = 'plaud-conn';
     const intro = el('p', { className: 'pc-line' });
@@ -102,7 +135,7 @@ function renderConn(note = '', bad = false) {
 // Nieuwe opnames ophalen. Automatisch bij openen als het langer dan 10 minuten geleden is.
 async function doSync(force) {
   const a = accounts[state.owner];
-  if (!a?.connected || syncing) return;
+  if (!(a?.connected || a?.viaOther) || syncing) return;
   // Hooguit eens per minuut (ging het de vorige keer mis, dan meteen opnieuw).
   if (!force && !a.lastError && a.lastSync && Date.now() - new Date(a.lastSync).getTime() < 60000) return;
   const owner = state.owner;
@@ -111,10 +144,14 @@ async function doSync(force) {
   const { ok, data } = await api('/api/plaud', { action: 'sync', owner }).catch(() => ({ ok: false, data: {} }));
   syncing = false;
   if (data.account) accounts[owner] = data.account;
+  const before = devices.length;
+  if (data.devices) devices = data.devices;
   if (owner !== state.owner) return;
   const n = data.added || 0;
   renderConn(ok ? '' : data.error || 'Ophalen lukt nu niet.', !ok);
-  if (ok && (n || data.updated)) load();
+  if (ok && (n || data.updated || devices.length !== before)) load();
+  // Er komen nog Plauds (serienummers) binnen en er is nog geen gekozen: snel nog een keer.
+  if (ok && !accounts[owner]?.device && !devices.length && n) setTimeout(() => doSync(true), 31000);
 }
 
 function setOwner(owner) {
@@ -250,7 +287,7 @@ const shift = (n) => { state.month = new Date(state.month.getFullYear(), state.m
 $('cal-prev').addEventListener('click', () => shift(-1));
 $('cal-next').addEventListener('click', () => shift(1));
 $('cal-today').addEventListener('click', () => { const t = new Date(); state.month = new Date(t.getFullYear(), t.getMonth(), 1); state.day = iso(t); load(); });
-document.querySelectorAll('.cal-owner button').forEach((b) => b.addEventListener('click', () => setOwner(b.dataset.owner)));
+document.querySelectorAll('.cal-owner button').forEach((b) => b.addEventListener('click', async () => { await loadAccounts(); setOwner(b.dataset.owner); }));
 await loadAccounts();
 setOwner(state.owner);
 // Zolang de CALLendar open staat: elke 2 minuten kijken of er nieuwe opnames zijn, en meteen als je terugkomt naar dit tabblad.
