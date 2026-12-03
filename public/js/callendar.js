@@ -214,11 +214,33 @@ function renderDay() {
 // Plaud-samenvattingen zijn markdown; voor het lezen halen we de opmaaktekens weg.
 const plain = cleanSummary;
 
-function fold(label, text, open) {
-  const d = el('details', { className: 'cal-more' });
-  d.open = Boolean(open);
-  d.append(el('summary', {}, label), el('p', { className: 'cal-summary' }, text));
-  return d;
+// Transcript in een venster midden in beeld (sluiten met ×, Esc of klikken naast het venster).
+function openTranscript(c) {
+  const dlg = el('dialog', { className: 'cal-dialog' });
+  const close = el('button', { type: 'button', className: 'cal-dialog-x' }, '×');
+  close.setAttribute('aria-label', 'Sluiten');
+  const day = new Date(`${c.day}T12:00:00`).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+  const head = el('div', { className: 'cal-dialog-head' });
+  const h = el('div');
+  h.append(el('h2', {}, 'Transcript'), el('p', { className: 'muted' }, `${cap(day)}${c.time ? ` · ${c.time}` : ''}${c.minutes != null ? ` · ${c.minutes} min` : ''}`));
+  head.append(h, close);
+  const body = el('div', { className: 'cal-dialog-body' });
+  for (const line of c.transcript.split('\n')) {
+    if (!line.trim()) continue;
+    const m = line.match(/^\[(\d{1,3}:\d{2})\]\s*([^:]{1,60}):\s*(.*)$/);
+    const p = el('p', { className: 'cal-tr' });
+    if (m) p.append(el('span', { className: 'cal-tr-t' }, m[1]), el('b', {}, m[2]), el('span', {}, m[3]));
+    else p.textContent = line;
+    body.append(p);
+  }
+  dlg.append(head, body);
+  const shut = () => dlg.close();
+  close.addEventListener('click', shut);
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) shut(); });
+  dlg.addEventListener('close', () => dlg.remove());
+  document.body.append(dlg);
+  dlg.showModal();
+  close.focus();
 }
 
 /* ---------- gesprek koppelen aan een klant of contactpersoon ---------- */
@@ -319,9 +341,13 @@ function callItem(c) {
   if (title && c.who) li.append(el('p', { className: 'cal-subject' }, title));
   li.append(linkBox(c));
   if (c.plaud) {
-    if (c.summary) li.append(fold('Samenvatting', plain(c.summary), true));
+    if (c.summary) li.append(el('p', { className: 'cal-summary cal-clamp' }, plain(c.summary))); // maximaal 5 regels
     else if (c.pending) li.append(el('p', { className: 'muted' }, 'De samenvatting volgt zodra Plaud hem klaar heeft.'));
-    if (c.transcript) li.append(fold('Transcript', c.transcript, false));
+    if (c.transcript) {
+      const t = el('button', { type: 'button', className: 'link cal-tr-btn' }, 'Transcript bekijken');
+      t.addEventListener('click', () => openTranscript(c));
+      li.append(t);
+    }
   } else if (c.summary) li.append(el('p', { className: 'cal-summary' }, c.summary));
   const del = el('button', { type: 'button', className: 'danger-link' }, 'Verwijderen');
   del.addEventListener('click', async () => {
