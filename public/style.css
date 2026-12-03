@@ -875,3 +875,30 @@ body.login-page { display: block; place-items: normal; padding: 0; min-height: 1
   .login-card { width: auto; max-width: none; justify-self: stretch; margin: 32px 16px; padding: 28px 22px; align-self: start; }
 }
 @media (prefers-reduced-motion: reduce) { .login-brand, .login-card { animation: none; } }
+
+/* ---------- geen zichtbare scrollbalken (scrollen met muis, trackpad of vinger blijft werken) ---------- */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+
+/* ---------- startpagina beheerder: precies in beeld op de computer ---------- */
+@media (min-width: 801px) {
+  body.fit { height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+  body.fit .topbar { flex: none; }
+  body.fit .page.home { flex: 1; min-height: 0; width: 100%; box-sizing: border-box; margin: 20px auto; display: flex; flex-direction: column; gap: 18px; }
+  body.fit .hero { flex: none; padding: 26px 36px; }
+  body.fit .hero h1 { font-size: 34px; }
+  body.fit .hero-chips { margin-top: 14px; }
+  body.fit .hero-logo { width: 96px; }
+  body.fit .home-grid { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; gap: 18px; }
+  body.fit .home-grid > .panel { display: flex; flex-direction: column; min-height: 0; }
+  body.fit .home-side { min-height: 0; gap: 18px; }
+  body.fit .home-side > .panel:first-child { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  body.fit .home-side > .link-panel { flex: none; }
+  /* lange lijsten scrollen binnen hun eigen vak */
+  body.fit .note-list, body.fit .ag-list { flex: 1; min-height: 0; overflow-y: auto; }
+  /* zonder scrollbalk: zachte vervaging onderaan laat zien dat er meer is */
+  body.fit .note-list { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); padding-bottom: 24px; }
+  body.fit .panel-head, body.fit .composer, body.fit .ag-form, body.fit .ag-more { flex: none; }
+  body.fit .empty-state { padding: 10px 12px; justify-content: center; height: 100%; box-sizing: border-box; }
+  body.fit .es-icon { width: 48px; height: 48px; font-size: 22px; }
+}

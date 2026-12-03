@@ -16,7 +16,10 @@ const hour = new Date().getHours();
 $('greeting').textContent = `${hour < 12 ? 'Goedemorgen' : hour < 18 ? 'Goedemiddag' : 'Goedenavond'}, ${me.name}`;
 const todayText = new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
 $('today').textContent = todayText.charAt(0).toUpperCase() + todayText.slice(1);
-if (me.role === 'beheerder') $('home-grid').classList.add('two');
+if (me.role === 'beheerder') {
+  $('home-grid').classList.add('two');
+  document.body.classList.add('fit'); // op de computer past de startpagina precies in beeld (geen scrollen)
+}
 $('lead').textContent = me.role === 'klant'
   ? 'Fijn dat je er bent. Hieronder vind je alles wat voor jou klaarstaat.'
   : 'Fijn dat je er bent. Dit staat er vandaag voor je klaar.';
