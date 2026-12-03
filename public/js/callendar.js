@@ -328,13 +328,25 @@ function linkBox(c) {
   return box;
 }
 
+// Titel kort houden: datum en tijd vooraan eraf (staan al in het blauw) en maximaal 2 woorden.
+const MONTHS = 'jan|feb|mrt|maa|apr|mei|jun|jul|aug|sep|okt|oct|nov|dec';
+function shortTitle(t) {
+  let s = String(t || '').trim();
+  const date = new RegExp(`^(\\d{4}[-/.]\\d{1,2}[-/.]\\d{1,2}|\\d{1,2}[-/.]\\d{1,2}([-/.]\\d{2,4})?|\\d{1,2}\\s+(${MONTHS})[a-z]*\\.?(\\s+\\d{4})?)(\\s*[T ]?\\s*\\d{1,2}[:.]\\d{2}([:.]\\d{2})?)?\\s*[-–:|·,]?\\s*`, 'i');
+  s = s.replace(date, '').replace(/^\d{1,2}[:.]\d{2}([:.]\d{2})?\s*[-–:|·,]?\s*/, '').trim();
+  const words = s.split(/\s+/).filter(Boolean).slice(0, 2);
+  // Geen los "met", "van", "de" … aan het eind.
+  if (words.length === 2 && /^(met|van|over|voor|bij|aan|op|in|de|het|een|en|of|te|naar|om)$/i.test(words[1])) words.pop();
+  return words.join(' ').replace(/[\s:;,.\-–|·]+$/, '');
+}
+
 function callItem(c) {
   const li = el('li', { className: `cal-call${c.plaud ? ' from-plaud' : ''}` });
   const top = el('div', { className: 'cal-call-top' });
   // Plaud noemt een opname standaard naar datum en tijd: die staat al in het blauw.
-  const title = /^\s*\d{4}-\d{2}-\d{2}[ T]\d{1,2}:\d{2}(:\d{2})?\s*$/.test(c.title || '') ? '' : c.title;
+  const title = shortTitle(c.title);
   top.append(el('span', { className: 'cal-time' }, c.time || '—'));
-  if (c.who || title) top.append(el('strong', {}, c.who || title));
+  if (c.who || title) top.append(el('strong', { title: c.who ? '' : c.title }, c.who || title));
   if (c.plaud) top.append(el('span', { className: 'cal-badge' }, 'Plaud'));
   if (c.minutes != null) top.append(el('span', { className: 'cal-min' }, `${c.minutes} min`));
   li.append(top);
