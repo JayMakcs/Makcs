@@ -1,4 +1,4 @@
-// Gedeelde hulp voor Werving (Kandidaten en Klanten), overgenomen uit de Recruitment Hub.
+// Gedeelde hulp voor Werving (Kandidaten en Klanten) en Verkoop (Aanvragen), overgenomen uit de Recruitment Hub.
 import { api } from './api.js';
 
 export const PROVINCES = ['Drenthe', 'Flevoland', 'Friesland', 'Gelderland', 'Groningen', 'Limburg', 'Noord-Brabant', 'Noord-Holland', 'Overijssel', 'Utrecht', 'Zeeland', 'Zuid-Holland'];
@@ -94,10 +94,15 @@ export function store(path) {
 }
 
 // Kiezen uit een lijst (meerdere), met zoeken en chips: talen, hoofdbranche, sub-branche.
-export function picker(id, label, options, { placeholder = 'Zoek en kies…', none = 'Geen keuze gevonden', keepUnknown = false } = {}) {
+// withCount: bij elke keuze een aantal (1–99), zoals de disciplines van een aanvraag. onChange wordt na elke wijziging aangeroepen.
+export function picker(id, label, options, { placeholder = 'Zoek en kies…', none = 'Geen keuze gevonden', keepUnknown = false, withCount = false, onChange = null } = {}) {
   let sel = [];
+  let cnt = {};
+  const changed = () => { if (onChange) onChange(); };
   const chips = () => {
-    $(`${id}-chips`).innerHTML = sel.map((v) => `<span class="chip">${esc(v)}<button type="button" data-rm="${esc(v)}" aria-label="Verwijder ${esc(v)}">×</button></span>`).join('');
+    $(`${id}-chips`).innerHTML = sel.map((v) => `<span class="chip">${esc(v)}` +
+      (withCount ? `<input class="cnum" type="number" min="1" max="99" step="1" inputmode="numeric" value="${cnt[v] || 1}" data-cn="${esc(v)}" aria-label="Aantal personen voor ${esc(v)}">` : '') +
+      `<button type="button" data-rm="${esc(v)}" aria-label="Verwijder ${esc(v)}">×</button></span>`).join('');
   };
   const matches = () => {
     const q = $(`${id}-in`).value.trim().toLowerCase();
@@ -117,10 +122,11 @@ export function picker(id, label, options, { placeholder = 'Zoek en kies…', no
     if (b) { b.hidden = true; $(`${id}-in`).setAttribute('aria-expanded', 'false'); }
   };
   const add = (v) => {
-    if (v && !sel.includes(v)) sel.push(v);
+    if (v && !sel.includes(v)) { sel.push(v); cnt[v] = 1; }
     $(`${id}-in`).value = '';
     chips();
     hide();
+    changed();
   };
   return {
     html: () => `<div class="wide langbox"><label for="${id}-in">${esc(label)}</label><div class="chips" id="${id}-chips"></div>` +
@@ -131,7 +137,7 @@ export function picker(id, label, options, { placeholder = 'Zoek en kies…', no
       inp.addEventListener('blur', hide);
       inp.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); const m = matches(); if (m.length) add(m[0]); }
-        else if (e.key === 'Backspace' && !inp.value && sel.length) { sel.pop(); chips(); show(); }
+        else if (e.key === 'Backspace' && !inp.value && sel.length) { sel.pop(); chips(); show(); changed(); }
         else if (e.key === 'Escape') { hide(); e.stopPropagation(); }
       });
       $(`${id}-list`).addEventListener('mousedown', (e) => {
@@ -144,9 +150,73 @@ export function picker(id, label, options, { placeholder = 'Zoek en kies…', no
         if (!b) return;
         sel = sel.filter((x) => x !== b.dataset.rm);
         chips();
+        changed();
+      });
+      $(`${id}-chips`).addEventListener('input', (e) => {
+        const i = e.target.closest('input[data-cn]');
+        if (!i) return;
+        const n = parseInt(i.value, 10);
+        cnt[i.dataset.cn] = n >= 1 ? Math.min(n, 99) : 1;
+        changed();
       });
     },
     get: () => sel.slice(),
-    set(a) { sel = (a || []).filter((x) => keepUnknown || options.includes(x)); if ($(`${id}-chips`)) chips(); hide(); },
+    counts() { const o = {}; for (const v of sel) o[v] = cnt[v] || 1; return o; },
+    set(a, counts) {
+      sel = (a || []).filter((x) => keepUnknown || options.includes(x));
+      cnt = {};
+      for (const v of sel) { const n = counts && parseInt(counts[v], 10); cnt[v] = n >= 1 ? n : 1; }
+      if ($(`${id}-chips`)) chips();
+      hide();
+      changed();
+    },
   };
+}
+
+/* -- Aanvragen (Verkoop → Aanvragen); ook gebruikt op de klantpagina -- */
+export const RQ_STATUS = ['Nieuw', 'In behandeling', 'Ingevuld', 'Vervallen'];
+// Disciplines = alle functies uit Zoho Recruit: "Huidige functietitel" (kandidaten) en "Functie kandidaat" (vacatures), samengevoegd.
+export const RQ_DISC = [
+  '1e monteur elektrotechniek', 'Accountmanager', 'Administratief medewerker', 'Allrounder', 'Applicateur', 'Bankwerker', 'Betonboorder',
+  'Betonreparateur', 'BKT vakman', 'Bouwhulp', 'Bouwmedewerker', 'Calculator', 'Chefmonteur elektrotechniek', 'CNC Draaier', 'Constructeur',
+  'Dakdekker', 'Deskundige Inventarisatie asbest', 'Elektromonteur', 'Elektromonteur brandmeld', 'Elektromonteur data', 'Elektromonteur leerling',
+  'Elektromonteur werkplaats', 'Elektromonteur zelfstandig', 'Elektrotechniek servicemonteur', 'Engineer E', 'Engineer W', 'Fitter',
+  'Fitter (Pijp / flens)', 'Glaszetter', 'Grondwerker', 'Handyman', 'Inkoper', 'Inspecteur', 'Installatiemonteur', 'Installatiemonteur CV',
+  'Installatiemonteur leerling', 'Installatiemonteur leidinggevend', 'Installatiemonteur zelfstandig', 'Installatietechniek servicemonteur',
+  'Isolatiemonteur', 'KAM Coordinator', 'Kitter', 'Koelmonteur', 'Koerier', 'Kostendeskundige', 'Kozijnenmonteur', 'Lasser', 'Luchtkanaalmonteur',
+  'Machinist', 'Metselaar', 'Montagemedewerker', 'Monteur E/I', 'Nog indelen', 'Opzichter', 'Planner', 'Productiemedewerker', 'Projectleider',
+  'Projectleider Bouw', 'Projectleider E', 'Projectleider HVAC', 'Projectleider Infra', 'Projectleider W', 'Projectmanager', 'Projectontwikkelaar',
+  'Schilder', 'Schilder (industrieel)', 'Schilder (particulier)', 'Schilder (Spuiter)', 'Servicecoordinator', 'Sloper', 'Storingsmonteur',
+  'Stratenmaker', 'Stukadoor', 'Tegelzetter', 'Tekenaar', 'Timmerman', 'Timmerman beton', 'Timmerman houtrot', 'Timmerman hulp',
+  'timmerman interieur/meubel', 'Timmerman ruwbouw', 'Timmerman voorman', 'Timmerman wanden / plafonds', 'Timmerman werkplaats',
+  'Timmerman zelfstandig', 'Toezichthouder', 'Uitvoerder', 'Uitvoerder Assistent', 'Uitvoerder Deel', 'Uitvoerder Hoofd', 'Veiligheidsdeskundige',
+  'Veiligheidskundige', 'Vloerenleggen', 'Vloerenlegger', 'Voorman', 'Werkorganisator', 'Werkvoorbereider', 'Werkvoorbereider Bouw',
+  'Werkvoorbereider E', 'Werkvoorbereider W'
+];
+export const rqCls = (t) => (t === 'Ingevuld' ? 'kk' : t === 'In behandeling' ? 'kp' : t === 'Vervallen' ? 'kn' : 'kb');
+// Totaal aantal personen: de aantallen per discipline bij elkaar (anders het oude veld "count").
+export function rqTotal(d) {
+  const dc = d.discCounts;
+  if (d.disc && d.disc.length && dc) return d.disc.reduce((n, x) => n + (parseInt(dc[x], 10) || 1), 0);
+  return d.count || 0;
+}
+export function rqTags(a, max, dc) {
+  a = a || [];
+  if (!a.length) return '';
+  const shown = max ? a.slice(0, max) : a;
+  const more = max && a.length > max ? `<span class="tag">+${a.length - max}</span>` : '';
+  return shown.map((x) => `<span class="tag">${esc(x)}${dc ? ` ×${parseInt(dc[x], 10) || 1}` : ''}</span>`).join('') + more;
+}
+// Blok "Aanvragen" op de klantpagina; elke regel linkt naar de aanvraag. list = null betekent: nog aan het laden.
+export function rqSection(list, error) {
+  const box = (h, body) => `<section class="pcard full"><h2>${h}</h2>${body}</section>`;
+  if (error) return box('Aanvragen', `<div class="ktext"><span class="dash">De aanvragen kunnen nu niet worden geladen.</span></div>`);
+  if (list === null) return box('Aanvragen', '<div class="ktext"><span class="dash">Laden…</span></div>');
+  if (!list.length) return box('Aanvragen', '<div class="ktext"><span class="dash">Nog geen aanvragen voor deze klant.</span></div>');
+  return box(`Aanvragen (${list.length})`, list.map((r) => {
+    const n = rqTotal(r);
+    return `<a class="rqlink" href="verkoop-aanvragen.html#aanvraag=${encodeURIComponent(r.id)}"><span class="grow">` +
+      `${r.disc && r.disc.length ? rqTags(r.disc, 4, r.discCounts) : `<b>${esc(r.title || 'Zonder discipline')}</b>`}</span>` +
+      `<span class="pill ${rqCls(r.status)}">${esc(r.status || 'Nieuw')}</span><b>${n ? `${n} pers.` : ''}</b></a>`;
+  }).join(''));
 }

@@ -1,7 +1,7 @@
 // Werving → Klanten: lijst met zoeken, filters en pagina's, klantpagina, contactpersonen en het formulier op het hele scherm.
 // Overgenomen uit de Recruitment Hub; de gegevens staan nu in onze eigen database (api/clients.js).
 import { setupPage } from './layout.js';
-import { esc, opts, $, fmtStamp, fmtPhone, row, recruitCard, datalists, fade, store, picker, ICON_EDIT } from './werving.js';
+import { esc, opts, $, fmtStamp, fmtPhone, row, recruitCard, datalists, fade, store, picker, ICON_EDIT, rqSection } from './werving.js';
 
 await setupPage();
 
@@ -22,9 +22,12 @@ const EMAIL_RE = /^\S+@\S+\.\S+$/;
 const main = $('main');
 const overlays = $('overlays');
 const clients = store('/api/clients');
+const requests = store('/api/requests');
 
 let clDocs = null; // alle klanten (null = nog aan het laden)
 let loadError = '';
+let rqDocs = null; // alle aanvragen (voor de kolom "Aanvr." en het blok op de klantpagina)
+let rqError = '';
 let clDetail = null; // id van de klant die open staat
 let clScroll = 0;
 let clConfirm = null;
@@ -46,6 +49,7 @@ function put(rec) {
   if (i >= 0) clDocs[i] = rec; else clDocs.unshift(rec);
 }
 function refresh() { if (clDetail) clRenderDetail(); else clRenderList(); }
+const rqFor = (c) => (rqDocs || []).filter((r) => r.clientId === c.id);
 
 const clTypeCls = (t) => (t === 'Klant' ? 'kk' : t === 'Zwarte lijst' ? 'kb' : (t === 'Prospect warm' || t === 'Prospect lauw') ? 'kp' : 'kn');
 function clInit(n) {
@@ -143,7 +147,7 @@ function clRenderList() {
   if (clPage > pages) clPage = pages;
   if (clPage < 1) clPage = 1;
   const part = shown.slice((clPage - 1) * CL_PER, clPage * CL_PER);
-  el.innerHTML = '<div class="ctable"><div class="chead"><span>Klant</span><span class="cx">Branche</span><span>Plaats</span><span>Klanttype</span><span class="cx">Manager</span></div>' +
+  el.innerHTML = '<div class="ctable"><div class="chead"><span>Klant</span><span class="cx">Branche</span><span>Plaats</span><span>Klanttype</span><span class="cx">Manager</span><span class="cn">Aanvr.</span></div>' +
     `${part.map(clRowHtml).join('')}</div>${clPager(shown.length, pages)}`;
 }
 function clPager(total, pages) {
@@ -162,10 +166,11 @@ function clPager(total, pages) {
     `<button type="button" class="pbtn" data-pg="${clPage + 1}"${clPage === pages ? ' disabled' : ''} aria-label="Volgende pagina">›</button></div></div>`;
 }
 function clRowHtml(d) {
+  const n = rqFor(d).length;
   const name = d.name || 'Naamloos';
   return `<button type="button" class="crow" data-copen="${esc(d.id)}"><span class="cname"><span class="avatar sm" aria-hidden="true">${esc(clInit(name))}</span><span class="nm">${esc(name)}</span></span>` +
     `<span class="cx">${esc((d.main || []).join(', '))}</span><span>${esc(d.bCity || d.sCity || '')}</span>` +
-    `<span>${d.type ? `<span class="pill ${clTypeCls(d.type)}">${esc(d.type)}</span>` : ''}</span><span class="cx">${esc(d.manager || '')}</span></button>`;
+    `<span>${d.type ? `<span class="pill ${clTypeCls(d.type)}">${esc(d.type)}</span>` : ''}</span><span class="cx">${esc(d.manager || '')}</span><span class="cn">${n ? `<b class="cnt">${n}</b>` : ''}</span></button>`;
 }
 
 /* -- contactpersonen (zoals in Zoho Recruit, maximaal 8 per klant) -- */
@@ -333,6 +338,7 @@ function clRenderDetail() {
       `<section class="pcard"><h2>Afleveradres</h2>${addr('s')}</section>` +
     '</div></div>' +
     clContactsHtml(d) +
+    rqSection(rqDocs === null ? null : rqFor(d), rqError) +
     `<section class="pcard full"><h2>Omschrijving</h2><div class="ktext">${d.about ? esc(d.about) : '<span class="dash">–</span>'}</div></section>` +
     recruitCard(d) +
     `<div class="dfoot"><span>Toegevoegd door ${esc(by)}${d.at ? ` op ${esc(fmtStamp(d.at))}` : ''}</span>${del}</div></div>`;
@@ -480,12 +486,15 @@ clMountForm();
 ccMount();
 clRenderShell();
 clRenderList();
+// Aanvragen tegelijk laden; zodra ze er zijn verschijnen de aantallen en het blok op de klantpagina.
+const rqLoading = requests.list().then((list) => { rqDocs = list; }, (err) => { rqError = err.message || 'fout'; rqDocs = []; });
 try {
   clDocs = (await clients.list()).map(norm);
 } catch (err) {
   loadError = err.message;
 }
 clRenderList();
+rqLoading.then(() => { if (clDocs) refresh(); });
 
 // Link vanaf de pagina Contactpersonen: klant openen en eventueel meteen de contactpersoon.
 const jump = new URLSearchParams(location.hash.slice(1));

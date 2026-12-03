@@ -6,7 +6,7 @@
 import { randomUUID } from 'node:crypto';
 import { requireRole } from '../lib/guard.js';
 import { json, isJsonRequest, handler } from '../lib/http.js';
-import { STAFF, RECORD_TABLES } from '../lib/records.js';
+import { STAFF, FILE_TABLES } from '../lib/records.js';
 
 // Vercel neemt maximaal 4,5 MB per aanvraag aan; 4 MB laat ruimte over.
 export const MAX_FILE = 4 * 1024 * 1024;
@@ -38,7 +38,7 @@ export const POST = handler(async (request) => {
   const url = new URL(request.url);
   const owner = url.searchParams.get('owner');
   const ownerId = url.searchParams.get('id');
-  if (!RECORD_TABLES.includes(owner) || !validId(ownerId)) return json({ error: 'Ongeldige aanvraag.' }, 400);
+  if (!FILE_TABLES.includes(owner) || !validId(ownerId)) return json({ error: 'Ongeldige aanvraag.' }, 400);
   if (Number(request.headers.get('content-length')) > MAX_FILE) return json({ error: TOO_BIG }, 413);
 
   const bytes = Buffer.from(await request.arrayBuffer());
