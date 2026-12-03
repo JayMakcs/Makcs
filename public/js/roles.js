@@ -33,6 +33,7 @@ export const PAGES = [
   { path: '/kanalen-whatsapp.html', title: 'WhatsApp', roles: STAFF, text: 'WhatsApp-gesprekken' },
   { path: '/rapportage.html', title: 'Rapportage', roles: ADMIN, text: 'Cijfers en overzichten' },
   { path: '/controle.html', title: 'Controle', roles: ADMIN, text: 'Controles en signaleringen' },
+  { path: '/connecties-plaud.html', title: 'Plaud', roles: ADMIN, text: 'De Plaud-recorders van Casper en JayJay' },
 
   { path: '/klanten.html', title: 'Klantportaal', roles: ['beheerder', 'klant'], text: 'Jouw klantgegevens en overzicht' },
   { path: '/beheer.html', title: 'Gebruikers', roles: ADMIN, text: 'Gebruikers uitnodigen en verwijderen' },
@@ -47,6 +48,7 @@ export const MENU = [
   { title: 'Planning', items: ['/planning-agenda.html', '/planning-calendly.html'] },
   { title: 'Kanalen', items: ['/kanalen-social-media.html', '/kanalen-whatsapp.html'] },
   { title: 'Rapportage & controle', items: ['/rapportage.html', '/controle.html'] },
+  { title: 'Connecties', items: ['/connecties-plaud.html'] },
   { path: '/klanten.html' },
   { path: '/beheer.html' },
 ];

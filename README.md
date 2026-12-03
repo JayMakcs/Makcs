@@ -16,6 +16,7 @@ Het menu bovenaan (tabbladen met ▾ klappen uit met keuzes):
 | Planning ▾ | Agenda, Calendly | ✓ | ✓ | |
 | Kanalen ▾ | Social media, WhatsApp | ✓ | ✓ | |
 | Rapportage & controle ▾ | Rapportage, Controle | ✓ | | |
+| Connecties ▾ | Plaud (de Plaud-recorders van Casper en JayJay) | ✓ | | |
 | Klantportaal | | ✓ | | ✓ |
 | Gebruikers | uitnodigen en verwijderen | ✓ | | |
 
