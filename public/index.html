@@ -3,18 +3,28 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Inloggen</title>
+  <title>Inloggen · Makcs</title>
+  <link rel="icon" type="image/png" href="/img/logo.png" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
-  <main class="card">
-    <section id="login-view" hidden>
+<body class="login-page">
+  <main class="login-shell">
+    <!-- Welkomstvlak (op de telefoon alleen het logo) -->
+    <section class="login-brand" aria-hidden="true">
+      <img src="/img/logo.png" alt="" width="93" height="96" />
+      <h2>Welkom bij Makcs</h2>
+      <p>Kandidaten, klanten en planning, samen op één plek.</p>
+    </section>
+
+    <!-- Inlogformulier -->
+    <section class="login-card" id="login-view" hidden>
+      <img class="login-logo" src="/img/logo.png" alt="Makcs" width="93" height="96" />
       <h1>Inloggen</h1>
-      <p class="sub">Log in met je gebruikersnaam en wachtwoord.</p>
+      <p class="sub">Fijn dat je er bent. Log in met je gebruikersnaam en wachtwoord.</p>
 
       <form id="login-form" novalidate>
         <label for="username">Gebruikersnaam</label>
-        <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" required />
+        <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required />
 
         <label for="password">Wachtwoord</label>
         <div class="pw">
@@ -27,8 +37,8 @@
         <p class="error" id="error" role="alert" hidden></p>
         <button type="submit" id="submit">Inloggen</button>
       </form>
+      <p class="login-help">Geen account of wachtwoord kwijt? Vraag het aan een beheerder.</p>
     </section>
-
   </main>
 
   <script type="module" src="js/login.js"></script>

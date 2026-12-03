@@ -831,3 +831,47 @@ label.button:hover { background: var(--accent-hover); }
   .page > *, .home-grid > *, .home-side > *, .home-tiles .tile-group { animation: none; }
   .menu-glow { transition: opacity .2s ease; }
 }
+
+/* ---------- inlogpagina ---------- */
+body.login-page { display: block; place-items: normal; padding: 0; min-height: 100vh; min-height: 100dvh; }
+.login-shell { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
+
+/* welkomstvlak links */
+.login-brand {
+  display: flex; flex-direction: column; justify-content: center; gap: 14px;
+  padding: 64px clamp(32px, 6vw, 96px);
+  background: linear-gradient(150deg, var(--accent-soft) 0%, var(--bg) 75%);
+  border-right: 1px solid var(--border);
+  animation: binnenkomen .6s cubic-bezier(.2, .7, .2, 1) backwards;
+}
+.login-brand img { width: 120px; height: auto; margin-bottom: 12px; }
+.login-brand h2 { margin: 0; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -.02em; }
+.login-brand p { margin: 0; max-width: 30ch; font-size: 18px; color: var(--muted); }
+
+/* formulier rechts */
+.login-card {
+  align-self: center; justify-self: center;
+  width: 100%; max-width: 420px;
+  margin: 48px 24px; padding: 40px 36px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .08);
+  animation: binnenkomen .6s cubic-bezier(.2, .7, .2, 1) .08s backwards;
+}
+.login-logo { display: none; }
+.login-card h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -.01em; }
+.login-card .sub { margin-bottom: 26px; font-size: 15px; }
+.login-card label { font-size: 14px; }
+.login-card input[type="text"], .login-card input[type="password"] { padding: 12px 14px; font-size: 16px; border-radius: 10px; margin-bottom: 18px; }
+.login-card .pw button { top: 8px; }
+.login-card .check { margin: 2px 0 20px; }
+.login-card button[type="submit"] { padding: 13px 16px; font-size: 16px; border-radius: 10px; transition: background-color .2s ease, box-shadow .3s ease; }
+.login-card button[type="submit"]:hover { box-shadow: 0 0 0 1px rgba(var(--glow), .45), 0 0 16px rgba(var(--glow), .35); }
+.login-help { margin: 18px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+
+@media (max-width: 820px) {
+  .login-shell { grid-template-columns: minmax(0, 1fr); background: linear-gradient(170deg, var(--accent-soft) 0%, var(--bg) 45%); }
+  .login-brand { display: none; }
+  .login-logo { display: block; width: 64px; height: auto; margin: 0 0 18px; }
+  .login-card { width: auto; max-width: none; justify-self: stretch; margin: 32px 16px; padding: 28px 22px; align-self: start; }
+}
+@media (prefers-reduced-motion: reduce) { .login-brand, .login-card { animation: none; } }
