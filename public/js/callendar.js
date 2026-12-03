@@ -23,11 +23,12 @@ const state = {
 
 /* ---------- koppeling met Plaud ---------- */
 const accounts = {};
-const ago = (t) => {
-  if (!t) return 'nog nooit';
+// Tijd van de laatste keer ophalen (vandaag alleen de tijd, anders met datum ervoor).
+const stamp = (t) => {
+  if (!t) return '—';
   const d = new Date(t);
-  const same = d.toDateString() === new Date().toDateString();
-  return `${same ? 'vandaag' : d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })} om ${d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}`;
+  const time = d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === new Date().toDateString() ? time : `${d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })} ${time}`;
 };
 let syncing = false;
 
@@ -43,21 +44,17 @@ function renderConn(note = '', bad = false) {
   const parts = [];
   if (a.connected) {
     box.className = 'plaud-conn on';
+    // Alleen naam + tijd van de laatste keer ophalen, en rechts Verwijderen (ontkoppelen).
     const line = el('p', { className: 'pc-line' });
-    line.append(el('span', { className: 'pc-dot', 'aria-hidden': 'true' }), el('strong', {}, `${name} is gekoppeld`), el('span', { className: 'muted' }, ` · ${a.email} · laatst opgehaald ${ago(a.lastSync)}`));
-    const sync = el('button', { type: 'button', className: 'ghost-btn' }, syncing ? 'Bezig met ophalen…' : 'Nu ophalen');
-    sync.disabled = syncing;
-    sync.addEventListener('click', () => doSync(true));
-    const off = el('button', { type: 'button', className: 'danger-link' }, 'Ontkoppelen');
+    line.append(el('span', { className: 'pc-dot', 'aria-hidden': 'true' }), el('strong', {}, `${name} is gekoppeld`), el('span', { className: 'muted' }, ` · ${syncing ? 'bezig…' : stamp(a.lastSync)}`));
+    const off = el('button', { type: 'button', className: 'danger-link' }, 'Verwijderen');
     off.addEventListener('click', async () => {
-      if (!off.classList.contains('sure')) { off.classList.add('sure'); off.textContent = 'Zeker weten? Opgehaalde gesprekken blijven staan'; return; }
+      if (!off.classList.contains('sure')) { off.classList.add('sure'); off.textContent = 'Zeker weten?'; return; }
       const { ok, data } = await api('/api/plaud', { action: 'disconnect', owner: state.owner }).catch(() => ({ ok: false, data: {} }));
       if (data.account) accounts[state.owner] = data.account;
-      renderConn(ok ? '' : data.error || 'Ontkoppelen lukt nu niet.', !ok);
+      renderConn(ok ? '' : data.error || 'Verwijderen lukt nu niet.', !ok);
     });
-    const actions = el('div', { className: 'pc-actions' });
-    actions.append(sync, off);
-    parts.push(line, actions);
+    parts.push(line, off);
   } else {
     box.className = 'plaud-conn';
     const intro = el('p', { className: 'pc-line' });
@@ -115,7 +112,7 @@ async function doSync(force) {
   if (data.account) accounts[owner] = data.account;
   if (owner !== state.owner) return;
   const n = data.added || 0;
-  renderConn(ok ? (n ? `${n} nieuwe opname${n === 1 ? '' : 's'} opgehaald.` : force ? 'Geen nieuwe opnames.' : '') : data.error || 'Ophalen lukt nu niet.', !ok);
+  renderConn(ok ? '' : data.error || 'Ophalen lukt nu niet.', !ok);
   if (ok && (n || data.updated)) load();
 }
 
