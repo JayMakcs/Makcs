@@ -334,7 +334,8 @@ function shortTitle(t) {
   let s = String(t || '').trim();
   const date = new RegExp(`^(\\d{4}[-/.]\\d{1,2}[-/.]\\d{1,2}|\\d{1,2}[-/.]\\d{1,2}([-/.]\\d{2,4})?|\\d{1,2}\\s+(${MONTHS})[a-z]*\\.?(\\s+\\d{4})?)(\\s*[T ]?\\s*\\d{1,2}[:.]\\d{2}([:.]\\d{2})?)?\\s*[-–:|·,]?\\s*`, 'i');
   s = s.replace(date, '').replace(/^\d{1,2}[:.]\d{2}([:.]\d{2})?\s*[-–:|·,]?\s*/, '').trim();
-  const words = s.split(/\s+/).filter(Boolean).slice(0, 2);
+  // Geen dubbele punten of andere leestekens: alleen woorden.
+  const words = s.replace(/[:;,|·–]+/g, ' ').replace(/\s-\s/g, ' ').split(/\s+/).filter(Boolean).slice(0, 2);
   // Geen los "met", "van", "de" … aan het eind.
   if (words.length === 2 && /^(met|van|over|voor|bij|aan|op|in|de|het|een|en|of|te|naar|om)$/i.test(words[1])) words.pop();
   return words.join(' ').replace(/[\s:;,.\-–|·]+$/, '');
@@ -347,7 +348,6 @@ function callItem(c) {
   const title = shortTitle(c.title);
   top.append(el('span', { className: 'cal-time' }, c.time || '—'));
   if (c.who || title) top.append(el('strong', { title: c.who ? '' : c.title }, c.who || title));
-  if (c.plaud) top.append(el('span', { className: 'cal-badge' }, 'Plaud'));
   if (c.minutes != null) top.append(el('span', { className: 'cal-min' }, `${c.minutes} min`));
   li.append(top);
   if (title && c.who) li.append(el('p', { className: 'cal-subject' }, title));
