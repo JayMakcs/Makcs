@@ -21,12 +21,112 @@ const state = {
   items: [],
 };
 
+/* ---------- koppeling met Plaud ---------- */
+const accounts = {};
+const ago = (t) => {
+  if (!t) return 'nog nooit';
+  const d = new Date(t);
+  const same = d.toDateString() === new Date().toDateString();
+  return `${same ? 'vandaag' : d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })} om ${d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}`;
+};
+let syncing = false;
+
+async function loadAccounts() {
+  const { ok, data } = await api('/api/plaud').catch(() => ({ ok: false, data: {} }));
+  if (ok) for (const a of data.accounts) accounts[a.owner] = a;
+}
+
+function renderConn(note = '', bad = false) {
+  const a = accounts[state.owner] || { connected: false };
+  const box = $('conn');
+  const name = `Plaud ${NAMES[state.owner]}`;
+  const parts = [];
+  if (a.connected) {
+    box.className = 'plaud-conn on';
+    const line = el('p', { className: 'pc-line' });
+    line.append(el('span', { className: 'pc-dot', 'aria-hidden': 'true' }), el('strong', {}, `${name} is gekoppeld`), el('span', { className: 'muted' }, ` · ${a.email} · laatst opgehaald ${ago(a.lastSync)}`));
+    const sync = el('button', { type: 'button', className: 'ghost-btn' }, syncing ? 'Bezig met ophalen…' : 'Nu ophalen');
+    sync.disabled = syncing;
+    sync.addEventListener('click', () => doSync(true));
+    const off = el('button', { type: 'button', className: 'danger-link' }, 'Ontkoppelen');
+    off.addEventListener('click', async () => {
+      if (!off.classList.contains('sure')) { off.classList.add('sure'); off.textContent = 'Zeker weten? Opgehaalde gesprekken blijven staan'; return; }
+      const { ok, data } = await api('/api/plaud', { action: 'disconnect', owner: state.owner }).catch(() => ({ ok: false, data: {} }));
+      if (data.account) accounts[state.owner] = data.account;
+      renderConn(ok ? '' : data.error || 'Ontkoppelen lukt nu niet.', !ok);
+    });
+    const actions = el('div', { className: 'pc-actions' });
+    actions.append(sync, off);
+    parts.push(line, actions);
+  } else {
+    box.className = 'plaud-conn';
+    const intro = el('p', { className: 'pc-line' });
+    intro.append(el('strong', {}, `Koppel ${name}`), el('span', { className: 'muted' }, ' · dan komen de opnames vanzelf in de CALLendar, met samenvatting.'));
+    const form = el('form', { className: 'pc-form' });
+    if (!a.waitingForCode) {
+      const email = el('input', { type: 'email', placeholder: 'E-mailadres van het Plaud-account', autocomplete: 'email', value: a.email || '' });
+      email.setAttribute('aria-label', 'E-mailadres van het Plaud-account');
+      const btn = el('button', { type: 'submit', className: 'solid-btn' }, 'Code sturen');
+      form.append(email, btn);
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        btn.disabled = true;
+        const { ok, data } = await api('/api/plaud', { action: 'send-code', owner: state.owner, email: email.value }).catch(() => ({ ok: false, data: {} }));
+        btn.disabled = false;
+        if (data.account) accounts[state.owner] = data.account;
+        renderConn(ok ? `Plaud heeft een code gestuurd naar ${email.value.trim()}.` : data.error || 'Code sturen lukt nu niet.', !ok);
+      });
+    } else {
+      const code = el('input', { type: 'text', placeholder: 'Code uit de mail van Plaud', inputMode: 'numeric', autocomplete: 'one-time-code', maxLength: 20 });
+      code.setAttribute('aria-label', 'Code uit de mail van Plaud');
+      const btn = el('button', { type: 'submit', className: 'solid-btn' }, 'Koppelen');
+      const again = el('button', { type: 'button', className: 'ghost-btn' }, 'Ander e-mailadres');
+      again.addEventListener('click', () => { accounts[state.owner] = { ...a, waitingForCode: false }; renderConn(); });
+      form.append(code, btn, again);
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        btn.disabled = true;
+        const { ok, data } = await api('/api/plaud', { action: 'verify', owner: state.owner, code: code.value }).catch(() => ({ ok: false, data: {} }));
+        btn.disabled = false;
+        if (data.account) accounts[state.owner] = data.account;
+        if (!ok) return renderConn(data.error || 'Koppelen lukt nu niet.', true);
+        renderConn();
+        doSync(true);
+      });
+      setTimeout(() => code.focus(), 0);
+    }
+    parts.push(intro, form);
+  }
+  if (note) parts.push(el('p', { className: bad ? 'error' : 'pc-note' }, note));
+  else if (a.lastError) parts.push(el('p', { className: 'error' }, a.lastError));
+  box.replaceChildren(...parts);
+}
+
+// Nieuwe opnames ophalen. Automatisch bij openen als het langer dan 10 minuten geleden is.
+async function doSync(force) {
+  const a = accounts[state.owner];
+  if (!a?.connected || syncing) return;
+  if (!force && a.lastSync && Date.now() - new Date(a.lastSync).getTime() < 10 * 60000) return;
+  const owner = state.owner;
+  syncing = true;
+  renderConn();
+  const { ok, data } = await api('/api/plaud', { action: 'sync', owner }).catch(() => ({ ok: false, data: {} }));
+  syncing = false;
+  if (data.account) accounts[owner] = data.account;
+  if (owner !== state.owner) return;
+  const n = data.added || 0;
+  renderConn(ok ? (n ? `${n} nieuwe opname${n === 1 ? '' : 's'} opgehaald.` : force ? 'Geen nieuwe opnames.' : '') : data.error || 'Ophalen lukt nu niet.', !ok);
+  if (ok && (n || data.updated)) load();
+}
+
 function setOwner(owner) {
   state.owner = owner;
   document.querySelectorAll('.cal-owner button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.owner === owner)));
   document.title = `Callendar · Plaud ${NAMES[owner]}`;
   history.replaceState(null, '', `?plaud=${owner}`);
+  renderConn();
   load();
+  doSync(false);
 }
 
 async function load() {
@@ -75,14 +175,48 @@ function renderDay() {
   $('day-list').replaceChildren(...(list.length ? list.map(callItem) : [el('li', { className: 'cal-none' }, 'Geen gesprekken op deze dag.')]));
 }
 
+// Plaud-samenvattingen zijn markdown; voor het lezen halen we de opmaaktekens weg.
+const plain = (md) => md.replace(/^#{1,6}\s*/gm, '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^\s*[-*]\s+/gm, '• ').trim();
+
+function fold(label, text, open) {
+  const d = el('details', { className: 'cal-more' });
+  d.open = Boolean(open);
+  d.append(el('summary', {}, label), el('p', { className: 'cal-summary' }, text));
+  return d;
+}
+
+function whoEditor(c, li) {
+  const b = el('button', { type: 'button', className: 'link cal-who-btn' }, c.who ? 'Wijzig' : 'Met wie? Toevoegen');
+  b.addEventListener('click', () => {
+    const f = el('form', { className: 'cal-who-form' });
+    const i = el('input', { type: 'text', maxLength: 120, value: c.who, placeholder: 'Naam of bedrijf' });
+    i.setAttribute('aria-label', 'Met wie');
+    f.append(i, el('button', { type: 'submit', className: 'solid-btn' }, 'Opslaan'));
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { ok } = await api('/api/plaud-calls', { id: c.id, who: i.value }, 'PUT').catch(() => ({ ok: false }));
+      if (ok) load();
+    });
+    b.replaceWith(f);
+    i.focus();
+  });
+  return b;
+}
+
 function callItem(c) {
-  const li = el('li', { className: 'cal-call' });
+  const li = el('li', { className: `cal-call${c.plaud ? ' from-plaud' : ''}` });
   const top = el('div', { className: 'cal-call-top' });
-  top.append(el('span', { className: 'cal-time' }, c.time || '—'), el('strong', {}, c.who));
+  top.append(el('span', { className: 'cal-time' }, c.time || '—'), el('strong', {}, c.who || c.title || 'Gesprek'));
+  if (c.plaud) top.append(el('span', { className: 'cal-badge' }, 'Plaud'));
   if (c.minutes != null) top.append(el('span', { className: 'cal-min' }, `${c.minutes} min`));
   li.append(top);
-  if (c.title) li.append(el('p', { className: 'cal-subject' }, c.title));
-  if (c.summary) li.append(el('p', { className: 'cal-summary' }, c.summary));
+  if (c.title && c.who) li.append(el('p', { className: 'cal-subject' }, c.title));
+  if (c.plaud) {
+    li.append(whoEditor(c, li));
+    if (c.summary) li.append(fold('Samenvatting', plain(c.summary), true));
+    else if (c.pending) li.append(el('p', { className: 'muted' }, 'De samenvatting volgt zodra Plaud hem klaar heeft.'));
+    if (c.transcript) li.append(fold('Transcript', c.transcript, false));
+  } else if (c.summary) li.append(el('p', { className: 'cal-summary' }, c.summary));
   const del = el('button', { type: 'button', className: 'danger-link' }, 'Verwijderen');
   del.addEventListener('click', async () => {
     if (!del.classList.contains('sure')) { del.classList.add('sure'); del.textContent = 'Zeker weten?'; return; }
@@ -119,4 +253,5 @@ $('cal-prev').addEventListener('click', () => shift(-1));
 $('cal-next').addEventListener('click', () => shift(1));
 $('cal-today').addEventListener('click', () => { const t = new Date(); state.month = new Date(t.getFullYear(), t.getMonth(), 1); state.day = iso(t); load(); });
 document.querySelectorAll('.cal-owner button').forEach((b) => b.addEventListener('click', () => setOwner(b.dataset.owner)));
+await loadAccounts();
 setOwner(state.owner);

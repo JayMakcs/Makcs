@@ -33,6 +33,9 @@ Open je een pagina die niet bij je rol hoort, dan word je teruggestuurd naar Sta
 5. **Klanten** (`public/werving-klanten.html`, `public/js/klanten.js`): lijst met zoeken, filters, A-Z en pagina's van 25, klantpagina, maximaal 8 contactpersonen per klant.
 6. **Social media** (`public/kanalen-social-media.html`, `public/js/social.js`): kanalen en dashboard uit Zoho Social. Voorlopig een momentopname (`data/social-snapshot.json` via `api/social.js`); later live via de Claude API. Nieuwe berichten (tekst, kanalen, max. 4 afbeeldingen, nu of ingepland) worden klaargezet in `social_posts` met status `wacht` (`api/social-posts.js`), zodat ze later geplaatst kunnen worden. Netwerklogo's staan in `public/img/networks/`.
 7. **Plaud** (`public/connecties-plaud.html`, alleen beheerders): de Plaud van Casper en van JayJay, elk klikbaar: een klik op de Plaud opent de **CALLendar** (`public/connecties-callendar.html`, `public/js/callendar.js`). Dat is een maandkalender per Plaud waarin je gesprekken vastlegt: tijd, duur, met wie, onderwerp en een samenvatting (bijv. uit de Plaud-app geplakt). Opgeslagen in de tabel `plaud_calls` via `lib/api/plaud-calls.js`.
+   - **Automatisch uit Plaud:** koppel in de CALLendar per Plaud het Plaud-account (e-mailadres, dan de code die Plaud mailt). Daarna komen nieuwe opnames vanzelf binnen met datum, tijd, duur, titel, samenvatting en transcript: bij het openen van de CALLendar (als het langer dan 10 minuten geleden is), met **Nu ophalen**, en elke ochtend automatisch (Vercel Cron, `vercel.json` → `/api/plaud-cron`). De eerste keer worden de opnames van de laatste 90 dagen opgehaald. Een samenvatting die Plaud later maakt, wordt bij de volgende keer bijgewerkt. Een verwijderde opname komt niet terug.
+   - Dit gebruikt de **onofficiële** web-API van Plaud (dezelfde als web.plaud.ai), want een gratis officiële koppeling is er niet. Verandert Plaud die, dan stopt het ophalen tot `lib/plaud.js` is aangepast. Het Plaud-token staat alleen in de database (`plaud_accounts`) en gaat nooit naar de browser.
+   - Optioneel: zet in Vercel de variabele `CRON_SECRET` (een lange willekeurige tekst); dan accepteert `/api/plaud-cron` alleen nog verzoeken van Vercel zelf.
 
 ## Gebruikers
 
@@ -93,7 +96,7 @@ Open daarna http://localhost:3000. Wil je uitnodigen testen zonder Outlook, zet 
 - `public/`: de pagina's, opmaak en JavaScript voor de browser
 - `public/js/roles.js`: **wie ziet wat**: de rollen en per pagina welke rollen erbij mogen
 - `public/js/layout.js`: controleert op elke pagina of je er mag zijn en tekent het menu voor jouw rol
-- `api/[route].js`: de enige serverfunctie (Vercel staat op het gratis plan maximaal 12 functies toe). Hij stuurt `/api/<naam>` door naar `lib/api/<naam>.js`: `login`, `logout`, `me`, `password`, `users`, `plaud-calls`, `import`, `notes`, `agenda`, `candidates`, `clients`, `requests`, `files`, `social` en `social-posts`. Nieuwe route? Zet het bestand in `lib/api/` en voeg het toe aan de lijst in `api/[route].js`.
+- `api/[route].js`: de enige serverfunctie (Vercel staat op het gratis plan maximaal 12 functies toe). Hij stuurt `/api/<naam>` door naar `lib/api/<naam>.js`: `login`, `logout`, `me`, `password`, `users`, `plaud`, `plaud-calls`, `plaud-cron`, `import`, `notes`, `agenda`, `candidates`, `clients`, `requests`, `files`, `social` en `social-posts`. Nieuwe route? Zet het bestand in `lib/api/` en voeg het toe aan de lijst in `api/[route].js`.
 - `lib/records.js`: gedeelde opslag voor kandidaten en klanten (één JSON-object per record)
 - `public/js/werving.js`: gedeelde hulp voor de wervingspagina's
 - `lib/db.js`: verbinding met de database, tabellen en de twee beheerders

@@ -1200,3 +1200,26 @@ html.intro-on, html.intro-on body { overflow: hidden; }
   .cal-cell { aspect-ratio: 1; min-height: 0; padding: 4px; font-size: 13px; }
   .cal-count { min-width: 18px; padding: 1px 5px; font-size: 11px; }
 }
+
+/* Callendar: koppeling met Plaud en opnames uit Plaud */
+.plaud-conn { margin: 8px 0 18px; padding: 14px 16px; border: 1px dashed var(--border); border-radius: 14px; background: var(--neutral-bg); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.plaud-conn.on { border-style: solid; background: var(--card); border-color: rgba(var(--glow), .35); }
+.pc-line { margin: 0; font-size: 14px; flex: 1 1 320px; min-width: 0; overflow-wrap: anywhere; }
+.pc-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--ok); margin-right: 8px; box-shadow: 0 0 8px var(--ok); vertical-align: 1px; }
+.pc-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.pc-form { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 420px; flex-wrap: wrap; margin: 0; }
+.pc-form .solid-btn, .pc-form .ghost-btn { flex: 0 0 auto; width: auto; }
+.pc-form input { flex: 1 1 220px; min-width: 0; margin: 0; font: inherit; font-size: 15px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; }
+.pc-form input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.plaud-conn .error, .pc-note { flex-basis: 100%; margin: 0; font-size: 14px; }
+.pc-note { color: var(--ok); }
+.cal-badge { font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 2px 7px; border-radius: 999px; }
+.cal-call.from-plaud { border-color: rgba(var(--glow), .3); }
+.cal-more { width: 100%; }
+.cal-more summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); }
+.cal-more .cal-summary { margin-top: 6px; max-height: 260px; overflow-y: auto; }
+.cal-who-btn { font-size: 13px; padding: 0; }
+.cal-who-form { display: flex; flex-direction: row; align-items: center; gap: 8px; width: 100%; margin: 0; }
+.cal-who-form .solid-btn { width: auto; flex: 0 0 auto; }
+.cal-who-form input { flex: 1; min-width: 0; margin: 0; font: inherit; font-size: 14px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
+.cal-who-form .solid-btn { padding: 6px 12px; }
