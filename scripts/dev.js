@@ -1,5 +1,5 @@
 // Lokale testserver die doet wat Vercel doet: bestanden uit public/ serveren
-// en /api/<naam> doorsturen naar api/<naam>.js. Zo kun je zonder Vercel-account testen.
+// en /api/<naam> doorsturen naar api/[route].js (die de route in lib/api/<naam>.js aanroept). Zo kun je zonder Vercel-account testen.
 //   npm run dev   →  http://localhost:3000
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -16,12 +16,8 @@ const HEADERS = Object.fromEntries((vercel.headers || []).filter((h) => h.source
 async function runApi(req, res, url) {
   const name = url.pathname.slice('/api/'.length);
   if (!/^[a-z0-9-]+$/.test(name)) return send(res, 404, 'Niet gevonden');
-  let mod;
-  try {
-    mod = await import(pathToFileURL(join(root, 'api', `${name}.js`)).href);
-  } catch {
-    return send(res, 404, 'Niet gevonden');
-  }
+  // Net als op Vercel: alles via de ene functie api/[route].js
+  const mod = await import(pathToFileURL(join(root, 'api', '[route].js')).href);
   const fn = mod[req.method];
   if (!fn) return send(res, 405, 'Methode niet toegestaan');
 

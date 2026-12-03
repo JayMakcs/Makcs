@@ -21,7 +21,7 @@ Het menu bovenaan (tabbladen met ▾ klappen uit met keuzes):
 
 Wachtwoord wijzigen staat niet in het menu maar als tegel op Start (voor iedereen). De pagina's onder Verkoop, Planning, Kanalen en Rapportage & controle zijn nog leeg.
 
-Open je een pagina die niet bij je rol hoort, dan word je teruggestuurd naar Start. Let op: de vaste tekst van een pagina staat gewoon in het HTML-bestand. Alles wat geheim moet blijven (klantgegevens e.d.) komt daarom altijd via de server (`api/`), die met `requireRole` uit `lib/guard.js` de rol controleert.
+Open je een pagina die niet bij je rol hoort, dan word je teruggestuurd naar Start. Let op: de vaste tekst van een pagina staat gewoon in het HTML-bestand. Alles wat geheim moet blijven (klantgegevens e.d.) komt daarom altijd via de server (`lib/api/`), die met `requireRole` uit `lib/guard.js` de rol controleert.
 
 ### Pagina's in detail
 
@@ -91,7 +91,7 @@ Open daarna http://localhost:3000. Wil je uitnodigen testen zonder Outlook, zet 
 - `public/`: de pagina's, opmaak en JavaScript voor de browser
 - `public/js/roles.js`: **wie ziet wat**: de rollen en per pagina welke rollen erbij mogen
 - `public/js/layout.js`: controleert op elke pagina of je er mag zijn en tekent het menu voor jouw rol
-- `api/`: de server (Vercel Functions): `login`, `logout`, `me` (wie is er ingelogd?), `password` (wachtwoord wijzigen), `users` (gebruikers bekijken en uitnodigen, alleen beheerders), en `candidates`, `clients` en `files` (werving, alleen beheerder en medewerker)
+- `api/[route].js`: de enige serverfunctie (Vercel staat op het gratis plan maximaal 12 functies toe). Hij stuurt `/api/<naam>` door naar `lib/api/<naam>.js`: `login`, `logout`, `me`, `password`, `users`, `import`, `notes`, `agenda`, `candidates`, `clients`, `requests`, `files`, `social` en `social-posts`. Nieuwe route? Zet het bestand in `lib/api/` en voeg het toe aan de lijst in `api/[route].js`.
 - `lib/records.js`: gedeelde opslag voor kandidaten en klanten (één JSON-object per record)
 - `public/js/werving.js`: gedeelde hulp voor de wervingspagina's
 - `lib/db.js`: verbinding met de database, tabellen en de twee beheerders
