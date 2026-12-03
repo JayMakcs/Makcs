@@ -241,11 +241,14 @@ function whoEditor(c, li) {
 function callItem(c) {
   const li = el('li', { className: `cal-call${c.plaud ? ' from-plaud' : ''}` });
   const top = el('div', { className: 'cal-call-top' });
-  top.append(el('span', { className: 'cal-time' }, c.time || '—'), el('strong', {}, c.who || c.title || 'Gesprek'));
+  // Plaud noemt een opname standaard naar datum en tijd: die staat al in het blauw.
+  const title = /^\s*\d{4}-\d{2}-\d{2}[ T]\d{1,2}:\d{2}(:\d{2})?\s*$/.test(c.title || '') ? '' : c.title;
+  top.append(el('span', { className: 'cal-time' }, c.time || '—'));
+  if (c.who || title) top.append(el('strong', {}, c.who || title));
   if (c.plaud) top.append(el('span', { className: 'cal-badge' }, 'Plaud'));
   if (c.minutes != null) top.append(el('span', { className: 'cal-min' }, `${c.minutes} min`));
   li.append(top);
-  if (c.title && c.who) li.append(el('p', { className: 'cal-subject' }, c.title));
+  if (title && c.who) li.append(el('p', { className: 'cal-subject' }, title));
   if (c.plaud) {
     li.append(whoEditor(c, li));
     if (c.summary) li.append(fold('Samenvatting', plain(c.summary), true));
