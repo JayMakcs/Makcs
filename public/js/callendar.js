@@ -103,8 +103,8 @@ function renderConn(note = '', bad = false) {
 async function doSync(force) {
   const a = accounts[state.owner];
   if (!a?.connected || syncing) return;
-  // Ging het de vorige keer mis, dan meteen opnieuw proberen; anders hooguit eens per 10 minuten.
-  if (!force && !a.lastError && a.lastSync && Date.now() - new Date(a.lastSync).getTime() < 10 * 60000) return;
+  // Hooguit eens per minuut (ging het de vorige keer mis, dan meteen opnieuw).
+  if (!force && !a.lastError && a.lastSync && Date.now() - new Date(a.lastSync).getTime() < 60000) return;
   const owner = state.owner;
   syncing = true;
   renderConn();
@@ -253,3 +253,6 @@ $('cal-today').addEventListener('click', () => { const t = new Date(); state.mon
 document.querySelectorAll('.cal-owner button').forEach((b) => b.addEventListener('click', () => setOwner(b.dataset.owner)));
 await loadAccounts();
 setOwner(state.owner);
+// Zolang de CALLendar open staat: elke 2 minuten kijken of er nieuwe opnames zijn, en meteen als je terugkomt naar dit tabblad.
+setInterval(() => { if (!document.hidden) doSync(false); }, 2 * 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) doSync(false); });
