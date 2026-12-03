@@ -1185,13 +1185,6 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 .cal-min { margin-left: auto; color: var(--muted); font-size: 13px; }
 .cal-subject { margin: 0; font-size: 14px; font-weight: 600; }
 .cal-summary { margin: 0; font-size: 14px; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
-.cal-form { display: flex; flex-direction: column; gap: 10px; }
-.cal-form .field > span { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-.cal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.cal-form input, .cal-form textarea { width: 100%; margin: 0; font: inherit; font-size: 15px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; }
-.cal-form textarea { resize: vertical; min-height: 90px; }
-.cal-form input:focus-visible, .cal-form textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
-.cal-form .composer-actions { justify-content: flex-end; }
 
 @media (max-width: 860px) {
   .cal-body { grid-template-columns: 1fr; }

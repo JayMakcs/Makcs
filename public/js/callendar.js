@@ -332,26 +332,6 @@ function callItem(c) {
   return li;
 }
 
-/* ---------- formulier ---------- */
-const openForm = (open) => { $('call-form').hidden = !open; $('call-new').hidden = open; show('call-error'); if (open) $('call-who').focus(); };
-$('call-new').addEventListener('click', () => openForm(true));
-$('call-cancel').addEventListener('click', () => { $('call-form').reset(); openForm(false); });
-$('call-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const who = $('call-who').value.trim();
-  if (!who) return show('call-error', 'Met wie was het gesprek?');
-  $('call-save').disabled = true;
-  const { ok, data } = await api('/api/plaud-calls', {
-    owner: state.owner, day: state.day, time: $('call-time').value, who,
-    title: $('call-title').value, minutes: $('call-min').value, summary: $('call-sum').value,
-  }).catch(() => ({ ok: false, data: {} }));
-  $('call-save').disabled = false;
-  if (!ok) return show('call-error', data.error || 'Opslaan lukt nu niet.');
-  $('call-form').reset();
-  openForm(false);
-  load();
-});
-
 /* ---------- navigatie ---------- */
 const shift = (n) => { state.month = new Date(state.month.getFullYear(), state.month.getMonth() + n, 1); state.day = iso(state.month); load(); };
 $('cal-prev').addEventListener('click', () => shift(-1));

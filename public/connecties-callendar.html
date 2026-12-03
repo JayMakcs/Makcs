@@ -40,21 +40,6 @@
         <aside class="cal-day">
           <h2 id="day-title"></h2>
           <ul class="cal-calls" id="day-list"></ul>
-          <button type="button" class="solid-btn" id="call-new">Gesprek toevoegen</button>
-          <form class="cal-form" id="call-form" hidden>
-            <div class="cal-row">
-              <label class="field"><span>Tijd</span><input id="call-time" type="time" /></label>
-              <label class="field"><span>Duur (min)</span><input id="call-min" type="number" min="0" max="1440" step="1" inputmode="numeric" /></label>
-            </div>
-            <label class="field"><span>Met wie</span><input id="call-who" type="text" maxlength="120" placeholder="Naam of bedrijf" /></label>
-            <label class="field"><span>Onderwerp <span class="opt">(optioneel)</span></span><input id="call-title" type="text" maxlength="200" /></label>
-            <label class="field"><span>Samenvatting <span class="opt">(optioneel, bijv. uit Plaud geplakt)</span></span><textarea id="call-sum" rows="4" maxlength="5000"></textarea></label>
-            <div class="composer-actions">
-              <button type="button" class="ghost-btn" id="call-cancel">Annuleren</button>
-              <button type="submit" class="solid-btn" id="call-save">Opslaan</button>
-            </div>
-            <p class="error" id="call-error" role="alert" hidden></p>
-          </form>
         </aside>
       </div>
     </section>
