@@ -1130,9 +1130,9 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 
 /* ---------- Connecties → Plaud ---------- */
 .plaud-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.plaud { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px; border: 1px solid var(--line, rgba(127,127,127,.2)); border-radius: 18px; background: #fff; transition: box-shadow .25s, transform .25s; }
+.plaud { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 20px; border: 1px solid var(--line, rgba(127,127,127,.2)); border-radius: 18px; background: #fff; transition: box-shadow .25s, transform .25s; }
 .plaud:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px rgba(var(--glow), .35), 0 12px 40px rgba(var(--glow), .25); }
-.plaud img { width: 100%; max-width: 520px; height: auto; aspect-ratio: 1; object-fit: contain; }
+.plaud img { display: block; width: auto; max-width: 100%; height: calc(100vh - 330px); min-height: 220px; object-fit: contain; }
 .plaud figcaption { font-size: 22px; font-weight: 700; letter-spacing: .2px; }
 @media (prefers-color-scheme: dark) { .plaud figcaption { color: #1a1d24; } }
-@media (max-width: 720px) { .plaud-grid { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .plaud-grid { grid-template-columns: 1fr; } .plaud img { height: auto; width: 70%; } }
