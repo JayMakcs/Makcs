@@ -3,6 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1d2029" media="(prefers-color-scheme: dark)" />
+  <link rel="apple-touch-icon" href="/img/app/apple-touch-icon.png" />
   <title>Inloggen · Makcs</title>
   <link rel="icon" type="image/png" href="/img/logo.png" />
   <link rel="stylesheet" href="style.css" />
@@ -38,6 +42,7 @@
         <button type="submit" id="submit">Inloggen</button>
       </form>
       <p class="login-help">Geen account of wachtwoord kwijt? Vraag het aan een beheerder.</p>
+      <div class="login-install" id="login-install"></div>
     </section>
   </main>
 

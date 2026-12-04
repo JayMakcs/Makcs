@@ -4,6 +4,7 @@
 // Gebruik bovenaan een pagina-script:   const me = await setupPage();
 import { api, logout } from './api.js';
 import './select.js'; // eigen uitklaplijst voor alle keuzelijsten
+import { installButton } from './pwa.js';
 import { canSee, menuFor, pageFor, HOME } from './roles.js';
 
 export async function setupPage() {
@@ -56,7 +57,7 @@ function renderTopbar(me, path) {
   const out = Object.assign(document.createElement('button'), { type: 'button', className: 'link', textContent: 'Uitloggen' });
   out.addEventListener('click', logout);
 
-  bar.replaceChildren(brand, nav, who, out);
+  bar.replaceChildren(brand, nav, installButton(), who, out);
   if (!me.mustChange) glowFollow(nav);
 }
 

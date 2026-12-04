@@ -3,11 +3,13 @@
 import { api } from './api.js';
 import { HOME } from './roles.js';
 import { queueIntro } from './intro.js';
+import { installButton } from './pwa.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('login-form');
 const error = $('error');
 const submit = $('submit');
+$('login-install')?.append(installButton('install-btn', 'Installeer Makcs als app'));
 
 function showLogin() {
   $('login-view').hidden = false;
