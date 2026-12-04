@@ -335,7 +335,7 @@ function widgetHtml(w) {
     if (!st.data.me.admin) return '';
     body = '<p class="pt-empty">Nog niet ingevuld. Vul dit in bij <b>Widgets aanpassen → Gegevens van Makcs</b>. Klanten zien deze widget pas als hij is ingevuld.</p>';
   }
-  return `<section class="pt-w pt-${w.size}${w.fixed ? ' fixed' : ''}" data-w="${w.id}"><h2><span class="ph-icon">${iconOf(w)}</span>${esc(w.title)}</h2><div class="pt-body">${body}</div></section>`;
+  return `<section class="pt-w pt-${w.size}${w.fixed ? ' fixed' : ''}" data-w="${w.id}"><div class="pt-in"><h2><span class="ph-icon">${iconOf(w)}</span>${esc(w.title)}</h2><div class="pt-body">${body}</div></div></section>`;
 }
 function render() {
   if (st.error) { main.innerHTML = `<div class="titlebar"><h1>Klantportaal</h1></div><p class="notice">${esc(st.error)}</p>`; return; }
@@ -371,6 +371,111 @@ function drawGrid() {
   grid.innerHTML = WIDGETS.filter((w) => on.has(w.id)).map(widgetHtml).join('');
   for (const el of grid.querySelectorAll('.pt-w')) R[el.dataset.w]?.mount?.(el);
   for (const i of grid.querySelectorAll('i[data-w]')) i.style.width = `${i.dataset.w}%`;
+  watchFit(grid);
+}
+
+/* ---------- passende indeling ----------
+   Welke widgets er ook aan staan, alles sluit altijd netjes aan, zonder gaten:
+   - elke widget krijgt de hoogte van zijn inhoud (rijen van 4px);
+   - van boven naar beneden: de eerstvolgende widget die past komt in de laagste kolom;
+   - past er niets, dan wordt de widget erboven langer (of, als dat niet kan, de buurwidget breder);
+   - een widget over de hele breedte (kandidatenbank) komt pas als alles erboven gelijk loopt;
+   - onderaan worden alle kolommen even lang gemaakt. */
+const UNIT = 4; // px per rij (zie .pt-grid in style.css)
+const SPAN = { s: 1, m: 2, l: 99 };
+let fitObs = null; let fitQueued = false;
+const expected = new WeakMap(); // hoogte na het indelen: verandert die niet, dan niet opnieuw indelen
+function watchFit(grid) {
+  fitObs?.disconnect();
+  fitObs = new ResizeObserver((entries) => {
+    if (entries.some((e) => expected.get(e.target) !== e.target.offsetHeight)) queueFit(grid);
+  });
+  for (const el of grid.querySelectorAll('.pt-in')) fitObs.observe(el);
+  queueFit(grid);
+}
+function queueFit(grid) {
+  if (fitQueued) return; fitQueued = true;
+  requestAnimationFrame(() => { fitQueued = false; fit(grid); });
+}
+addEventListener('resize', () => { const g = $('pt-grid'); if (g) queueFit(g); });
+
+function fit(grid) {
+  const els = [...grid.querySelectorAll('.pt-w')];
+  if (!els.length) return;
+  const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+  // 1. meten op de eigen breedte
+  for (const el of els) {
+    const w = Math.min(cols, SPAN[[...el.classList].find((c) => /^pt-[sml]$/.test(c))?.slice(3)] || 1);
+    el.style.gridColumn = `span ${w}`; el.style.gridRow = 'auto'; el.dataset.span = w;
+  }
+  const items = els.map((el) => {
+    const cs = getComputedStyle(el);
+    const px = el.querySelector('.pt-in').offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) +
+      parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth) + parseFloat(cs.marginBottom);
+    return { el, w: Number(el.dataset.span), rows: Math.max(1, Math.ceil(px / UNIT)) };
+  });
+  // 2. inpakken
+  const h = Array(cols).fill(0); const last = Array(cols).fill(null); const placed = [];
+  const stack = Array.from({ length: cols }, () => []);
+  const put = (it, c, top) => {
+    Object.assign(it, { c, top, bottom: top + it.rows }); placed.push(it);
+    for (let i = c; i < c + it.w; i++) { h[i] = it.bottom; last[i] = it; stack[i].push(it); }
+  };
+  // langer maken; staan er in deze kolom meer smalle widgets onder elkaar, dan verdelen we de extra ruimte over hen allemaal
+  const grow = (it, to) => {
+    if (it.w === 1) {
+      const st3 = stack[it.c]; let k = st3.length;
+      while (k > 0 && st3[k - 1].w === 1) k--;
+      const run = st3.slice(k);
+      if (run.length > 1) {
+        const extra = to - it.bottom; let y = run[0].top;
+        run.forEach((r, i) => { const add = Math.floor(extra / run.length) + (i < extra % run.length ? 1 : 0); const len = r.bottom - r.top + add; r.top = y; r.bottom = y + len; y = r.bottom; });
+        h[it.c] = to; return;
+      }
+    }
+    it.bottom = to; for (let i = it.c; i < it.c + it.w; i++) h[i] = to;
+  };
+  // de laagste kolom ophogen tot het volgende niveau; false als dat niet lukt
+  const raise = () => {
+    const low = Math.min(...h); const next = Math.min(...h.filter((x) => x > low));
+    if (!Number.isFinite(next)) return false;
+    let done = false;
+    for (let c = 0; c < cols; c++) {
+      if (h[c] !== low) continue;
+      const it = last[c];
+      if (it && [...Array(it.w).keys()].every((i) => h[it.c + i] === low)) { grow(it, next); done = true; continue; }
+      if (!it && placed.length === 0) continue;
+      // de widget erboven loopt ook door in een hogere kolom: dan de buurwidget breder maken
+      const nb = [last[c - 1], last[c + 1]].find((n) => n && n.top === low && (n.c === c + 1 || n.c + n.w === c));
+      if (nb) { if (nb.c === c + 1) nb.c = c; nb.w += 1; h[c] = nb.bottom; last[c] = nb; done = true; continue; }
+      h[c] = next; done = true; // laatste uitweg: een klein gat (komt in de praktijk niet voor)
+    }
+    return done;
+  };
+  const level = () => { for (let n = 0; n < 200 && Math.max(...h) !== Math.min(...h); n++) if (!raise()) break; };
+  const queue = [...items]; let limit = null;
+  while (queue.length) {
+    const barrier = queue.findIndex((it) => it.w >= cols);
+    let avail = barrier === -1 ? queue : queue.slice(0, barrier);
+    const low = Math.min(...h); const c = h.indexOf(low); const high = Math.max(...h);
+    if (!avail.length) {
+      // vóór een brede widget: eerst het gat ernaast vullen met kleinere widgets van verderop, zolang die niet ver uitsteken
+      if (limit === null) limit = high; // de hoogste kolom op het moment dat de brede widget aan de beurt is
+      avail = queue.filter((x) => x.w < cols && low + x.rows <= limit + Math.max(24, x.rows / 4));
+      if (low === high || !avail.length) { level(); const it = queue.shift(); put(it, 0, h[0]); limit = null; continue; }
+    }
+    let run = 0; while (c + run < cols && h[c + run] === low) run++;
+    const it = avail.find((x) => x.w <= run);
+    if (it) { queue.splice(queue.indexOf(it), 1); put(it, c, low); continue; }
+    if (!raise()) { const x = avail[0]; queue.splice(queue.indexOf(x), 1); const at = Math.max(...h.slice(0, x.w)); put(x, 0, at); }
+  }
+  level();
+  // 3. toepassen
+  for (const it of placed) {
+    it.el.style.gridColumn = `${it.c + 1} / span ${it.w}`;
+    it.el.style.gridRow = `${it.top + 1} / span ${it.bottom - it.top}`;
+  }
+  for (const it of placed) expected.set(it.el.querySelector('.pt-in'), it.el.querySelector('.pt-in').offsetHeight);
 }
 
 /* ---------- widgets aanpassen (beheerders) ---------- */
