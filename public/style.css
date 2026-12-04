@@ -1488,3 +1488,21 @@ html.intro-on, html.intro-on body { overflow: hidden; }
   .portal .pt-w { padding: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .portal .pt-w { animation: none; transition: none; } .portal .pt-w:hover, .portal .pt-card:hover { transform: none; } }
+
+/* ---------- klantportaal: beheerweergave ---------- */
+.portal .pt-viewbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.portal .pt-viewhint { margin: 0; flex: 1 1 260px; color: var(--muted); font-size: 14px; }
+.portal .pt-viewbar .rpseg { box-shadow: 0 0 16px rgba(var(--glow), .18); }
+.portal .pt-admin { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+.portal .pt-admin > .pt-w { margin: 0; }
+.portal .pt-admin .pt-in { height: 100%; }
+.portal .pt-admin .pt-body { flex: 1; }
+.portal .pt-panel-link { display: inline-block; margin-top: 12px; }
+.portal .pt-editor {
+  margin-top: 18px; padding: 20px 22px; border-radius: 18px;
+  border: 1px solid rgba(var(--glow), .45);
+  box-shadow: 0 0 0 1px rgba(var(--glow), .12), 0 10px 34px rgba(var(--glow), .14);
+}
+.portal .pt-ed-title { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 17px; font-weight: 700; }
+.portal .pt-ed-title .ph-icon { box-shadow: 0 0 14px rgba(var(--glow), .25); }
+@media (max-width: 800px) { .portal .pt-admin { grid-template-columns: minmax(0, 1fr); } }

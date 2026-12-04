@@ -9,7 +9,7 @@ import { WIDGETS, GROUPS, DEFAULT_ON, FIXED_IDS, INFO_FIELDS } from './portal-ca
 await setupPage();
 
 const main = $('main');
-const st = { data: null, error: '', edit: false, widgets: [], info: {}, dirty: false, saving: false, flash: '', flashBad: false,
+const st = { data: null, error: '', view: 'beheer', widgets: [], info: {}, dirty: false, saving: false, flash: '', flashBad: false,
   cand: { q: '', prov: '', emp: '', avail: false, page: 1 }, prefill: null };
 
 /* ---------- hulpjes ---------- */
@@ -298,6 +298,7 @@ function aanvraagMount(el) {
     if (!v('pa-city')) return bad('Vul de plaats van het werk in.', 'pa-city');
     if (!v('pa-start')) return bad('Kies een gewenste startdatum.', 'pa-start');
     if (v('pa-end') && v('pa-end') < v('pa-start')) return bad('De einddatum ligt vóór de start.', 'pa-end');
+    if (st.data.me.admin) { msg.className = 'pt-msg'; msg.textContent = 'Dit is een voorbeeld: als beheerder verstuur je hier geen aanvraag.'; return; }
     go.disabled = true; msg.className = 'pt-msg'; msg.textContent = 'Versturen…';
     const body = { action: 'request', company: v('pa-company'), contact: v('pa-contact'), phone: v('pa-phone'), disc: v('pa-disc'), count, city: v('pa-city'),
       kind: v('pa-kind'), start: v('pa-start'), end: v('pa-end'), about: v('pa-about'), candidate: st.prefill?.candidate || '' };
@@ -332,7 +333,7 @@ const DAYPART = () => { const h = new Date().getHours(); return h < 6 ? 'Goedena
 function widgetHtml(w) {
   const r = R[w.id]; let body = r ? r.html() : null;
   if (body == null) {
-    if (!st.data.me.admin) return '';
+    if (!st.data.me.admin || st.view === 'voorbeeld') return '';
     body = '<p class="pt-empty">Nog niet ingevuld. Vul dit in bij <b>Widgets aanpassen → Gegevens van Makcs</b>. Klanten zien deze widget pas als hij is ingevuld.</p>';
   }
   return `<section class="pt-w pt-${w.size}${w.fixed ? ' fixed' : ''}" data-w="${w.id}"><div class="pt-in"><h2><span class="ph-icon">${iconOf(w)}</span>${esc(w.title)}</h2><div class="pt-body">${body}</div></div></section>`;
@@ -341,26 +342,70 @@ function render() {
   if (st.error) { main.innerHTML = `<div class="titlebar"><h1>Klantportaal</h1></div><p class="notice">${esc(st.error)}</p>`; return; }
   if (!st.data) { main.innerHTML = '<div class="titlebar"><h1>Klantportaal</h1></div><p class="lead">Laden…</p>'; return; }
   const me = st.data.me;
-  const first = me.name.split(' ')[0];
-  const dateTxt = new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+  if (me.admin && st.view !== 'voorbeeld') { renderBeheer(); return; }
+  const first = me.admin ? '' : me.name.split(' ')[0];
   const nOpen = openReqs().length; const nNow = cands().filter(availNow).length;
   const chips = [`${num(cands().length)} vakmensen in ons bestand`, `${num(nNow)} direct beschikbaar`,
     nOpen ? `${nOpen} ${nOpen === 1 ? 'aanvraag loopt' : 'aanvragen lopen'}` : 'Geen lopende aanvragen'];
-  main.innerHTML = '<header class="hero pt-hero"><div class="hero-text">' +
-      `<p class="hero-date">${esc(dateTxt.charAt(0).toUpperCase() + dateTxt.slice(1))}</p>` +
+  main.innerHTML = (me.admin ? viewBar('Voorbeeld: zo ziet elke klant het portaal. Wijzigingen die je nog niet hebt opgeslagen, zie je hier ook al.') : '') +
+    '<header class="hero pt-hero"><div class="hero-text">' +
+      `<p class="hero-date">${esc(dateText())}</p>` +
       `<h1>${DAYPART()}${first ? `, ${esc(first)}` : ''}</h1>` +
       '<p class="hero-lead">Welkom in uw klantportaal. Bekijk onze vakmensen en vraag direct personeel aan.</p>' +
       `<ul class="hero-chips">${chips.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` +
-      (me.admin ? `<button type="button" class="btn pt-editbtn${st.edit ? ' primary' : ''}" id="pt-edit">${st.edit ? 'Klaar met aanpassen' : 'Widgets aanpassen'}</button>` : '') +
     '</div><img class="hero-logo" src="/img/logo.png" alt="" width="93" height="96" /></header>' +
-(st.flash ? `<p class="pt-flash${st.flashBad ? ' bad' : ''}" role="status">${esc(st.flash)}</p>` : '') +
-    (me.admin && st.edit ? editorHtml() : '') +
+    (st.flash ? `<p class="pt-flash${st.flashBad ? ' bad' : ''}" role="status">${esc(st.flash)}</p>` : '') +
     '<div class="pt-grid" id="pt-grid"></div>' +
     `<datalist id="pt-disc">${RQ_DISC.map((d) => `<option value="${esc(d)}">`).join('')}</datalist>` +
     `<datalist id="pt-titles">${[...new Set(cands().map((c) => c.title))].sort((a, b) => a.localeCompare(b, 'nl')).map((d) => `<option value="${esc(d)}">`).join('')}</datalist>`;
   drawGrid();
-  $('pt-edit')?.addEventListener('click', () => { st.edit = !st.edit; st.flash = ''; render(); });
-  if (me.admin && st.edit) editorMount();
+  if (me.admin) viewBarMount();
+}
+
+const dateText = () => { const t = new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }); return t.charAt(0).toUpperCase() + t.slice(1); };
+
+/* ---------- beheerders: eigen weergave (beheer) en een voorbeeld van wat de klant ziet ---------- */
+function viewBar(hint) {
+  const v = st.view === 'voorbeeld' ? 'voorbeeld' : 'beheer';
+  return `<div class="pt-viewbar"><div class="rpseg" role="group" aria-label="Weergave">` +
+    `<button type="button" data-view="beheer" aria-pressed="${v === 'beheer'}">Beheer</button>` +
+    `<button type="button" data-view="voorbeeld" aria-pressed="${v === 'voorbeeld'}">Voorbeeld klant</button></div>` +
+    `<p class="pt-viewhint">${esc(hint)}</p></div>`;
+}
+function viewBarMount() {
+  for (const b of main.querySelectorAll('.pt-viewbar [data-view]')) b.addEventListener('click', () => {
+    if (st.view === b.dataset.view) return;
+    st.view = b.dataset.view; st.flash = ''; st.drawn = false; render(); window.scrollTo({ top: 0 });
+  });
+}
+function renderBeheer() {
+  const ov = st.data.overview || { accounts: [], requests: [] };
+  const pr = ov.requests; const fresh = pr.filter((r) => r.status === 'Nieuw').length;
+  const month = today().slice(0, 7); const thisMonth = pr.filter((r) => r.at.slice(0, 7) === month).length;
+  const active = ov.accounts.filter((a) => a.active).length;
+  const chips = [`${st.widgets.length} van ${WIDGETS.length} widgets aan`, `${ov.accounts.length} ${ov.accounts.length === 1 ? 'klantaccount' : 'klantaccounts'}`,
+    `${fresh} ${fresh === 1 ? 'nieuwe aanvraag' : 'nieuwe aanvragen'}`, `${thisMonth} via het portaal deze maand`];
+  const reqList = pr.length
+    ? `<ul class="pt-list">${pr.slice(0, 8).map((r) => `<li><span class="grow"><b>${esc(r.company || 'Onbekend bedrijf')}</b><small>${esc(r.disc.join(', ') || 'Aanvraag')} · ${r.count}× · ${esc(r.city)} · start ${esc(fmtShort(r.start))}${r.contact ? ` · ${esc(r.contact)}` : ''}</small></span><span class="pill ${rqCls(r.status)}">${esc(r.status)}</span></li>`).join('')}</ul>` +
+      (pr.length > 8 ? `<p class="pt-more">en nog ${pr.length - 8} eerdere</p>` : '')
+    : empty('Nog geen aanvragen via het portaal. Zodra een klant iets aanvraagt, zie je het hier en bij Verkoop → Aanvragen.');
+  const accList = ov.accounts.length
+    ? `<ul class="pt-list">${ov.accounts.slice(0, 8).map((a) => `<li><span class="grow"><b>${esc(a.name)}</b><small>${esc(a.email || 'geen e-mail')} · sinds ${esc(fmtShort(a.since.slice(0, 10)))}</small></span><span class="pill ${a.active ? 'kk' : 'kp'}">${a.active ? 'Actief' : 'Uitgenodigd'}</span></li>`).join('')}</ul>` +
+      (ov.accounts.length > 8 ? `<p class="pt-more">en nog ${ov.accounts.length - 8}</p>` : '')
+    : empty('Nog geen klantaccounts. Nodig een klant uit bij Gebruikers, met de rol Klant.');
+  const panel = (icon, title, body, link) => `<section class="pt-w pt-panel"><div class="pt-in"><h2><span class="ph-icon">${icon}</span>${esc(title)}</h2><div class="pt-body">${body}</div>${link}</div></section>`;
+  main.innerHTML = viewBar('Hier stel je het portaal in. Klanten zien dit scherm niet; met “Voorbeeld klant” zie je wat zij zien.') +
+    '<header class="hero pt-hero"><div class="hero-text">' +
+      `<p class="hero-date">${esc(dateText())}</p><h1>Klantportaal beheren</h1>` +
+      '<p class="hero-lead">Bepaal welke widgets klanten zien en vul de gegevens van Makcs in. Alle klanten zien hetzelfde portaal.</p>' +
+      `<ul class="hero-chips">${chips.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` +
+    '</div><img class="hero-logo" src="/img/logo.png" alt="" width="93" height="96" /></header>' +
+    (st.flash ? `<p class="pt-flash${st.flashBad ? ' bad' : ''}" role="status">${esc(st.flash)}</p>` : '') +
+    '<div class="pt-admin">' +
+      panel(ICONS['Uw aanvragen'], 'Aanvragen via het portaal', reqList, '<a class="link pt-panel-link" href="verkoop-aanvragen.html">Alle aanvragen bekijken →</a>') +
+      panel(ICONS.kandidaten, `Klantaccounts${ov.accounts.length ? ` (${active} actief)` : ''}`, accList, '<a class="link pt-panel-link" href="beheer.html">Klant uitnodigen →</a>') +
+    '</div>' + editorHtml();
+  viewBarMount(); editorMount();
 }
 
 function drawGrid() {
@@ -481,7 +526,7 @@ function fit(grid) {
 /* ---------- widgets aanpassen (beheerders) ---------- */
 function editorHtml() {
   const on = new Set(st.widgets);
-  return '<section class="pt-editor"><div class="pt-ed-head">' +
+  return `<section class="pt-editor"><h2 class="pt-ed-title"><span class="ph-icon">${ICONS.Rekenhulpen}</span>Widgets en gegevens</h2><div class="pt-ed-head">` +
       `<p><b id="pe-count">${st.widgets.length} van ${WIDGETS.length}</b> widgets staan aan. Alle klanten zien hetzelfde portaal. Twee widgets staan altijd aan.</p>` +
       `<span class="pt-ed-btns"><button type="button" class="btn small" id="pe-all">Alles aan</button><button type="button" class="btn small" id="pe-def">Standaard</button><button type="button" class="btn small" id="pe-none">Alleen vaste</button>` +
       `<button type="button" class="btn primary small" id="pe-save" ${st.dirty && !st.saving ? '' : 'disabled'}>${st.saving ? 'Opslaan…' : st.dirty ? 'Opslaan' : 'Opgeslagen'}</button></span></div>` +
