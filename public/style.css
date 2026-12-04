@@ -1333,11 +1333,9 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 }
 
 /* Klantportaal: raster met widgets (s = 1 kolom, m = 2, l = hele breedte) */
-.portal .pt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 12px; margin-top: 12px; }
-.portal .pt-w { min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 16px; background: var(--card); padding: 14px 16px; }
+.portal .pt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 18px; margin-top: 18px; position: relative; }
 .portal .pt-m { grid-column: span 2; }
 .portal .pt-l { grid-column: 1 / -1; }
-.portal .pt-w > h2 { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .portal .pt-body { flex: 1; min-width: 0; font-size: 14px; }
 .portal .pt-body p { margin: 0 0 8px; }
 .portal .pt-big { font-size: 34px; font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; }
@@ -1434,3 +1432,59 @@ html.intro-on, html.intro-on body { overflow: hidden; }
   .portal .pt-m { grid-column: auto; }
   .portal .pt-form, .portal .pt-ed-info, .portal .pt-two { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- klantportaal: zelfde look als de rest (glas, blur, blauwe gloed) ---------- */
+/* zachte blauwe lichtvlekken achter de pagina, zodat de glazen widgets iets hebben om te vervagen */
+.portal { position: relative; isolation: isolate; }
+.portal::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40vw 32vw at 8% 18%, rgba(var(--glow), .16), transparent 70%),
+    radial-gradient(36vw 30vw at 92% 42%, rgba(var(--glow), .12), transparent 70%),
+    radial-gradient(44vw 30vw at 40% 100%, rgba(var(--glow), .10), transparent 70%);
+}
+.portal .pt-hero { position: relative; overflow: hidden; margin-bottom: 0; box-shadow: 0 10px 40px rgba(var(--glow), .12); }
+.portal .pt-hero::after { content: ""; position: absolute; right: -80px; top: -120px; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle, rgba(var(--glow), .28), transparent 65%); filter: blur(10px); pointer-events: none; }
+.portal .pt-hero .hero-text, .portal .pt-hero .hero-logo { position: relative; z-index: 1; }
+.portal .pt-hero .hero-chips li { background: color-mix(in srgb, var(--card) 70%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.portal .pt-editbtn { margin-top: 18px; }
+.portal .pt-editbtn:not(.primary):hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 1px rgba(var(--glow), .35), 0 0 16px rgba(var(--glow), .3); }
+
+.portal .pt-w {
+  position: relative; min-width: 0; display: flex; flex-direction: column;
+  padding: 20px 22px; border-radius: 18px;
+  background: color-mix(in srgb, var(--card) 74%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, rgba(var(--glow), .35));
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .05), inset 0 1px 0 rgba(255, 255, 255, .06);
+  transition: transform .25s ease, box-shadow .3s ease, border-color .3s ease;
+  animation: binnenkomen .55s cubic-bezier(.2, .7, .2, 1) backwards;
+}
+.portal .pt-w:hover { transform: translateY(-2px); border-color: rgba(var(--glow), .5); box-shadow: 0 0 0 1px rgba(var(--glow), .2), 0 12px 36px rgba(var(--glow), .18); }
+.portal .pt-w:focus-within { border-color: rgba(var(--glow), .6); }
+/* vaste widgets: een blijvende gloed langs de rand */
+.portal .pt-w.fixed { border-color: rgba(var(--glow), .45); box-shadow: 0 0 0 1px rgba(var(--glow), .15), 0 10px 34px rgba(var(--glow), .16); }
+.portal .pt-w.fixed:hover { transform: none; }
+.portal .pt-w > h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 17px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text); }
+.portal .pt-w > h2 .ph-icon { flex: none; box-shadow: 0 0 14px rgba(var(--glow), .25); }
+.portal .pt-big { font-size: 40px; letter-spacing: -.02em; color: var(--accent); text-shadow: 0 0 18px rgba(var(--glow), .35); }
+.portal .pt-hbars .bar i { background: linear-gradient(90deg, rgba(var(--glow), .65), var(--accent)); box-shadow: 0 0 10px rgba(var(--glow), .45); }
+.portal .pt-card { background: color-mix(in srgb, var(--card) 60%, transparent); transition: transform .2s ease, box-shadow .25s ease, border-color .25s ease; }
+.portal .pt-card:hover { transform: translateY(-2px); border-color: rgba(var(--glow), .55); box-shadow: 0 0 0 1px rgba(var(--glow), .2), 0 8px 26px rgba(var(--glow), .2); }
+.portal .pt-facts li { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.portal .pt-w input:focus-visible, .portal .pt-w select:focus-visible, .portal .pt-w textarea:focus-visible { outline: none; border-color: rgb(var(--glow)); box-shadow: 0 0 0 3px rgba(var(--glow), .18); }
+.portal .pt-w .btn.primary { box-shadow: 0 0 0 0 rgba(var(--glow), 0); transition: box-shadow .3s ease, background-color .2s ease; }
+.portal .pt-w .btn.primary:hover { box-shadow: 0 0 0 1px rgba(var(--glow), .45), 0 0 16px rgba(var(--glow), .35); }
+.portal .pt-day.now { box-shadow: 0 0 0 2px var(--accent-soft), 0 0 14px rgba(var(--glow), .3); }
+.portal .pt-editor { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); background: color-mix(in srgb, var(--card) 78%, transparent); }
+/* widgets komen kort na elkaar binnen (alleen bij het openen) */
+.portal .pt-grid.still .pt-w { animation: none; }
+.portal .pt-w:nth-child(2) { animation-delay: .05s; } .portal .pt-w:nth-child(3) { animation-delay: .1s; }
+.portal .pt-w:nth-child(4) { animation-delay: .15s; } .portal .pt-w:nth-child(5) { animation-delay: .2s; }
+.portal .pt-w:nth-child(n+6) { animation-delay: .25s; }
+@media (max-width: 640px) {
+  .portal .pt-hero { padding: 22px 20px; }
+  .portal .pt-hero .hero-logo { display: none; }
+  .portal .pt-w { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .portal .pt-w { animation: none; transition: none; } .portal .pt-w:hover, .portal .pt-card:hover { transform: none; } }

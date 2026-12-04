@@ -312,6 +312,22 @@ function aanvraagMount(el) {
   });
 }
 
+
+/* ---------- iconen per groep (lijnicoontjes, zelfde stijl als de startpagina) ---------- */
+const svg = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  aanvraag: svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+  kandidaten: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 6 4.8"/>'),
+  'Uw aanvragen': svg('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>'),
+  'Ons vakmensenbestand': svg('<path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/>'),
+  'Contact met Makcs': svg('<path d="M4 4h16v12H8l-4 4z"/>'),
+  'Zo werken wij': svg('<circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/>'),
+  Planning: svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>'),
+  Rekenhulpen: svg('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2"/>'),
+};
+const iconOf = (w) => ICONS[w.id] || ICONS[w.group] || ICONS['Uw aanvragen'];
+const DAYPART = () => { const h = new Date().getHours(); return h < 6 ? 'Goedenacht' : h < 12 ? 'Goedemorgen' : h < 18 ? 'Goedemiddag' : 'Goedenavond'; };
+
 /* ---------- tekenen ---------- */
 function widgetHtml(w) {
   const r = R[w.id]; let body = r ? r.html() : null;
@@ -319,16 +335,25 @@ function widgetHtml(w) {
     if (!st.data.me.admin) return '';
     body = '<p class="pt-empty">Nog niet ingevuld. Vul dit in bij <b>Widgets aanpassen → Gegevens van Makcs</b>. Klanten zien deze widget pas als hij is ingevuld.</p>';
   }
-  return `<section class="pt-w pt-${w.size}${w.fixed ? ' fixed' : ''}" data-w="${w.id}"><h2>${esc(w.title)}</h2><div class="pt-body">${body}</div></section>`;
+  return `<section class="pt-w pt-${w.size}${w.fixed ? ' fixed' : ''}" data-w="${w.id}"><h2><span class="ph-icon">${iconOf(w)}</span>${esc(w.title)}</h2><div class="pt-body">${body}</div></section>`;
 }
 function render() {
   if (st.error) { main.innerHTML = `<div class="titlebar"><h1>Klantportaal</h1></div><p class="notice">${esc(st.error)}</p>`; return; }
   if (!st.data) { main.innerHTML = '<div class="titlebar"><h1>Klantportaal</h1></div><p class="lead">Laden…</p>'; return; }
   const me = st.data.me;
   const first = me.name.split(' ')[0];
-  main.innerHTML = `<div class="titlebar"><div><h1>Welkom${first ? `, ${esc(first)}` : ''}</h1><p class="lead">Uw klantportaal bij Makcs</p></div>` +
-    (me.admin ? `<button type="button" class="btn${st.edit ? ' primary' : ''}" id="pt-edit">${st.edit ? 'Klaar met aanpassen' : 'Widgets aanpassen'}</button>` : '') + '</div>' +
-    (st.flash ? `<p class="pt-flash${st.flashBad ? ' bad' : ''}" role="status">${esc(st.flash)}</p>` : '') +
+  const dateTxt = new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+  const nOpen = openReqs().length; const nNow = cands().filter(availNow).length;
+  const chips = [`${num(cands().length)} vakmensen in ons bestand`, `${num(nNow)} direct beschikbaar`,
+    nOpen ? `${nOpen} ${nOpen === 1 ? 'aanvraag loopt' : 'aanvragen lopen'}` : 'Geen lopende aanvragen'];
+  main.innerHTML = '<header class="hero pt-hero"><div class="hero-text">' +
+      `<p class="hero-date">${esc(dateTxt.charAt(0).toUpperCase() + dateTxt.slice(1))}</p>` +
+      `<h1>${DAYPART()}${first ? `, ${esc(first)}` : ''}</h1>` +
+      '<p class="hero-lead">Welkom in uw klantportaal. Bekijk onze vakmensen en vraag direct personeel aan.</p>' +
+      `<ul class="hero-chips">${chips.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` +
+      (me.admin ? `<button type="button" class="btn pt-editbtn${st.edit ? ' primary' : ''}" id="pt-edit">${st.edit ? 'Klaar met aanpassen' : 'Widgets aanpassen'}</button>` : '') +
+    '</div><img class="hero-logo" src="/img/logo.png" alt="" width="93" height="96" /></header>' +
+(st.flash ? `<p class="pt-flash${st.flashBad ? ' bad' : ''}" role="status">${esc(st.flash)}</p>` : '') +
     (me.admin && st.edit ? editorHtml() : '') +
     '<div class="pt-grid" id="pt-grid"></div>' +
     `<datalist id="pt-disc">${RQ_DISC.map((d) => `<option value="${esc(d)}">`).join('')}</datalist>` +
@@ -341,6 +366,8 @@ function render() {
 function drawGrid() {
   const grid = $('pt-grid'); if (!grid) return;
   const on = new Set(st.widgets);
+  grid.classList.toggle('still', Boolean(st.drawn)); // alleen de eerste keer invliegen
+  st.drawn = true;
   grid.innerHTML = WIDGETS.filter((w) => on.has(w.id)).map(widgetHtml).join('');
   for (const el of grid.querySelectorAll('.pt-w')) R[el.dataset.w]?.mount?.(el);
   for (const i of grid.querySelectorAll('i[data-w]')) i.style.width = `${i.dataset.w}%`;
