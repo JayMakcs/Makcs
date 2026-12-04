@@ -248,7 +248,7 @@ function candMount() {
       : empty('Geen vakmensen gevonden met deze filters.')) +
     (pages > 1 ? `<div class="pager"><span class="pinfo">Pagina ${f.page} van ${pages}</span><span class="pbtns"><button type="button" class="pbtn" data-p="${f.page - 1}" ${f.page === 1 ? 'disabled' : ''} aria-label="Vorige">‹</button><button type="button" class="pbtn" data-p="${f.page + 1}" ${f.page === pages ? 'disabled' : ''} aria-label="Volgende">›</button></span></div>` : '');
   const q = $('pc-q');
-  q.addEventListener('input', () => { f.q = q.value; f.page = 1; const pos = q.selectionStart; candMount(); const n = $('pc-q'); n.focus(); n.setSelectionRange(pos, pos); });
+  q.addEventListener('input', () => { f.q = q.value; f.page = 1; trackSearch(); const pos = q.selectionStart; candMount(); const n = $('pc-q'); n.focus(); n.setSelectionRange(pos, pos); });
   $('pc-prov').addEventListener('change', (e) => { f.prov = e.target.value; f.page = 1; candMount(); });
   $('pc-emp').addEventListener('change', (e) => { f.emp = e.target.value; f.page = 1; candMount(); });
   $('pc-av').addEventListener('change', (e) => { f.avail = e.target.checked; f.page = 1; candMount(); });
@@ -257,6 +257,7 @@ function candMount() {
 }
 function interest(ref) {
   const c = cands().find((x) => x.ref === ref); if (!c) return;
+  track('interest', ref);
   st.prefill = { disc: c.title, candidate: c.ref };
   const w = main.querySelector('[data-w="aanvraag"]');
   if (w) { w.querySelector('.pt-body').innerHTML = aanvraagHtml(); aanvraagMount(w); w.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('pa-company')?.focus(), 400); }
@@ -329,6 +330,17 @@ const ICONS = {
 const iconOf = (w) => ICONS[w.id] || ICONS[w.group] || ICONS['Uw aanvragen'];
 const DAYPART = () => { const h = new Date().getHours(); return h < 6 ? 'Goedenacht' : h < 12 ? 'Goedemorgen' : h < 18 ? 'Goedemiddag' : 'Goedenavond'; };
 
+/* ---------- bijhouden wat klanten zoeken en waar ze interesse in hebben (voor het beheer-inzicht) ---------- */
+const track = (kind, value, hits) => {
+  if (st.data?.me?.admin) return; // het voorbeeld van een beheerder telt niet mee
+  api('/api/portal', { action: 'track', kind, value, hits }).catch(() => {});
+};
+let searchTimer = 0;
+const trackSearch = () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { const q = st.cand.q.trim(); if (q.length >= 3) track('search', q, candFiltered().length); }, 1500);
+};
+
 /* ---------- tekenen ---------- */
 function widgetHtml(w) {
   const r = R[w.id]; let body = r ? r.html() : null;
@@ -378,6 +390,42 @@ function viewBarMount() {
     st.view = b.dataset.view; st.flash = ''; st.drawn = false; render(); window.scrollTo({ top: 0 });
   });
 }
+// "vandaag 10:31", "gisteren", "3 dagen geleden", "nog nooit"
+function seenText(a) {
+  const t = a.lastSeen || a.lastLogin;
+  if (!t) return a.active ? 'nog niet in het portaal geweest' : 'nog niet ingelogd';
+  const d = new Date(t); const days = daysUntil(isoOf(d)) * -1;
+  const hm = d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+  return `laatst gezien ${days === 0 ? `vandaag ${hm}` : days === 1 ? `gisteren ${hm}` : days < 30 ? `${days} dagen geleden` : fmtShort(isoOf(d))}`;
+}
+
+// Inzicht: hoe klanten het portaal gebruiken (laatste 30 dagen; zoeken en interesse over 90 dagen).
+function insightHtml(ins) {
+  if (!ins) return '';
+  const icon = (k) => `<span class="ph-icon">${ICONS[k]}</span>`;
+  const tile = (n, l) => `<div class="pt-tile"><div class="pt-big">${num(n)}</div><div class="pt-lbl">${l}</div></div>`;
+  const tot = ins.totals;
+  const maxW = Math.max(1, ...ins.visitWeeks.map((w) => w.n));
+  const weeks = `<div class="pt-vbars">${ins.visitWeeks.map((w, i) => `<div class="pt-vbar${i === ins.visitWeeks.length - 1 ? ' now' : ''}"><b>${w.n || ''}</b><span class="col"><i data-h="${Math.round((100 * w.n) / maxW)}"></i></span><small>wk ${weekNo(w.week)}</small></div>`).join('')}</div>`;
+  const found = ins.searches.filter((x) => x.found > 0).slice(0, 8);
+  const missing = ins.searches.filter((x) => x.found === 0).slice(0, 10);
+  const searches = (found.length ? hbars(found.map((x) => [x.q, x.n])) : empty('Nog geen zoekopdrachten van klanten.')) +
+    (missing.length ? `<p class="pt-sub">Niets gevonden, kans voor werving:</p><ul class="pt-miss">${missing.map((x) => `<li title="${x.users} ${x.users === 1 ? 'klant' : 'klanten'}">${esc(x.q)} <b>${x.n}×</b></li>`).join('')}</ul>` : '');
+  const interest = ins.interest.length
+    ? `<ul class="pt-list">${ins.interest.map((x) => `<li><span class="grow">${x.id
+      ? `<a class="pt-strong" href="werving-kandidaten.html#kandidaat=${encodeURIComponent(x.id)}">${esc(x.name || x.title || x.ref)}</a>`
+      : `<b>${esc(x.ref)}</b>`}<small>${esc([x.title, x.ref, x.id ? '' : 'niet meer in het bestand'].filter(Boolean).join(' · '))}</small></span><span class="pill pt-hot">${x.n}×${x.users > 1 ? ` · ${x.users} klanten` : ''}</span></li>`).join('')}</ul>`
+    : empty('Nog niemand heeft op Interesse geklikt.');
+  const panel = (k, title, body, extra = '') => `<section class="pt-w pt-panel${extra}"><div class="pt-in"><h2>${icon(k)}${esc(title)}</h2><div class="pt-body">${body}</div></div></section>`;
+  return '<h2 class="pt-section">Inzicht <small>hoe klanten het portaal gebruiken</small></h2>' +
+    `<div class="pt-tiles">${tile(tot.visits, 'bezoeken (30 dagen)')}${tile(tot.searches, 'zoekopdrachten (30 dagen)')}${tile(tot.interest, 'keer op Interesse geklikt')}${tile(tot.requests, 'aanvragen (30 dagen)')}</div>` +
+    '<div class="pt-admin">' +
+      panel('Planning', 'Bezoeken per week', weeks) +
+      panel('kandidaten', 'Meeste interesse (90 dagen)', interest) +
+      panel('Ons vakmensenbestand', 'Gezocht door klanten (90 dagen)', searches, ' pt-wide2') +
+    '</div>';
+}
+
 function renderBeheer() {
   const ov = st.data.overview || { accounts: [], requests: [] };
   const pr = ov.requests; const fresh = pr.filter((r) => r.status === 'Nieuw').length;
@@ -390,7 +438,7 @@ function renderBeheer() {
       (pr.length > 8 ? `<p class="pt-more">en nog ${pr.length - 8} eerdere</p>` : '')
     : empty('Nog geen aanvragen via het portaal. Zodra een klant iets aanvraagt, zie je het hier en bij Verkoop → Aanvragen.');
   const accList = ov.accounts.length
-    ? `<ul class="pt-list">${ov.accounts.slice(0, 8).map((a) => `<li><span class="grow"><b>${esc(a.name)}</b><small>${esc(a.email || 'geen e-mail')} · sinds ${esc(fmtShort(a.since.slice(0, 10)))}</small></span><span class="pill ${a.active ? 'kk' : 'kp'}">${a.active ? 'Actief' : 'Uitgenodigd'}</span></li>`).join('')}</ul>` +
+    ? `<ul class="pt-list">${[...ov.accounts].sort((a, b) => (b.lastSeen || b.lastLogin || '').localeCompare(a.lastSeen || a.lastLogin || '')).slice(0, 8).map((a) => `<li><span class="grow"><b>${esc(a.name)}</b><small>${esc(a.email || 'geen e-mail')} · ${esc(seenText(a))}${a.visits ? ` · ${a.visits}× bezocht in 30 dagen` : ''}</small></span><span class="pill ${a.active ? 'kk' : 'kp'}">${a.active ? 'Actief' : 'Uitgenodigd'}</span></li>`).join('')}</ul>` +
       (ov.accounts.length > 8 ? `<p class="pt-more">en nog ${ov.accounts.length - 8}</p>` : '')
     : empty('Nog geen klantaccounts. Nodig een klant uit bij Gebruikers, met de rol Klant.');
   const panel = (icon, title, body, link) => `<section class="pt-w pt-panel"><div class="pt-in"><h2><span class="ph-icon">${icon}</span>${esc(title)}</h2><div class="pt-body">${body}</div>${link}</div></section>`;
@@ -404,7 +452,9 @@ function renderBeheer() {
     '<div class="pt-admin">' +
       panel(ICONS['Uw aanvragen'], 'Aanvragen via het portaal', reqList, '<a class="link pt-panel-link" href="verkoop-aanvragen.html">Alle aanvragen bekijken →</a>') +
       panel(ICONS.kandidaten, `Klantaccounts${ov.accounts.length ? ` (${active} actief)` : ''}`, accList, '<a class="link pt-panel-link" href="beheer.html">Klant uitnodigen →</a>') +
-    '</div>' + editorHtml();
+    '</div>' + insightHtml(ov.insight) + editorHtml();
+  for (const i of main.querySelectorAll('i[data-w]')) i.style.width = `${i.dataset.w}%`;
+  for (const i of main.querySelectorAll('i[data-h]')) i.style.height = `${i.dataset.h}%`;
   viewBarMount(); editorMount();
 }
 

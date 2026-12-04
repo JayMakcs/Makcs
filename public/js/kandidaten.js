@@ -1028,3 +1028,6 @@ try {
   loadError = err.message;
 }
 renderList();
+// Link vanuit het klantportaal (Inzicht → Meeste interesse): meteen die kandidaat openen.
+const jumpId = new URLSearchParams(location.hash.slice(1)).get('kandidaat');
+if (jumpId && curCand(jumpId)) { history.replaceState(null, '', location.pathname); openDetail(jumpId); }
