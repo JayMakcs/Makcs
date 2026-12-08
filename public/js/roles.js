@@ -8,7 +8,7 @@ export const ROLES = {
   medewerker: { label: 'Medewerker', description: 'Werkt in de app' },
   klant: { label: 'Klant', description: 'Ziet alleen het klantgedeelte' },
   kandidaat: { label: 'Kandidaat', description: 'Doet eerst de onboarding (vragenlijst), ziet daarna Start' },
-  zaterdag: { label: 'Zaterdag', description: 'Ziet voorlopig alleen Start en Wachtwoord wijzigen' },
+  zaterdag: { label: 'Zaterdag', description: 'Belt kandidaten na: ziet alleen naam, telefoon en beschikbaarheid' },
 };
 
 export const ROLE_NAMES = Object.keys(ROLES);
@@ -25,6 +25,7 @@ export const PAGES = [
   { path: '/start.html', title: 'Start', roles: ALL },
 
   { path: '/werving-kandidaten.html', title: 'Kandidaten', roles: STAFF, text: 'Kandidaten zoeken en volgen' },
+  { path: '/werving-beschikbaarheid.html', title: 'Beschikbaarheid', roles: [...STAFF, 'zaterdag'], text: 'Kandidaten nabellen over hun beschikbaarheid' },
   { path: '/werving-klanten.html', title: 'Klanten', roles: STAFF, text: 'Klanten voor wie we werven' },
   { path: '/werving-contactpersonen.html', title: 'Contactpersonen', roles: STAFF, text: 'Alle contactpersonen bij klanten' },
   { path: '/verkoop-aanvragen.html', title: 'Aanvragen', roles: STAFF, text: 'Binnengekomen aanvragen' },
@@ -50,7 +51,7 @@ export const PAGES = [
 // Het menu bovenaan. Een tabblad met "items" klapt uit met die keuzes.
 export const MENU = [
   { path: '/start.html' },
-  { title: 'Werving', items: ['/werving-kandidaten.html', '/werving-klanten.html', '/werving-contactpersonen.html'] },
+  { title: 'Werving', items: ['/werving-kandidaten.html', '/werving-beschikbaarheid.html', '/werving-klanten.html', '/werving-contactpersonen.html'] },
   { title: 'Verkoop', items: ['/verkoop-aanvragen.html', '/verkoop-plaatsingen.html'] },
   { title: 'Planning', items: ['/planning-agenda.html', '/planning-calendly.html'] },
   { title: 'Kanalen', items: ['/kanalen-social-media.html', '/kanalen-whatsapp.html'] },

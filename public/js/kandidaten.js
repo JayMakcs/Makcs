@@ -1012,6 +1012,7 @@ function renderDetail() {
         row('Functietitel', esc(d.title)) + row('Ervaring', hasYears ? esc(`${d.years} jaar`) : '') +
         row('Dienstverband', esc(d.employment)) + row('Verwacht tarief', esc(fmtRate(d.rate))) +
         row('Opzegtermijn', d.notice != null && d.notice !== '' ? esc(d.notice === 0 ? 'Geen' : `${d.notice} dagen`) : '') + row('Beschikbaar per', esc(fmtDay(d.available))) +
+        (d.availCheck && d.availCheck.at ? row('Nagebeld', esc(`${fmtStamp(d.availCheck.at)}${d.availCheck.by ? ` door ${d.availCheck.by}` : ''}${d.availCheck.result === 'niet-bereikt' ? ' (niet bereikt)' : ''}`)) : '') +
       `</section>${zz ? companyCard(d) : `<section class="pcard"><h2>Mobiliteit en talen</h2>${mobRows}</section>`}</div>` +
       '<div class="stack">' +
         '<section class="pcard"><h2>Contact</h2>' +

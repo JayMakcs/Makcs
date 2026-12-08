@@ -4,7 +4,7 @@ Een simpele web app die we pagina voor pagina opbouwen. Draait gratis op **Verce
 
 ## Rollen en pagina's
 
-Er zijn vijf rollen: **beheerder**, **medewerker**, **klant**, **kandidaat** en **zaterdag**. Kandidaat en Zaterdag zien voorlopig alleen Start (notities en de tegel Wachtwoord wijzigen). Een kandidaat doet na het inloggen eerst de **onboarding** (zie hieronder). Wie welke pagina ziet, staat op één plek: `public/js/roles.js`. Het menu bovenaan past zich daar vanzelf op aan, en de server gebruikt hetzelfde bestand om te controleren wie welke gegevens mag ophalen.
+Er zijn vijf rollen: **beheerder**, **medewerker**, **klant**, **kandidaat** en **zaterdag**. Een kandidaat ziet alleen Start (notities en de tegel Wachtwoord wijzigen). Zaterdag (de mensen die op zaterdag kandidaten nabellen) ziet daarnaast alleen Werving → Beschikbaarheid: per kandidaat naam, telefoonnummer en beschikbaarheid; de rest van het profiel blijft bewaard maar is voor hen verborgen. Een kandidaat doet na het inloggen eerst de **onboarding** (zie hieronder). Wie welke pagina ziet, staat op één plek: `public/js/roles.js`. Het menu bovenaan past zich daar vanzelf op aan, en de server gebruikt hetzelfde bestand om te controleren wie welke gegevens mag ophalen.
 
 Het menu bovenaan (tabbladen met ▾ klappen uit met keuzes):
 
@@ -12,6 +12,7 @@ Het menu bovenaan (tabbladen met ▾ klappen uit met keuzes):
 |---|---|---|---|---|---|---|
 | Start | notities voor iedereen (beheerders plaatsen ze); beheerders en medewerkers: blokjes Wachtwoord wijzigen + mini-agenda (3 belangrijkste afspraken van vandaag uit de Makcs Agenda); klanten, kandidaten en zaterdag: tegels | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Werving ▾ | Kandidaten, Klanten, Contactpersonen | ✓ | ✓ | | | |
+| Werving ▾ | Beschikbaarheid (kandidaten nabellen) | ✓ | ✓ | | | ✓ |
 | Verkoop ▾ | Aanvragen, Plaatsingen | ✓ | ✓ | | | |
 | Planning ▾ | Makcs Agenda (gedeeld door beheerders en medewerkers) | ✓ | ✓ | | | |
 | | Calendly | ✓ | | | | |
@@ -49,6 +50,7 @@ Open je een pagina die niet bij je rol hoort, dan word je teruggestuurd naar Sta
    - **Videocall plannen:** alleen e-mailadres en tijd invullen (duur standaard 30 min). De app maakt de meeting aan op het Zoom-account van de eigenaar, mailt de uitnodiging met de link via Outlook (zie *Outlook instellen*) en koppelt de call meteen aan de kandidaat met dat e-mailadres (Intake). Is mailen niet ingesteld, dan toont de app de link om zelf te versturen. Hetzelfde formulier staat bij elke kandidaat onder **Intake** (e-mail al ingevuld); de call komt dan altijd bij die kandidaat.
    - Lokaal testen met een nagebootste Zoom-server: `ZOOM_TEST_BASE=http://127.0.0.1:<poort>`.
 12. **Onboarding kandidaten** (`public/onboarding.html`, `public/js/onboarding.js`, vragen in `public/js/onboarding-questions.js`, server `lib/api/onboarding.js`): een kandidaat komt na het inloggen (en na het kiezen van een eigen wachtwoord) eerst op een vragenlijst, één vraag per scherm en zonder voortgangsbalk of teller. Elk antwoord wordt meteen bewaard (tabel `onboarding`), dus stoppen en later verdergaan kan. Na de laatste vraag komen de antwoorden in het kandidaatprofiel (Werving → Kandidaten): een kandidaat met hetzelfde e-mailadres wordt bijgewerkt (documenten en notities blijven staan), anders komt er een nieuwe bij ("toegevoegd door … (onboarding)"). Daarna komt de vragenlijst niet meer terug. Vragen aanpassen: alleen `onboarding-questions.js`. Beheerders kunnen `/onboarding.html` openen als voorbeeld; dan wordt niets bewaard. Adres: eerst wordt het land gevraagd; bij Nederland vult de kandidaat alleen postcode en huisnummer (en eventueel toevoeging) in, en straat, woonplaats en provincie worden automatisch opgezocht via de gratis PDOK Locatieserver van de overheid (zonder sleutel, via de server; aan te passen met "Aanpassen"). Bij andere landen gewoon zelf invullen.
+13. **Beschikbaarheid nabellen** (`public/werving-beschikbaarheid.html`, `public/js/beschikbaarheid.js`, server `lib/api/beschikbaarheid.js`): een bellijst van alle kandidaten met alleen naam, telefoonnummer (klikbaar om te bellen), de huidige beschikbaarheid (Nu beschikbaar / Vanaf datum / Onbekend) en opzegtermijn. De server stuurt bewust geen andere velden mee, dus de rest van het profiel komt niet in de browser van de Zaterdag-rol. Per kandidaat: **Bijwerken** (beschikbaar vanaf + opzegtermijn) of **Niet bereikt**; beide worden genoteerd met tijd en naam ("Nagebeld", ook zichtbaar bij de kandidaat in Werving → Kandidaten). Wie het langst niet is nagebeld staat bovenaan; filter op "Vandaag nog niet gebeld". Andere velden kunnen via deze pagina niet worden veranderd.
 
 ## Gebruikers
 

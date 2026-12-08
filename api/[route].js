@@ -2,6 +2,7 @@
 // Vercel (gratis plan) staat maximaal 12 functies toe; zo blijft het er altijd één, hoeveel routes er ook bijkomen.
 // De eigenlijke code per route staat in lib/api/<naam>.js (met GET/POST/PUT/DELETE).
 import * as r_agenda from '../lib/api/agenda.js';
+import * as r_beschikbaarheid from '../lib/api/beschikbaarheid.js';
 import * as r_candidates from '../lib/api/candidates.js';
 import * as r_clients from '../lib/api/clients.js';
 import * as r_files from '../lib/api/files.js';
@@ -26,6 +27,7 @@ import { json } from '../lib/http.js';
 
 const ROUTES = {
   'agenda': r_agenda,
+  'beschikbaarheid': r_beschikbaarheid,
   'candidates': r_candidates,
   'clients': r_clients,
   'files': r_files,

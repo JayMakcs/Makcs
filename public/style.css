@@ -1705,3 +1705,20 @@ input[type=date].ob-input { max-width: 280px; }
   .ob-enter { display: none; }
   .ob-input { font-size: 20px; }
 }
+
+/* Werving → Beschikbaarheid (nabellen, rol Zaterdag) */
+.hub .bs-grid { grid-auto-rows: auto; align-items: start; }
+.hub .bs-card:hover { box-shadow: none; }
+.hub .bs-name { font-weight: 700; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
+.hub .bs-tel { display: inline-block; margin-top: 2px; font-size: 15px; font-weight: 600; color: var(--accent); text-decoration: none; }
+.hub .bs-tel:hover { text-decoration: underline; }
+.hub .bs-tel.none { color: var(--muted); font-weight: 400; }
+.hub .bs-card .krow { align-items: center; flex-wrap: wrap; }
+.hub .bs-notice { font-size: 13px; color: var(--muted); }
+.hub .bs-check { font-size: 13px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px; }
+.hub .bs-check.ok { color: var(--ok); font-weight: 600; }
+.hub .bs-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.hub .bs-acts .btn { flex: 1 1 auto; }
+.hub .bs-form { display: grid; gap: 10px; }
+.hub .bs-form label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.hub .bs-msg:empty { display: none; }
