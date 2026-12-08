@@ -15,7 +15,7 @@ Het menu bovenaan (tabbladen met ▾ klappen uit met keuzes):
 | Verkoop ▾ | Aanvragen, Plaatsingen | ✓ | ✓ | |
 | Planning ▾ | Makcs Agenda (gedeeld door beheerders en medewerkers) | ✓ | ✓ | |
 | | Calendly | ✓ | | |
-| Kanalen ▾ | Social media, WhatsApp | ✓ | ✓ | |
+| Kanalen ▾ | Social media, WhatsApp, Zoom | ✓ | ✓ | |
 | Rapportage & controle ▾ | Rapportage, Controle | ✓ | | |
 | Connecties ▾ | Plaud (de Plaud-recorders van Casper en JayJay, elk met een CALLendar) | ✓ | | |
 | Klantportaal | | ✓ | | ✓ |
