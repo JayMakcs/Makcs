@@ -161,3 +161,33 @@ export function actions(m) {
   if (m.kind === 'gepland' && m.join) row.append(el('a', { href: m.join, className: 'btn small primary', target: '_blank', rel: 'noopener noreferrer' }, 'Deelnemen'));
   return row;
 }
+
+/* ---------- videocall plannen bij een kandidaat (Intake) ---------- */
+const pad = (n) => String(n).padStart(2, '0');
+const localIso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+export function nextSlot() { const d = new Date(Date.now() + 60 * 60_000); d.setMinutes(d.getMinutes() < 30 ? 30 : 60, 0, 0); return localIso(d); }
+
+// Klein formulier: e-mail (van de kandidaat al ingevuld), datum en tijd, duur. onDone(bericht, fout) na het plannen.
+export function planBox(cand, onDone) {
+  const form = el('form', { className: 'zm-plan-form zm-plan-cand', autocomplete: 'off' });
+  const field = (label, input, cls) => { const d = el('div', { className: cls || '' }); const l = el('label', {}, label); l.htmlFor = input.id; d.append(l, input); return d; };
+  const mail = el('input', { type: 'email', id: 'zi-mail', required: true, autocomplete: 'off', spellcheck: false, value: String(cand.email || '').trim() });
+  const when = el('input', { type: 'datetime-local', id: 'zi-when', required: true, step: 300, value: nextSlot() });
+  const dur = el('select', { id: 'zi-dur' });
+  for (const m of [15, 30, 45, 60, 90]) { const o = el('option', { value: String(m) }, `${m} min`); if (m === 30) o.selected = true; dur.append(o); }
+  const go = el('button', { type: 'submit', className: 'btn primary' }, 'Plannen en uitnodigen');
+  const goWrap = el('div', { className: 'zm-f-go' }); goWrap.append(go);
+  form.append(field('E-mailadres', mail, 'zm-f-mail'), field('Datum en tijd', when), field('Duur', dur), goWrap);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    go.disabled = true; go.textContent = 'Plannen…';
+    const { ok, data } = await api('/api/zoom', { action: 'schedule', email: mail.value.trim(), start: when.value, minutes: Number(dur.value), candidate: cand.id })
+      .catch(() => ({ ok: false, data: {} }));
+    go.disabled = false; go.textContent = 'Plannen en uitnodigen';
+    if (!ok) { onDone(data.error || 'Plannen lukt nu niet.', true); return; }
+    const mailMsg = data.mailed ? ` De uitnodiging is gemaild naar ${mail.value.trim()}.`
+      : ` Let op: de uitnodiging is niet gemaild (${data.mailError}). Stuur de link zelf: ${data.item.join}`;
+    onDone(`Videocall gepland: ${whenText(data.item)}.${mailMsg}`, !data.mailed);
+  });
+  return form;
+}

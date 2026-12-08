@@ -4,7 +4,7 @@
 import { setupPage } from './layout.js';
 import { api } from './api.js';
 import { esc, opts, $, fmtDay, fmtShort, fmtStamp, fmtPhone, row, recruitCard, datalists, fade, store, picker, ICON_EDIT } from './werving.js';
-import { el, whenText, actions, saveLink } from './zoomui.js';
+import { el, whenText, actions, saveLink, planBox } from './zoomui.js';
 
 await setupPage();
 
@@ -924,16 +924,25 @@ function closeDetail() {
   fade(() => { detailId = null; confirmDel = null; renderShell(); renderList(); window.scrollTo(0, listScroll); });
 }
 // Intake: Zoom-meetings die aan deze kandidaat gekoppeld zijn (koppelen gebeurt op Kanalen → Zoom).
+let intakeMsg = null; // { id, text, bad } na het plannen van een videocall
 async function loadIntake(id) {
   const { ok, data } = await api(`/api/zoom?candidate=${encodeURIComponent(id)}`).catch(() => ({ ok: false, data: {} }));
   const card = $('intake-card');
   if (!card || detailId !== id) return;
   const items = ok ? data.items || [] : [];
   const kids = [el('h2', {}, 'Intake')];
+  // Videocall plannen: e-mail van de kandidaat staat al ingevuld; de call komt meteen hieronder.
+  const d = curCand(id);
+  if (d) {
+    const plan = el('div', { className: 'zm-plan-in' });
+    plan.append(el('h3', { className: 'zm-plan-h' }, 'Videocall plannen'), planBox(d, (text, bad) => { intakeMsg = { id, text, bad }; loadIntake(id); }));
+    if (intakeMsg && intakeMsg.id === id) plan.append(el('p', { className: `rp-msg${intakeMsg.bad ? ' bad' : ' good'}` }, intakeMsg.text));
+    kids.push(plan);
+  }
   if (!ok) kids.push(el('p', { className: 'muted zm-intake-msg' }, data.error || 'De intake kan nu niet worden geladen.'));
   else if (!items.length) {
-    const p = el('p', { className: 'muted zm-intake-msg' }, 'Nog geen Zoom-meeting gekoppeld. ');
-    p.append(el('a', { href: 'kanalen-zoom.html' }, 'Koppel een meeting via Kanalen → Zoom'), document.createTextNode('.'));
+    const p = el('p', { className: 'muted zm-intake-msg' }, 'Nog geen videocall. Plan er hierboven een, of ');
+    p.append(el('a', { href: 'kanalen-zoom.html' }, 'koppel een bestaande meeting via Kanalen → Zoom'), document.createTextNode('.'));
     kids.push(p);
   } else {
     const ul = el('ul', { className: 'zm-list zm-intake' });

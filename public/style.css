@@ -1273,6 +1273,9 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 .hub .zm-who.hit { color: var(--ok); font-weight: 600; }
 .hub .zm-plan .rp-msg { margin: 12px 0 0; }
 .hub .zm-plan .rp-msg a { font-weight: 700; color: inherit; }
+.hub .zm-plan-in { margin: 4px 0 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.hub .zm-plan-h { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+.hub .zm-plan-in .rp-msg { margin: 12px 0 0; }
 @media (max-width: 760px) { .hub .zm-plan-form { grid-template-columns: 1fr 1fr; } .hub .zm-f-mail, .hub .zm-f-go { grid-column: 1 / -1; } }
 .pc-devices { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .pc-device { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 13px; font-weight: 500; }
