@@ -933,7 +933,12 @@ async function loadIntake(id) {
   const kids = [el('h2', {}, 'Intake')];
   // Videocall plannen: e-mail van de kandidaat staat al ingevuld; de call komt meteen hieronder.
   const d = curCand(id);
-  if (d) {
+  if (ok && !data.connected) {
+    const p = el('p', { className: 'muted zm-intake-msg' }, 'Zoom is nog niet gekoppeld, dus videocalls plannen kan nog niet. ');
+    if (data.canManage) p.append(el('a', { href: 'kanalen-zoom.html' }, 'Zoom koppelen'));
+    else p.append(document.createTextNode('Vraag een beheerder om Zoom te koppelen.'));
+    kids.push(p);
+  } else if (d && ok) {
     const plan = el('div', { className: 'zm-plan-in' });
     plan.append(el('h3', { className: 'zm-plan-h' }, 'Videocall plannen'), planBox(d, (text, bad) => { intakeMsg = { id, text, bad }; loadIntake(id); }));
     if (intakeMsg && intakeMsg.id === id) plan.append(el('p', { className: `rp-msg${intakeMsg.bad ? ' bad' : ' good'}` }, intakeMsg.text));
@@ -941,9 +946,7 @@ async function loadIntake(id) {
   }
   if (!ok) kids.push(el('p', { className: 'muted zm-intake-msg' }, data.error || 'De intake kan nu niet worden geladen.'));
   else if (!items.length) {
-    const p = el('p', { className: 'muted zm-intake-msg' }, 'Nog geen videocall. Plan er hierboven een, of ');
-    p.append(el('a', { href: 'kanalen-zoom.html' }, 'koppel een bestaande meeting via Kanalen → Zoom'), document.createTextNode('.'));
-    kids.push(p);
+    if (data.connected) kids.push(el('p', { className: 'muted zm-intake-msg' }, 'Nog geen videocall. Plan er hierboven een; na afloop komen opname en transcript hier vanzelf bij.'));
   } else {
     const ul = el('ul', { className: 'zm-list zm-intake' });
     for (const m of items) {
