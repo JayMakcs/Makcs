@@ -9,7 +9,9 @@ import { el, whenText, actions, saveLink, planBox } from './zoomui.js';
 await setupPage();
 
 const EMPLOYMENT = ['ZZP', 'Vast', 'Tijdelijk detachering', 'Tijdelijk uitzenden'];
-const NOTICE = [0, 7, 14, 21, 30, 60]; // 0 = geen opzegtermijn
+const NOTICE = [0, 7, 14, 21, 30, 60];
+// Uitkomsten van het nabellen (Werving → Beschikbaarheid).
+const CALL_TEXT = { beschikbaar: 'nu beschikbaar', later: 'later beschikbaar', bezet: 'heeft werk', 'geen-interesse': 'geen interesse', 'geen-gehoor': 'geen gehoor', voicemail: 'voicemail ingesproken', terugbellen: 'terugbellen', 'onjuist-nummer': 'nummer klopt niet', 'niet-bereikt': 'niet bereikt', bijgewerkt: 'bijgewerkt' }; // 0 = geen opzegtermijn
 const TRANSPORT = ['Auto', 'Bus', 'OV'];
 const LANGS = ['Nederlands', 'Engels', 'Duits', 'Frans', 'Spaans', 'Italiaans', 'Portugees', 'Pools', 'Roemeens', 'Bulgaars', 'Hongaars', 'Tsjechisch', 'Slowaaks', 'Kroatisch', 'Servisch', 'Grieks', 'Turks', 'Arabisch', 'Marokkaans', 'Russisch', 'Oekraïens', 'Litouws', 'Lets', 'Chinees', 'Hindi', 'Urdu', 'Papiaments', 'Tigrinya', 'Farsi', 'Albanees', 'Deens', 'Zweeds', 'Noors', 'Fins'];
 
@@ -1012,7 +1014,8 @@ function renderDetail() {
         row('Functietitel', esc(d.title)) + row('Ervaring', hasYears ? esc(`${d.years} jaar`) : '') +
         row('Dienstverband', esc(d.employment)) + row('Verwacht tarief', esc(fmtRate(d.rate))) +
         row('Opzegtermijn', d.notice != null && d.notice !== '' ? esc(d.notice === 0 ? 'Geen' : `${d.notice} dagen`) : '') + row('Beschikbaar per', esc(fmtDay(d.available))) +
-        (d.availCheck && d.availCheck.at ? row('Nagebeld', esc(`${fmtStamp(d.availCheck.at)}${d.availCheck.by ? ` door ${d.availCheck.by}` : ''}${d.availCheck.result === 'niet-bereikt' ? ' (niet bereikt)' : ''}`)) : '') +
+        (d.availCheck && d.availCheck.at ? row('Nagebeld', esc(`${fmtStamp(d.availCheck.at)}${d.availCheck.by ? ` door ${d.availCheck.by}` : ''}: ${CALL_TEXT[d.availCheck.result] || d.availCheck.result}`)) : '') +
+        (d.callbackAt ? row('Terugbellen', esc(fmtStamp(d.callbackAt))) : '') +
       `</section>${zz ? companyCard(d) : `<section class="pcard"><h2>Mobiliteit en talen</h2>${mobRows}</section>`}</div>` +
       '<div class="stack">' +
         '<section class="pcard"><h2>Contact</h2>' +
