@@ -18,7 +18,8 @@ export async function setupPage() {
   // Mag deze rol deze pagina niet zien? Terug naar de startpagina.
   if (!canSee(me.role, path)) return stop(HOME);
   // Kandidaat die de onboarding nog niet heeft afgerond: eerst de vragenlijst.
-  if (me.onboarding && path !== '/onboarding.html') return stop('/onboarding.html');
+  // (Niet zolang er nog een eigen wachtwoord gekozen moet worden: dat gaat voor.)
+  if (me.onboarding && !me.mustChange && path !== '/onboarding.html') return stop('/onboarding.html');
 
   // Een subpagina (bijv. Callendar onder Plaud) licht het tabblad van zijn hoofdpagina op.
   renderTopbar(me, pageFor(path)?.parent || path);
