@@ -21,7 +21,7 @@ Het menu bovenaan (tabbladen met ▾ klappen uit met keuzes):
 | Klantportaal | | ✓ | | ✓ |
 | Gebruikers | uitnodigen en verwijderen | ✓ | | |
 
-Wachtwoord wijzigen staat niet in het menu maar als tegel op Start (voor iedereen). De pagina's onder Verkoop, Planning, Kanalen en Rapportage & controle zijn nog leeg.
+Wachtwoord wijzigen staat niet in het menu maar als tegel op Start (voor iedereen). Nog lege pagina's: Verkoop → Plaatsingen, Planning, en Kanalen → WhatsApp.
 
 Open je een pagina die niet bij je rol hoort, dan word je teruggestuurd naar Start. Let op: de vaste tekst van een pagina staat gewoon in het HTML-bestand. Alles wat geheim moet blijven (klantgegevens e.d.) komt daarom altijd via de server (`lib/api/`), die met `requireRole` uit `lib/guard.js` de rol controleert.
 
@@ -43,6 +43,10 @@ Open je een pagina die niet bij je rol hoort, dan word je teruggestuurd naar Sta
 9. **Rapportage** (`public/rapportage.html`, `public/js/rapportage.js`, alleen beheerders): overgenomen uit de Recruitment Hub. Dashboard van de telefoongesprekken uit het spreadsheet **Belregistratie Makcs** in Zoho Sheet: totaaloverzicht, per medewerker (deze week of totaal) en een pdf-belrapport (jsPDF uit `public/vendor/jspdf`).
    - **Koppelen (eenmalig, gratis):** op api-console.zoho.eu (of .com) een *Self Client* maken, een code met scope `ZohoSheet.dataAPI.READ` laten genereren en client-id, client-secret en code invullen op de Rapportage-pagina. De server (`lib/api/rapportage.js`) bewaart een refresh-token in `app_settings` en leest daarna zelf het spreadsheet (hooguit eens per minuut, of met **Verversen**). Secret en tokens gaan nooit naar de browser.
 10. **App-versie (PWA)** (`public/manifest.webmanifest`, `public/sw.js`, `public/js/pwa.js`): Makcs is te installeren als app op Windows en Mac (Edge of Chrome), Android en iPhone. In de bovenbalk en op de inlogpagina verschijnt de knop **App installeren** zodra de browser dat aanbiedt. De app opent in een eigen venster met een icoon in het Startmenu en op de taakbalk, en werkt altijd vanzelf bij (het is dezelfde website). De service worker slaat geen gegevens of inlog op; hij toont alleen `offline.html` als er geen internet is. Iconen staan in `public/img/app/`.
+11. **Zoom** (`public/kanalen-zoom.html`, `public/js/zoom.js`, `public/js/zoomui.js`, server `lib/api/zoom.js`, beheerders en medewerkers): geplande meetings, cloud-opnames en transcripten van het Zoom-account. Een meeting koppel je aan een kandidaat (met een voorstel als de naam van de kandidaat in het onderwerp staat); die staat dan bij de kandidaat onder **Intake**, met transcript en opname.
+   - **Koppelen (eenmalig, gratis, alleen beheerders):** op marketplace.zoom.us een *Server-to-Server OAuth App* maken met de scopes `user:read:list_users:admin`, `meeting:read:list_meetings:admin`, `cloud_recording:read:list_user_recordings:admin` en `cloud_recording:read:list_recording_files:admin`, activeren, en Account ID, Client ID en Client Secret invullen op de Zoom-pagina. Ze staan in `app_settings` (sleutel `zoom`) en gaan nooit naar de browser.
+   - De server haalt hooguit eens per 5 minuten (of met **Verversen**) de meetings en de opnames van de laatste 90 dagen op, downloadt nieuwe transcripten (WebVTT) en bewaart alles in de tabel `zoom_meetings`; oudere opnames en koppelingen blijven staan. Opnames en transcripten bestaan alleen bij cloud-opnames (betaald Zoom-abonnement, met *Audio transcript* aan).
+   - Lokaal testen met een nagebootste Zoom-server: `ZOOM_TEST_BASE=http://127.0.0.1:<poort>`.
 
 ## Gebruikers
 

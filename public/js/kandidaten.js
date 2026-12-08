@@ -4,6 +4,7 @@
 import { setupPage } from './layout.js';
 import { api } from './api.js';
 import { esc, opts, $, fmtDay, fmtShort, fmtStamp, fmtPhone, row, recruitCard, datalists, fade, store, picker, ICON_EDIT } from './werving.js';
+import { el, whenText, actions, saveLink } from './zoomui.js';
 
 await setupPage();
 
@@ -922,6 +923,45 @@ function openDetail(id) { fade(() => gotoDetail(id)); }
 function closeDetail() {
   fade(() => { detailId = null; confirmDel = null; renderShell(); renderList(); window.scrollTo(0, listScroll); });
 }
+// Intake: Zoom-meetings die aan deze kandidaat gekoppeld zijn (koppelen gebeurt op Kanalen → Zoom).
+async function loadIntake(id) {
+  const { ok, data } = await api(`/api/zoom?candidate=${encodeURIComponent(id)}`).catch(() => ({ ok: false, data: {} }));
+  const card = $('intake-card');
+  if (!card || detailId !== id) return;
+  const items = ok ? data.items || [] : [];
+  const kids = [el('h2', {}, 'Intake')];
+  if (!ok) kids.push(el('p', { className: 'muted zm-intake-msg' }, data.error || 'De intake kan nu niet worden geladen.'));
+  else if (!items.length) {
+    const p = el('p', { className: 'muted zm-intake-msg' }, 'Nog geen Zoom-meeting gekoppeld. ');
+    p.append(el('a', { href: 'kanalen-zoom.html' }, 'Koppel een meeting via Kanalen → Zoom'), document.createTextNode('.'));
+    kids.push(p);
+  } else {
+    const ul = el('ul', { className: 'zm-list zm-intake' });
+    for (const m of items) {
+      const li = el('li', { className: 'zm-item' });
+      const top = el('div', { className: 'zm-top' });
+      top.append(el('span', { className: 'zm-when' }, whenText(m)),
+        el('span', { className: `pill zm-kind ${m.kind}` }, m.kind === 'gepland' ? 'Gepland' : m.kind === 'opname' ? 'Opname' : 'Geweest'));
+      li.append(top, el('strong', { className: 'zm-topic' }, m.topic || 'Zoom-meeting'));
+      const sub = [m.host && `Host: ${m.host}`, m.minutes ? `${m.minutes} min` : ''].filter(Boolean).join(' · ');
+      if (sub) li.append(el('p', { className: 'zm-sub' }, sub));
+      if (m.transcript) {
+        const lines = m.transcript.split('\n').filter(Boolean);
+        const prev = lines.slice(0, 3).map((l) => l.replace(/^\[\d{1,4}:\d{2}\]\s*/, '')).join(' ');
+        li.append(el('p', { className: 'zm-preview' }, prev));
+      }
+      const acts = actions(m);
+      const off = el('button', { type: 'button', className: 'link' }, 'Ontkoppelen');
+      off.addEventListener('click', async () => { off.disabled = true; try { await saveLink(m, ''); loadIntake(id); } catch (e) { off.textContent = e.message; } });
+      acts.append(off);
+      li.append(acts);
+      ul.append(li);
+    }
+    kids.push(ul);
+  }
+  card.replaceChildren(...kids);
+}
+
 function renderDetail() {
   const d = curCand(detailId);
   const back = '<button type="button" class="back" id="d-back">← Kandidaten</button>';
@@ -971,11 +1011,13 @@ function renderDetail() {
       '</div>' +
     '</div>' +
     (zz ? `<section class="pcard full"><h2>Mobiliteit en talen</h2><div class="trio">${mobRows}</div></section>` : '') +
+    '<section class="pcard full" id="intake-card"><h2>Intake</h2><p class="muted zm-intake-msg">Laden…</p></section>' +
     docsCard(d) +
     (d.note ? `<section class="pcard full"><h2>Notitie</h2><div class="ktext">${esc(d.note)}</div></section>` : '') +
     recruitCard(d) +
     `<div class="dfoot"><span>Toegevoegd door ${esc(by)}${d.at ? ` op ${esc(fmtStamp(d.at))}` : ''}</span>${delHtml}</div></div>`;
   $('d-back').addEventListener('click', closeDetail);
+  loadIntake(d.id);
   wireDocDrop();
   $('d-edit').addEventListener('click', () => openForm(d));
   const wireCheck = (id, field) => {

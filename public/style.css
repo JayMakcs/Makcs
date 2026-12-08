@@ -1239,6 +1239,32 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 .cal-pick button:hover, .cal-pick button:focus-visible { background: var(--accent-soft); border-color: var(--accent-soft); }
 .cal-pick button b { font-size: 14px; font-weight: 600; }
 .cal-pick button small { font-size: 12px; color: var(--muted); }
+/* Zoom: meetings, opnames en transcripten (Kanalen → Zoom en Intake bij een kandidaat) */
+.hub .zm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 14px 0 16px; }
+.hub .zm-bar input[type=search] { flex: 1 1 220px; min-width: 0; margin: 0; }
+.hub .zm-bar .rpseg button { padding: 8px 14px; }
+.hub .zm-n { font-weight: 600; opacity: .75; margin-left: 4px; }
+.hub .zm-only { margin: 0; white-space: nowrap; }
+.hub .zm-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 12px; }
+.hub .zm-intake { margin: 6px 0 10px; }
+.hub .zm-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+.hub .zm-empty { color: var(--muted); padding: 8px 2px; }
+.hub .zm-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.hub .zm-when { font-size: 13px; font-weight: 700; color: var(--accent); margin-right: auto; }
+.hub .zm-kind { font-size: 11px; padding: 2px 8px; }
+.hub .zm-kind.gepland { background: var(--accent-soft); color: var(--accent); }
+.hub .zm-kind.opname { background: var(--ok-bg); color: var(--ok); }
+.hub .zm-kind.geweest { background: var(--neutral-bg); color: var(--muted); }
+.hub .zm-kind.tx { background: var(--notice-bg); color: var(--text); }
+.hub .zm-topic { font-size: 15px; overflow-wrap: anywhere; }
+.hub .zm-sub { margin: 0; font-size: 13px; color: var(--muted); }
+.hub .zm-preview { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.hub .zm-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hub .zm-acts a.btn { text-decoration: none; display: inline-block; }
+.hub .zm-acts .link { font-size: 13px; padding: 0; margin-left: auto; }
+.hub .zm-item .cal-link { padding-top: 8px; border-top: 1px solid var(--border); }
+.hub .zm-suggest { font-size: 13px; padding: 0; font-weight: 600; }
+.hub .zm-intake-msg { margin: 4px 0 12px; font-size: 14px; }
 .pc-devices { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .pc-device { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 13px; font-weight: 500; }
 .pc-device strong { font-size: 15px; }
