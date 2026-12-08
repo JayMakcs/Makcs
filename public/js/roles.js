@@ -5,7 +5,7 @@
 
 export const ROLES = {
   beheerder: { label: 'Beheerder', description: 'Beheert gebruikers en ziet alles' },
-  medewerker: { label: 'Medewerker', description: 'Ziet de Makcs Agenda' },
+  medewerker: { label: 'Medewerker', description: 'Werkt in de app' },
   klant: { label: 'Klant', description: 'Ziet alleen het klantgedeelte' },
 };
 
@@ -22,15 +22,15 @@ const ADMIN = ['beheerder'];
 export const PAGES = [
   { path: '/start.html', title: 'Start', roles: ALL },
 
-  { path: '/werving-kandidaten.html', title: 'Kandidaten', roles: ADMIN, text: 'Kandidaten zoeken en volgen' },
-  { path: '/werving-klanten.html', title: 'Klanten', roles: ADMIN, text: 'Klanten voor wie we werven' },
-  { path: '/werving-contactpersonen.html', title: 'Contactpersonen', roles: ADMIN, text: 'Alle contactpersonen bij klanten' },
-  { path: '/verkoop-aanvragen.html', title: 'Aanvragen', roles: ADMIN, text: 'Binnengekomen aanvragen' },
-  { path: '/verkoop-plaatsingen.html', title: 'Plaatsingen', roles: ADMIN, text: 'Geplaatste kandidaten' },
+  { path: '/werving-kandidaten.html', title: 'Kandidaten', roles: STAFF, text: 'Kandidaten zoeken en volgen' },
+  { path: '/werving-klanten.html', title: 'Klanten', roles: STAFF, text: 'Klanten voor wie we werven' },
+  { path: '/werving-contactpersonen.html', title: 'Contactpersonen', roles: STAFF, text: 'Alle contactpersonen bij klanten' },
+  { path: '/verkoop-aanvragen.html', title: 'Aanvragen', roles: STAFF, text: 'Binnengekomen aanvragen' },
+  { path: '/verkoop-plaatsingen.html', title: 'Plaatsingen', roles: STAFF, text: 'Geplaatste kandidaten' },
   { path: '/planning-agenda.html', title: 'Makcs Agenda', roles: STAFF, text: 'Gedeelde agenda van beheerders en medewerkers' },
   { path: '/planning-calendly.html', title: 'Calendly', roles: ADMIN, text: 'Ingeplande Calendly-afspraken' },
-  { path: '/kanalen-social-media.html', title: 'Social media', roles: ADMIN, text: 'Berichten en posts' },
-  { path: '/kanalen-whatsapp.html', title: 'WhatsApp', roles: ADMIN, text: 'WhatsApp-gesprekken' },
+  { path: '/kanalen-social-media.html', title: 'Social media', roles: STAFF, text: 'Berichten en posts' },
+  { path: '/kanalen-whatsapp.html', title: 'WhatsApp', roles: STAFF, text: 'WhatsApp-gesprekken' },
   { path: '/rapportage.html', title: 'Rapportage', roles: ADMIN, text: 'Cijfers en overzichten' },
   { path: '/controle.html', title: 'Controle', roles: ADMIN, text: 'Controles en signaleringen' },
   { path: '/connecties-plaud.html', title: 'Plaud', roles: ADMIN, text: 'De Plaud-recorders van Casper en JayJay' },

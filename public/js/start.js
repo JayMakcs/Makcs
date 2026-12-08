@@ -1,7 +1,8 @@
 // Startpagina.
 // - Iedereen: notities (beheerders kunnen ze plaatsen en weghalen).
-// - Beheerders: twee blokjes, "Wachtwoord wijzigen" en een mini-agenda met de 3 belangrijkste afspraken van vandaag.
-// - Medewerkers en klanten: tegels naar hun onderdelen, gegroepeerd zoals in het menu.
+// - Beheerders en medewerkers: twee blokjes, "Wachtwoord wijzigen" en een mini-agenda met de 3 belangrijkste afspraken
+//   van vandaag uit de gedeelde Makcs Agenda. De rest staat in de bovenbalk.
+// - Klanten: tegels naar hun onderdelen, gegroepeerd zoals in het menu.
 import { setupPage } from './layout.js';
 import { api } from './api.js';
 import { menuFor, pageFor, HOME } from './roles.js';
@@ -14,11 +15,12 @@ const show = (id, text) => { $(id).textContent = text || ''; $(id).hidden = !tex
 playIntroIfQueued(); // net ingelogd? dan eerst de logo-intro over de pagina heen
 const me = await setupPage();
 const isAdmin = me.role === 'beheerder';
+const isStaff = isAdmin || me.role === 'medewerker';
 const hour = new Date().getHours();
 $('greeting').textContent = `${hour < 12 ? 'Goedemorgen' : hour < 18 ? 'Goedemiddag' : 'Goedenavond'}, ${me.name}`;
 const todayText = new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
 $('today').textContent = todayText.charAt(0).toUpperCase() + todayText.slice(1);
-if (me.role === 'beheerder') {
+if (isStaff) {
   $('home-grid').classList.add('two');
   document.body.classList.add('fit'); // op de computer past de startpagina precies in beeld (geen scrollen)
 }
@@ -103,7 +105,7 @@ if (isAdmin) {
 }
 loadNotes();
 
-/* ---------- beheerders: wachtwoord + mini-agenda ---------- */
+/* ---------- beheerders en medewerkers: wachtwoord + mini-agenda (Makcs Agenda) ---------- */
 const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
 
 async function loadAgenda() {
@@ -124,7 +126,7 @@ async function loadAgenda() {
   show('ag-more', more > 0 ? `en nog ${more} andere afspra${more === 1 ? 'ak' : 'ken'}` : '');
 }
 
-if (isAdmin) {
+if (isStaff) {
   $('blocks').hidden = false;
   const toggle = (open) => { $('ag-form').hidden = !open; $('ag-add-btn').hidden = open; show('ag-error'); if (open) $('ag-title-in').focus(); };
   $('ag-add-btn').addEventListener('click', () => toggle(true));
@@ -144,7 +146,7 @@ if (isAdmin) {
   });
   loadAgenda();
 } else {
-  /* ---------- medewerkers en klanten: tegels ---------- */
+  /* ---------- klanten: tegels ---------- */
   const tile = (p) => {
     const a = el('a', { className: 'tile', href: p.path });
     a.append(el('strong', {}, p.title), el('span', {}, p.text ?? ''));
