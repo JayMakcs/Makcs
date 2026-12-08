@@ -24,7 +24,7 @@ if (isStaff) {
   $('home-grid').classList.add('two');
   document.body.classList.add('fit'); // op de computer past de startpagina precies in beeld (geen scrollen)
 }
-$('lead').textContent = me.role === 'klant'
+$('lead').textContent = !isStaff
   ? 'Fijn dat je er bent. Hieronder vind je alles wat voor jou klaarstaat.'
   : 'Fijn dat je er bent. Dit staat er vandaag voor je klaar.';
 // Korte samenvatting van de dag in de banner.

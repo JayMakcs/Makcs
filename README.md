@@ -4,22 +4,22 @@ Een simpele web app die we pagina voor pagina opbouwen. Draait gratis op **Verce
 
 ## Rollen en pagina's
 
-Er zijn drie rollen: **beheerder**, **medewerker** en **klant**. Wie welke pagina ziet, staat op één plek: `public/js/roles.js`. Het menu bovenaan past zich daar vanzelf op aan, en de server gebruikt hetzelfde bestand om te controleren wie welke gegevens mag ophalen.
+Er zijn vijf rollen: **beheerder**, **medewerker**, **klant**, **kandidaat** en **zaterdag**. Kandidaat en Zaterdag zien voorlopig alleen Start (notities en de tegel Wachtwoord wijzigen). Wie welke pagina ziet, staat op één plek: `public/js/roles.js`. Het menu bovenaan past zich daar vanzelf op aan, en de server gebruikt hetzelfde bestand om te controleren wie welke gegevens mag ophalen.
 
 Het menu bovenaan (tabbladen met ▾ klappen uit met keuzes):
 
-| Tabblad | Keuzes | Beheerder | Medewerker | Klant |
-|---|---|---|---|---|
-| Start | notities voor iedereen (beheerders plaatsen ze); beheerders en medewerkers: blokjes Wachtwoord wijzigen + mini-agenda (3 belangrijkste afspraken van vandaag uit de Makcs Agenda); klanten: tegels | ✓ | ✓ | ✓ |
-| Werving ▾ | Kandidaten, Klanten, Contactpersonen | ✓ | ✓ | |
-| Verkoop ▾ | Aanvragen, Plaatsingen | ✓ | ✓ | |
-| Planning ▾ | Makcs Agenda (gedeeld door beheerders en medewerkers) | ✓ | ✓ | |
-| | Calendly | ✓ | | |
-| Kanalen ▾ | Social media, WhatsApp | ✓ | ✓ | |
-| Rapportage & controle ▾ | Rapportage, Controle | ✓ | | |
-| Connecties ▾ | Plaud (de Plaud-recorders van Casper en JayJay, elk met een CALLendar) | ✓ | | |
-| Klantportaal | | ✓ | | ✓ |
-| Gebruikers | uitnodigen en verwijderen | ✓ | | |
+| Tabblad | Keuzes | Beheerder | Medewerker | Klant | Kandidaat | Zaterdag |
+|---|---|---|---|---|---|---|
+| Start | notities voor iedereen (beheerders plaatsen ze); beheerders en medewerkers: blokjes Wachtwoord wijzigen + mini-agenda (3 belangrijkste afspraken van vandaag uit de Makcs Agenda); klanten, kandidaten en zaterdag: tegels | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Werving ▾ | Kandidaten, Klanten, Contactpersonen | ✓ | ✓ | | | |
+| Verkoop ▾ | Aanvragen, Plaatsingen | ✓ | ✓ | | | |
+| Planning ▾ | Makcs Agenda (gedeeld door beheerders en medewerkers) | ✓ | ✓ | | | |
+| | Calendly | ✓ | | | | |
+| Kanalen ▾ | Social media, WhatsApp | ✓ | ✓ | | | |
+| Rapportage & controle ▾ | Rapportage, Controle | ✓ | | | | |
+| Connecties ▾ | Plaud (de Plaud-recorders van Casper en JayJay, elk met een CALLendar) | ✓ | | | | |
+| Klantportaal | | ✓ | | ✓ | | |
+| Gebruikers | uitnodigen en verwijderen | ✓ | | | | |
 
 Wachtwoord wijzigen staat niet in het menu maar als tegel op Start (voor iedereen). Nog lege pagina's: Verkoop → Plaatsingen, Planning, en Kanalen → WhatsApp.
 

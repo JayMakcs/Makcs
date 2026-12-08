@@ -7,14 +7,16 @@ export const ROLES = {
   beheerder: { label: 'Beheerder', description: 'Beheert gebruikers en ziet alles' },
   medewerker: { label: 'Medewerker', description: 'Werkt in de app' },
   klant: { label: 'Klant', description: 'Ziet alleen het klantgedeelte' },
+  kandidaat: { label: 'Kandidaat', description: 'Ziet voorlopig alleen Start en Wachtwoord wijzigen' },
+  zaterdag: { label: 'Zaterdag', description: 'Ziet voorlopig alleen Start en Wachtwoord wijzigen' },
 };
 
 export const ROLE_NAMES = Object.keys(ROLES);
 
-// Rol die een nieuwe uitnodiging standaard krijgt: de rol met de minste rechten.
+// Rol die een nieuwe uitnodiging standaard krijgt.
 export const DEFAULT_ROLE = 'klant';
 
-const ALL = ['beheerder', 'medewerker', 'klant'];
+const ALL = ['beheerder', 'medewerker', 'klant', 'kandidaat', 'zaterdag'];
 const STAFF = ['beheerder', 'medewerker'];
 const ADMIN = ['beheerder'];
 
