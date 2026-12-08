@@ -88,10 +88,9 @@ const candByEmail = (e) => cands.find((c) => String(c.email || '').trim().toLowe
 
 function planHtml() {
   if (!plan.start) plan.start = nextSlot();
-  const emails = cands.filter((c) => c.email).map((c) => `<option value="${esc(String(c.email).trim())}">${esc(candName(c))}</option>`).join('');
   return '<section class="pcard zm-plan"><h2>Videocall plannen</h2>' +
     '<form id="zm-plan" class="zm-plan-form" autocomplete="off">' +
-      `<div class="zm-f-mail"><label for="zm-mail">E-mailadres</label><input type="email" id="zm-mail" list="zm-mails" required placeholder="naam@voorbeeld.nl" value="${esc(plan.email)}"><datalist id="zm-mails">${emails}</datalist></div>` +
+      `<div class="zm-f-mail"><label for="zm-mail">E-mailadres</label><input type="email" id="zm-mail" name="zm-invite" required autocomplete="off" spellcheck="false" value="${esc(plan.email)}"></div>` +
       `<div><label for="zm-when">Datum en tijd</label><input type="datetime-local" id="zm-when" required step="300" value="${esc(plan.start)}"></div>` +
       `<div><label for="zm-dur">Duur</label><select id="zm-dur">${[15, 30, 45, 60, 90].map((m) => `<option value="${m}"${m === plan.minutes ? ' selected' : ''}>${m} min</option>`).join('')}</select></div>` +
       `<div class="zm-f-go"><button type="submit" class="btn primary" id="zm-go"${plan.busy ? ' disabled' : ''}>${plan.busy ? 'Plannen…' : 'Plannen en uitnodigen'}</button></div>` +
