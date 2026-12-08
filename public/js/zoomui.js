@@ -12,7 +12,9 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export function whenText(m) {
   if (!m.start) return '';
   const d = new Date(m.start);
-  return `${cap(d.toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))} · ${d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}`;
+  // Altijd in Nederlandse tijd, net als in de uitnodiging.
+  const tz = { timeZone: 'Europe/Amsterdam' };
+  return `${cap(d.toLocaleDateString('nl-NL', { ...tz, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))} · ${d.toLocaleTimeString('nl-NL', { ...tz, hour: '2-digit', minute: '2-digit' })}`;
 }
 
 // Transcript midden in beeld (sluiten met ×, Esc of klikken naast het venster).

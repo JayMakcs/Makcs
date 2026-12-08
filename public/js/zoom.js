@@ -4,11 +4,13 @@
 import { setupPage } from './layout.js';
 import { api } from './api.js';
 import { esc, $, fmtStamp } from './werving.js';
-import { el, whenText, linkBox, actions, loadCandidates } from './zoomui.js';
+import { el, whenText, linkBox, actions, loadCandidates, candName } from './zoomui.js';
 
 await setupPage();
 
 const main = $('main');
+let cands = [];
+const plan = { email: '', start: '', minutes: 30, busy: false, msg: '', bad: false, link: '' };
 const st = { connected: null, canManage: false, items: [], syncedAt: null, error: '', busy: false, tab: 'opnames', q: '', only: false, note: '', noteBad: false };
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -26,6 +28,7 @@ function render() {
       `<button type="button" class="btn" id="zm-refresh" ${st.busy ? 'disabled' : ''}>${st.busy ? 'Laden…' : 'Verversen'}</button></div>`) +
     '<p class="lead">Meetings, opnames en transcripten uit Zoom. Koppel een meeting aan een kandidaat: dan staat hij bij die kandidaat onder <b>Intake</b>.</p>' +
     (st.error ? `<p class="rp-msg bad">${esc(st.error)}</p>` : '') + noteHtml() +
+    planHtml() +
     '<div class="zm-bar">' +
       `<div class="rpseg" role="group" aria-label="Weergave"><button type="button" data-tab="opnames" aria-pressed="${st.tab === 'opnames'}">Opnames en meetings <span class="zm-n">${past.length}</span></button>` +
       `<button type="button" data-tab="gepland" aria-pressed="${st.tab === 'gepland'}">Gepland <span class="zm-n">${planned.length}</span></button></div>` +
@@ -36,6 +39,7 @@ function render() {
     `<p class="rp-foot">${linked} van ${st.items.length} meetings gekoppeld aan een kandidaat.` +
       (st.canManage ? ' · <button type="button" class="link" id="zm-off">Koppeling met Zoom verwijderen</button>' : '') + '</p>';
   drawList();
+  wirePlan();
   $('zm-refresh').addEventListener('click', () => load(true));
   main.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { st.tab = b.dataset.tab; render(); }));
   $('zm-q').addEventListener('input', (e) => { st.q = e.target.value; drawList(); });
@@ -75,6 +79,62 @@ function item(m) {
   return li;
 }
 
+
+/* ---------- videocall plannen: alleen e-mail en tijd ---------- */
+const pad = (n) => String(n).padStart(2, '0');
+const localIso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+function nextSlot() { const d = new Date(Date.now() + 60 * 60_000); d.setMinutes(d.getMinutes() < 30 ? 30 : 60, 0, 0); return localIso(d); }
+const candByEmail = (e) => cands.find((c) => String(c.email || '').trim().toLowerCase() === String(e || '').trim().toLowerCase());
+
+function planHtml() {
+  if (!plan.start) plan.start = nextSlot();
+  const emails = cands.filter((c) => c.email).map((c) => `<option value="${esc(String(c.email).trim())}">${esc(candName(c))}</option>`).join('');
+  return '<section class="pcard zm-plan"><h2>Videocall plannen</h2>' +
+    '<form id="zm-plan" class="zm-plan-form" autocomplete="off">' +
+      `<div class="zm-f-mail"><label for="zm-mail">E-mailadres</label><input type="email" id="zm-mail" list="zm-mails" required placeholder="naam@voorbeeld.nl" value="${esc(plan.email)}"><datalist id="zm-mails">${emails}</datalist></div>` +
+      `<div><label for="zm-when">Datum en tijd</label><input type="datetime-local" id="zm-when" required step="300" value="${esc(plan.start)}"></div>` +
+      `<div><label for="zm-dur">Duur</label><select id="zm-dur">${[15, 30, 45, 60, 90].map((m) => `<option value="${m}"${m === plan.minutes ? ' selected' : ''}>${m} min</option>`).join('')}</select></div>` +
+      `<div class="zm-f-go"><button type="submit" class="btn primary" id="zm-go"${plan.busy ? ' disabled' : ''}>${plan.busy ? 'Plannen…' : 'Plannen en uitnodigen'}</button></div>` +
+    '</form>' +
+    `<p class="zm-who" id="zm-who"></p>` +
+    (plan.msg ? `<p class="rp-msg${plan.bad ? ' bad' : ' good'}">${esc(plan.msg)}${plan.link ? ` <a href="${esc(plan.link)}">Naar de kandidaat</a>` : ''}</p>` : '') +
+    '</section>';
+}
+function showWho() {
+  const w = $('zm-who'); if (!w) return;
+  const e = $('zm-mail').value.trim();
+  const c = e ? candByEmail(e) : null;
+  w.className = `zm-who${c ? ' hit' : ''}`;
+  w.textContent = !e ? 'De uitnodiging gaat naar dit e-mailadres; de call komt meteen bij de kandidaat met dit adres onder Intake.'
+    : c ? `Kandidaat: ${candName(c)}${c.title ? ` · ${c.title}` : ''} — de call komt bij deze kandidaat onder Intake.`
+      : 'Geen kandidaat met dit e-mailadres: de uitnodiging gaat wel de deur uit, maar de call wordt nergens gekoppeld.';
+}
+function wirePlan() {
+  const f = $('zm-plan'); if (!f) return;
+  $('zm-mail').addEventListener('input', (e) => { plan.email = e.target.value; showWho(); });
+  $('zm-when').addEventListener('input', (e) => { plan.start = e.target.value; });
+  $('zm-dur').addEventListener('change', (e) => { plan.minutes = Number(e.target.value); });
+  showWho();
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    Object.assign(plan, { email: $('zm-mail').value.trim(), start: $('zm-when').value, minutes: Number($('zm-dur').value), busy: true, msg: '', link: '' });
+    render();
+    const { ok, data } = await api('/api/zoom', { action: 'schedule', email: plan.email, start: plan.start, minutes: plan.minutes }).catch(() => ({ ok: false, data: {} }));
+    plan.busy = false;
+    if (!ok) { Object.assign(plan, { msg: data.error || 'Plannen lukt nu niet.', bad: true }); render(); return; }
+    const when = whenText(data.item);
+    const who = data.candidate ? ` met ${data.candidate.name}` : '';
+    const mail = data.mailed ? ` De uitnodiging is gemaild naar ${plan.email}.`
+      : ` Let op: de uitnodiging is niet gemaild (${data.mailError}). Stuur de link zelf: ${data.item.join}`;
+    const linked = data.candidate ? ' Staat bij de kandidaat onder Intake.' : '';
+    Object.assign(plan, { msg: `Videocall gepland${who}: ${when}.${mail}${linked}`, bad: !data.mailed,
+      link: data.candidate ? `werving-kandidaten.html#kandidaat=${encodeURIComponent(data.candidate.id)}` : '', email: '', start: nextSlot() });
+    st.items = [data.item, ...st.items.filter((m) => m.id !== data.item.id)];
+    st.tab = 'gepland';
+    render();
+  });
+}
+
 function renderConnect() {
   if (!st.canManage) {
     main.innerHTML = `${head()}<p class="lead">Zoom is nog niet gekoppeld. Een beheerder kan dat hier doen; daarna zie je de meetings, opnames en transcripten.</p>`;
@@ -85,7 +145,7 @@ function renderConnect() {
     '<ol class="rp-steps">' +
       '<li>Ga naar <b>marketplace.zoom.us</b>, log in met het Zoom-account van Makcs en kies <b>Develop → Build App</b>.</li>' +
       '<li>Kies <b>Server-to-Server OAuth App</b> (gratis) en geef hem een naam, bijv. <code>Makcs app</code>.</li>' +
-      '<li>Bij <b>Scopes</b>: voeg toe <code>user:read:list_users:admin</code>, <code>meeting:read:list_meetings:admin</code>, <code>cloud_recording:read:list_user_recordings:admin</code> en <code>cloud_recording:read:list_recording_files:admin</code>.</li>' +
+      '<li>Bij <b>Scopes</b>: voeg toe <code>user:read:list_users:admin</code>, <code>meeting:read:list_meetings:admin</code>, <code>cloud_recording:read:list_user_recordings:admin</code>, <code>cloud_recording:read:list_recording_files:admin</code> en (om calls te plannen) <code>meeting:write:meeting:admin</code>.</li>' +
       '<li>Vul de verplichte gegevens in en klik op <b>Activate your app</b>.</li>' +
       '<li>Kopieer bij <b>App Credentials</b> de drie gegevens hieronder.</li>' +
     '</ol>' +
@@ -124,5 +184,5 @@ async function load(force) {
 }
 
 render();
-loadCandidates().catch(() => {});
+loadCandidates().then((l) => { cands = l; if (st.connected) render(); }, () => {});
 await load(false);
