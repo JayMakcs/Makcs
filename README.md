@@ -4,7 +4,7 @@ Een simpele web app die we pagina voor pagina opbouwen. Draait gratis op **Verce
 
 ## Rollen en pagina's
 
-Er zijn vijf rollen: **beheerder**, **medewerker**, **klant**, **kandidaat** en **zaterdag**. Kandidaat en Zaterdag zien voorlopig alleen Start (notities en de tegel Wachtwoord wijzigen). Wie welke pagina ziet, staat op één plek: `public/js/roles.js`. Het menu bovenaan past zich daar vanzelf op aan, en de server gebruikt hetzelfde bestand om te controleren wie welke gegevens mag ophalen.
+Er zijn vijf rollen: **beheerder**, **medewerker**, **klant**, **kandidaat** en **zaterdag**. Kandidaat en Zaterdag zien voorlopig alleen Start (notities en de tegel Wachtwoord wijzigen). Een kandidaat doet na het inloggen eerst de **onboarding** (zie hieronder). Wie welke pagina ziet, staat op één plek: `public/js/roles.js`. Het menu bovenaan past zich daar vanzelf op aan, en de server gebruikt hetzelfde bestand om te controleren wie welke gegevens mag ophalen.
 
 Het menu bovenaan (tabbladen met ▾ klappen uit met keuzes):
 
@@ -48,6 +48,7 @@ Open je een pagina die niet bij je rol hoort, dan word je teruggestuurd naar Sta
    - De server haalt hooguit eens per 5 minuten (of met **Verversen**) de meetings en de opnames van de laatste 90 dagen op, downloadt nieuwe transcripten (WebVTT) en bewaart alles in de tabel `zoom_meetings`; oudere opnames en koppelingen blijven staan. Opnames en transcripten bestaan alleen bij cloud-opnames (betaald Zoom-abonnement, met *Audio transcript* aan).
    - **Videocall plannen:** alleen e-mailadres en tijd invullen (duur standaard 30 min). De app maakt de meeting aan op het Zoom-account van de eigenaar, mailt de uitnodiging met de link via Outlook (zie *Outlook instellen*) en koppelt de call meteen aan de kandidaat met dat e-mailadres (Intake). Is mailen niet ingesteld, dan toont de app de link om zelf te versturen. Hetzelfde formulier staat bij elke kandidaat onder **Intake** (e-mail al ingevuld); de call komt dan altijd bij die kandidaat.
    - Lokaal testen met een nagebootste Zoom-server: `ZOOM_TEST_BASE=http://127.0.0.1:<poort>`.
+12. **Onboarding kandidaten** (`public/onboarding.html`, `public/js/onboarding.js`, vragen in `public/js/onboarding-questions.js`, server `lib/api/onboarding.js`): een kandidaat komt na het inloggen (en na het kiezen van een eigen wachtwoord) eerst op een vragenlijst, één vraag per scherm en zonder voortgangsbalk of teller. Elk antwoord wordt meteen bewaard (tabel `onboarding`), dus stoppen en later verdergaan kan. Na de laatste vraag komen de antwoorden in het kandidaatprofiel (Werving → Kandidaten): een kandidaat met hetzelfde e-mailadres wordt bijgewerkt (documenten en notities blijven staan), anders komt er een nieuwe bij ("toegevoegd door … (onboarding)"). Daarna komt de vragenlijst niet meer terug. Vragen aanpassen: alleen `onboarding-questions.js`. Beheerders kunnen `/onboarding.html` openen als voorbeeld; dan wordt niets bewaard.
 
 ## Gebruikers
 

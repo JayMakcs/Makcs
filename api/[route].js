@@ -10,6 +10,7 @@ import * as r_login from '../lib/api/login.js';
 import * as r_logout from '../lib/api/logout.js';
 import * as r_me from '../lib/api/me.js';
 import * as r_notes from '../lib/api/notes.js';
+import * as r_onboarding from '../lib/api/onboarding.js';
 import * as r_password from '../lib/api/password.js';
 import * as r_plaud from '../lib/api/plaud.js';
 import * as r_plaud_calls from '../lib/api/plaud-calls.js';
@@ -33,6 +34,7 @@ const ROUTES = {
   'logout': r_logout,
   'me': r_me,
   'notes': r_notes,
+  'onboarding': r_onboarding,
   'password': r_password,
   'plaud': r_plaud,
   'plaud-calls': r_plaud_calls,

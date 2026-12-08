@@ -7,7 +7,7 @@ export const ROLES = {
   beheerder: { label: 'Beheerder', description: 'Beheert gebruikers en ziet alles' },
   medewerker: { label: 'Medewerker', description: 'Werkt in de app' },
   klant: { label: 'Klant', description: 'Ziet alleen het klantgedeelte' },
-  kandidaat: { label: 'Kandidaat', description: 'Ziet voorlopig alleen Start en Wachtwoord wijzigen' },
+  kandidaat: { label: 'Kandidaat', description: 'Doet eerst de onboarding (vragenlijst), ziet daarna Start' },
   zaterdag: { label: 'Zaterdag', description: 'Ziet voorlopig alleen Start en Wachtwoord wijzigen' },
 };
 
@@ -43,6 +43,8 @@ export const PAGES = [
   { path: '/klanten.html', title: 'Klantportaal', roles: ['beheerder', 'klant'], text: 'Jouw klantgegevens en overzicht' },
   { path: '/beheer.html', title: 'Gebruikers', roles: ADMIN, text: 'Gebruikers uitnodigen en verwijderen' },
   { path: '/wachtwoord.html', title: 'Wachtwoord wijzigen', roles: ALL, text: 'Kies een nieuw wachtwoord' },
+  // Niet in het menu: kandidaten komen hier na het inloggen vanzelf, tot de vragenlijst af is. Beheerders zien een voorbeeld.
+  { path: '/onboarding.html', title: 'Welkom', roles: ['kandidaat', 'beheerder'], text: 'Vragenlijst voor nieuwe kandidaten' },
 ];
 
 // Het menu bovenaan. Een tabblad met "items" klapt uit met die keuzes.

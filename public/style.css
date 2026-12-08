@@ -1591,3 +1591,59 @@ body.offline-page { display: grid; place-items: center; min-height: 100vh; paddi
 .portal .pt-list a.pt-strong:hover { text-decoration: underline; }
 @media (max-width: 900px) { .portal .pt-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .portal .pt-list .pill.pt-hot { background: var(--accent-soft); color: var(--accent); box-shadow: 0 0 10px rgba(var(--glow), .25); }
+
+/* ---------- Onboarding kandidaten: één vraag per scherm, zonder voortgang ---------- */
+.ob { min-height: calc(100vh - 140px); min-height: calc(100dvh - 140px); display: flex; align-items: center; justify-content: center; padding-top: 24px; padding-bottom: 24px; }
+.ob::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40vw 32vw at 10% 20%, rgba(var(--glow), .16), transparent 70%),
+    radial-gradient(36vw 30vw at 90% 40%, rgba(var(--glow), .12), transparent 70%),
+    radial-gradient(44vw 30vw at 45% 100%, rgba(var(--glow), .10), transparent 70%);
+}
+.ob-card {
+  width: min(640px, 100%); padding: 40px 44px; border-radius: 22px; border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card) 76%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 18px 60px rgba(var(--glow), .14);
+}
+.ob-card.in { animation: ob-in .35s ease both; }
+@keyframes ob-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ob-card.in { animation: none; } }
+.ob-card.welcome { text-align: center; }
+.ob-card.welcome .ob-nav { justify-content: center; }
+.ob-logo { display: block; margin: 0 auto 14px; }
+.ob-card h1 { margin: 0 0 10px; font-size: 30px; line-height: 1.2; }
+.ob-lead { margin: 0 auto; max-width: 46ch; color: var(--muted); font-size: 16px; line-height: 1.6; }
+.ob-preview { margin: 16px auto 0; padding: 8px 12px; border-radius: 10px; background: var(--notice-bg); color: var(--text); font-size: 14px; max-width: 46ch; }
+.ob-q { font-size: 28px; }
+.ob-hint { margin: 0 0 6px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.ob-body { margin-top: 22px; display: flex; flex-direction: column; gap: 14px; }
+.ob-input { width: 100%; box-sizing: border-box; font: inherit; font-size: 18px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; margin: 0; }
+.ob-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+textarea.ob-input { resize: vertical; min-height: 130px; line-height: 1.5; }
+.ob-field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.ob-affix { display: flex; align-items: center; gap: 10px; font-size: 18px; color: var(--muted); }
+.ob-affix .ob-input { max-width: 200px; }
+.ob-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.ob-opt { font: inherit; font-size: 16px; font-weight: 600; text-align: left; padding: 14px 16px; border-radius: 12px; cursor: pointer; color: var(--text); background: var(--card); border: 1px solid var(--border); transition: border-color .15s, background .15s; }
+.ob-opt:hover { border-color: var(--accent); }
+.ob-opt:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--accent-soft); border-color: var(--accent); }
+.ob-opt[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.ob-msg { margin: 12px 0 0; min-height: 1.4em; color: var(--error); font-size: 14px; font-weight: 600; }
+.ob-msg:empty { min-height: 0; margin: 0; }
+.ob-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 26px; }
+.ob-btn { font: inherit; font-size: 16px; font-weight: 700; padding: 12px 22px; border-radius: 12px; cursor: pointer; border: 1px solid var(--accent); }
+.ob-btn.primary { background: var(--accent); color: #fff; margin-left: auto; }
+.ob-card.welcome .ob-btn.primary { margin-left: 0; }
+.ob-btn.primary:hover { background: var(--accent-hover); }
+.ob-btn.primary:disabled { opacity: .6; }
+.ob-btn.ghost { background: transparent; color: var(--muted); border-color: transparent; padding-left: 0; }
+.ob-btn.ghost:hover { color: var(--text); }
+.ob-check { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; font-size: 32px; font-weight: 800; color: var(--ok); background: var(--ok-bg); }
+@media (max-width: 600px) {
+  .ob { align-items: flex-start; }
+  .ob-card { padding: 26px 20px; border-radius: 18px; }
+  .ob-card h1, .ob-q { font-size: 23px; }
+  .ob-opts { grid-template-columns: 1fr 1fr; }
+}

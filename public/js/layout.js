@@ -17,6 +17,8 @@ export async function setupPage() {
   if (me.mustChange && path !== '/wachtwoord.html') return stop('/wachtwoord.html');
   // Mag deze rol deze pagina niet zien? Terug naar de startpagina.
   if (!canSee(me.role, path)) return stop(HOME);
+  // Kandidaat die de onboarding nog niet heeft afgerond: eerst de vragenlijst.
+  if (me.onboarding && path !== '/onboarding.html') return stop('/onboarding.html');
 
   // Een subpagina (bijv. Callendar onder Plaud) licht het tabblad van zijn hoofdpagina op.
   renderTopbar(me, pageFor(path)?.parent || path);
@@ -46,7 +48,7 @@ function renderTopbar(me, path) {
   const nav = document.createElement('nav');
   nav.className = 'menu';
   nav.setAttribute('aria-label', 'Menu');
-  if (!me.mustChange) {
+  if (!me.mustChange && !me.onboarding) {
     for (const entry of menuFor(me.role)) nav.append(entry.items ? dropdown(entry, path) : link(entry.path, entry.title, entry.path === path));
   }
 
