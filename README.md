@@ -11,16 +11,17 @@ Het menu bovenaan (tabbladen met ▾ klappen uit met keuzes):
 | Tabblad | Keuzes | Beheerder | Medewerker | Klant |
 |---|---|---|---|---|
 | Start | notities voor iedereen (beheerders plaatsen ze); beheerders: blokjes Wachtwoord wijzigen + mini-agenda (3 belangrijkste afspraken van vandaag); anderen: tegels | ✓ | ✓ | ✓ |
-| Werving ▾ | Kandidaten, Klanten | ✓ | ✓ | |
-| Verkoop ▾ | Aanvragen, Plaatsingen | ✓ | ✓ | |
-| Planning ▾ | Agenda, Calendly | ✓ | ✓ | |
-| Kanalen ▾ | Social media, WhatsApp | ✓ | ✓ | |
+| Werving ▾ | Kandidaten, Klanten, Contactpersonen | ✓ | | |
+| Verkoop ▾ | Aanvragen, Plaatsingen | ✓ | | |
+| Planning ▾ | Makcs Agenda (gedeeld door beheerders en medewerkers) | ✓ | ✓ | |
+| | Calendly | ✓ | | |
+| Kanalen ▾ | Social media, WhatsApp | ✓ | | |
 | Rapportage & controle ▾ | Rapportage, Controle | ✓ | | |
 | Connecties ▾ | Plaud (de Plaud-recorders van Casper en JayJay, elk met een CALLendar) | ✓ | | |
 | Klantportaal | | ✓ | | ✓ |
 | Gebruikers | uitnodigen en verwijderen | ✓ | | |
 
-Wachtwoord wijzigen staat niet in het menu maar als tegel op Start (voor iedereen). De pagina's onder Verkoop, Planning, Kanalen en Rapportage & controle zijn nog leeg.
+Wachtwoord wijzigen staat niet in het menu maar als tegel op Start (voor iedereen). Medewerkers zien alleen de Makcs Agenda en Wachtwoord wijzigen; de server weigert hun ook de gegevens van werving, verkoop, kanalen en bestanden (`RECORD_ROLES` in `lib/records.js`). De pagina's onder Verkoop, Planning, Kanalen en Rapportage & controle zijn nog leeg.
 
 Open je een pagina die niet bij je rol hoort, dan word je teruggestuurd naar Start. Let op: de vaste tekst van een pagina staat gewoon in het HTML-bestand. Alles wat geheim moet blijven (klantgegevens e.d.) komt daarom altijd via de server (`lib/api/`), die met `requireRole` uit `lib/guard.js` de rol controleert.
 
