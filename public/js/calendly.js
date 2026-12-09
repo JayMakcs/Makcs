@@ -44,8 +44,7 @@ async function load(refresh = false) {
 function when(isoTs) {
   if (!isoTs) return 'nog niet';
   const d = new Date(isoTs);
-  const day = iso(d) === today() ? 'vandaag' : d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
-  return `${day} ${d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}`;
+  return d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
 }
 
 function render() {
@@ -53,7 +52,7 @@ function render() {
   const end = addDays(week, 6);
   $('cl-week').textContent = `Week ${weekNo(week)} · ${fmt(week, { day: 'numeric', month: parse(week).getMonth() === parse(end).getMonth() ? undefined : 'short' })} – ${fmt(end, { day: 'numeric', month: 'long', year: 'numeric' })}`;
   $('cl-status').innerHTML = st.connected
-    ? `<span>Gekoppeld met <b>${esc(st.name || st.email)}</b> · opgehaald ${esc(when(st.syncedAt))}</span>` +
+    ? `<span>Gekoppeld met <b>Makcs Agenda</b> · opgehaald ${esc(when(st.syncedAt))}</span>` +
       `<button type="button" class="btn small" data-act="refresh"${busy ? ' disabled' : ''}>${busy ? 'Ophalen…' : 'Vernieuwen'}</button>` +
       (state.canManage ? '<button type="button" class="link small" data-act="disconnect">Ontkoppelen</button>' : '')
     : '';
