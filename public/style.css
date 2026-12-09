@@ -2060,10 +2060,3 @@ body.bs-fit .bs-map svg { width: 30px; height: 26px; margin-top: -13px; }
 }
 @media (max-width: 760px) { body.bs-fit > main.page { row-gap: 0; } body.bs-fit .bs-stats { margin: 8px 0; } }
 @media (max-width: 760px) and (max-height: 620px) { .hub .bs-panel { padding: 8px 12px; gap: 5px; } .hub .bs-call { gap: 6px; } }
-/* Terugbelplanning: kopje per dag */
-.hub .bs-day { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 14px; background: var(--bg); border-top: 1px solid var(--border); }
-.hub .bs-day:first-child { border-top: 0; }
-.hub .bs-day b { font-size: 14.5px; }
-.hub .bs-day b::first-letter { text-transform: uppercase; }
-.hub .bs-day span { font-size: 13px; color: var(--muted); }
-.hub .bs-day.late b { color: var(--orange); }
