@@ -34,7 +34,7 @@ const OUTCOMES = [
   { key: '2', result: 'later', label: 'Beschikbaar vanaf…', group: 'ok', panel: true },
   { key: '3', result: 'bezet', label: 'Heeft werk', group: 'ok', panel: true },
   { key: '4', result: 'geen-interesse', label: 'Geen interesse meer', group: 'ok' },
-  { key: '5', result: 'geen-gehoor', label: 'Niet opgenomen', sub: 'volgende week opnieuw', group: 'miss' },
+  { key: '5', result: 'geen-gehoor', label: 'Niet opgenomen', group: 'miss' },
   { key: '6', result: 'voicemail', label: 'Voicemail ingesproken', group: 'miss' },
   { key: '7', result: 'terugbellen', label: 'Terugbellen volgende week', group: 'miss' },
   { key: '8', result: 'onjuist-nummer', label: 'Nummer klopt niet', group: 'miss' },
@@ -225,7 +225,7 @@ async function renderCall() {
   const rest = queue().filter((x) => x.d.id !== id).length;
   const hist = (d.calls || []).slice(0, 3).map((c) => `<li><span>${esc(when(c.at))}</span><b>${esc(resultText(c))}</b><span>${esc(c.by || '')}</span>${c.note ? `<em>${esc(c.note)}</em>` : ''}</li>`).join('');
   const btn = (o) => `<button type="button" class="bs-out ${o.group}${panel && panel.result === o.result ? ' on' : ''}" data-act="out" data-result="${o.result}">` +
-    `${fine ? `<kbd>${o.key}</kbd>` : ''}<span>${o.label}${o.sub ? `<small>${o.sub}</small>` : ''}</span></button>`;
+    `${fine ? `<kbd>${o.key}</kbd>` : ''}<span>${o.label}</span></button>`;
   // Links de kandidaat, rechts de uitkomsten met een vaste werkruimte eronder: zo verspringt er niets en past alles op één scherm.
   body.innerHTML = `<section class="bs-call${panel ? ' has-panel' : ''}" id="bs-card"><div class="bs-left">` +
     `<div class="bs-meta"><span>${forcedId ? 'Gekozen uit het overzicht' : esc(q ? q.why : '')}</span><span>${rest ? `daarna nog ${rest}` : 'de laatste in de rij'}</span></div>` +

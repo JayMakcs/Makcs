@@ -2039,7 +2039,6 @@ body.bs-fit .bs-map svg { width: 30px; height: 26px; margin-top: -13px; }
   .hub .bs-call.has-panel .bs-foot { display: none; }
 }
 /* Niet opgenomen: volgende week vanzelf in "vandaag terugbellen" */
-.hub .bs-out small { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); }
 .hub .bs-info { margin: 0; font-size: 13.5px; color: var(--muted); }
 .hub .bs-info b { color: var(--text); }
 .hub .bs-map.cb .back { fill: color-mix(in srgb, var(--accent) 55%, var(--card)); }
@@ -2048,7 +2047,6 @@ body.bs-fit .bs-map svg { width: 30px; height: 26px; margin-top: -13px; }
 @media (max-width: 760px) {
   body.bs-fit .bs-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   body.bs-fit .bs-stat span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hub .bs-out small { display: none; }
 }
 @media (max-width: 760px) {
   /* telefoon: titel even groot als in het overzicht; de drie mappen naast elkaar */
