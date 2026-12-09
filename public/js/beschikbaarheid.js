@@ -17,7 +17,7 @@ const main = document.getElementById('main');
 const $ = (id) => document.getElementById(id);
 const TZ = 'Europe/Amsterdam';
 const RECENT_DAYS = 7; // zo lang na een gesprek staat iemand niet opnieuw in de rij
-const RETRY_HOURS = 2; // zo lang na "geen gehoor" of "voicemail" komt iemand vandaag opnieuw aan de beurt
+const RETRY_HOURS = 1; // zo lang na "niet opgenomen" of "voicemail" komt iemand vandaag opnieuw aan de beurt
 const REACHED = ['beschikbaar', 'later', 'bezet', 'geen-interesse', 'bijgewerkt'];
 const fine = window.matchMedia('(pointer: fine)').matches;
 
@@ -36,7 +36,7 @@ const OUTCOMES = [
   { key: '4', result: 'geen-interesse', label: 'Geen interesse meer', group: 'ok' },
   { key: '5', result: 'geen-gehoor', label: 'Niet opgenomen', sub: 'volgende week opnieuw', group: 'miss' },
   { key: '6', result: 'voicemail', label: 'Voicemail ingesproken', group: 'miss' },
-  { key: '7', result: 'terugbellen', label: 'Terugbellen op…', group: 'miss', panel: true },
+  { key: '7', result: 'terugbellen', label: 'Terugbellen volgende week', group: 'miss' },
   { key: '8', result: 'onjuist-nummer', label: 'Nummer klopt niet', group: 'miss' },
 ];
 
@@ -64,9 +64,7 @@ let toast = null; // { text, id, timer }
 /* ---------- tijd ---------- */
 const dayOf = (d) => new Date(d).toLocaleDateString('sv-SE', { timeZone: TZ });
 // Terugbelafspraak die vandaag (of eerder) valt: de map "vandaag terugbellen".
-// Ook wie vorige week (of eerder) "Niet opgenomen" kreeg en sindsdien niet meer is gebeld, hoort erbij.
-const missedLastWeek = (d) => { const l = lastCall(d); return Boolean(l) && l.result === 'geen-gehoor' && dayOf(l.at) <= addDays(-7); };
-const dueToday = (d) => (d.callbackAt ? dayOf(d.callbackAt) <= today() : missedLastWeek(d));
+const dueToday = (d) => Boolean(d.callbackAt) && dayOf(d.callbackAt) <= today();
 const today = () => dayOf(new Date());
 const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return dayOf(d); };
 const nextMonday = (weeks = 1) => { const d = new Date(); const wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() + (7 - wd) + (weeks - 1) * 7); return dayOf(d); };
@@ -80,15 +78,6 @@ function when(iso) {
   return `${new Date(iso).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', timeZone: TZ })} ${clock(iso)}`;
 }
 const dayLabel = (s) => new Date(`${s}T12:00:00`).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
-// Een tijdstip vandaag/morgen in Nederlandse tijd, als ISO.
-function atClock(dayOffset, h, m = 0) {
-  const day = addDays(dayOffset);
-  const guess = new Date(`${day}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00Z`);
-  const local = new Date(guess.toLocaleString('en-US', { timeZone: TZ }));
-  const utc = new Date(guess.toLocaleString('en-US', { timeZone: 'UTC' }));
-  return new Date(guess.getTime() - (local - utc)).toISOString();
-}
-const localInput = (iso) => { const d = new Date(iso); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
 
 /* ---------- kandidaat ---------- */
 const nameOf = (d) => [d.first, d.last].filter(Boolean).join(' ') || 'Naamloos';
@@ -110,15 +99,15 @@ function queueInfo(d) {
   if (d.availStatus === 'geen-interesse') return null;
   if (!d.mobile || d.badPhone) return null;
   if (d.claim && !d.claim.mine) return null;
+  const l = lastCall(d);
+  // Niet opgenomen / voicemail: pas na een uur weer aan de beurt, achteraan in de rij.
+  if (l && !REACHED.includes(l.result) && l.result !== 'terugbellen' && now - Date.parse(l.at) < RETRY_HOURS * 3600000) return null;
   if (d.callbackAt) {
     const t = Date.parse(d.callbackAt);
     return t <= now + 5 * 60000 ? { prio: 0, sort: t, why: `Terugbelafspraak ${when(d.callbackAt)}` } : null;
   }
   const r = lastReached(d);
   if (r && now - Date.parse(r.at) < RECENT_DAYS * 86400000) return null;
-  const l = lastCall(d);
-  if (missedLastWeek(d)) return { prio: 0, sort: Date.parse(l.at), why: `Vorige week niet opgenomen (${when(l.at)})` };
-  if (l && !REACHED.includes(l.result) && now - Date.parse(l.at) < RETRY_HOURS * 3600000) return null;
   if (!l) return { prio: 1, sort: 0, why: 'Nog nooit nagebeld' };
   return { prio: 2, sort: Date.parse(l.at), why: `Laatst gebeld ${when(l.at)}` };
 }
@@ -268,14 +257,8 @@ function panelHtml() {
     inner = `<div class="bs-row2"><span class="bs-pq">${p.result === 'later' ? 'Beschikbaar vanaf' : 'Heeft werk tot'}</span>` +
       chips('available', days, p.available, `<input type="date" id="bs-date" class="bs-chipdate" aria-label="Andere datum" min="${today()}" value="${esc(p.available || '')}">`) + '</div>' +
       `<div class="bs-row2"><span class="bs-pq">Opzegtermijn</span>${chips('notice', NOTICE, p.notice)}</div>`;
-  } else if (p.result === 'geen-gehoor') {
-    inner = `<p class="bs-info">Komt <b>${esc(dayLabel(addDays(7)))}</b> vanzelf terug in de map <b>vandaag terugbellen</b>.</p>`;
   } else if (p.result === 'terugbellen') {
-    const h = Number(new Date().toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: TZ }));
-    const opts = [[new Date(Date.now() + 3600000).toISOString(), 'Over 1 uur']];
-    if (h < 15) opts.push([atClock(0, 16), 'Vandaag 16:00']);
-    opts.push([atClock(1, 10), 'Morgen 10:00'], [atClock(1, 18), 'Morgen 18:00']);
-    inner = `<div class="bs-row2"><span class="bs-pq">Terugbellen</span>${chips('callbackAt', opts, p.callbackAt, `<input type="datetime-local" id="bs-dt" class="bs-chipdate" aria-label="Andere dag en tijd" value="${p.callbackAt ? esc(localInput(p.callbackAt)) : ''}">`)}</div>`;
+    inner = `<p class="bs-info">Komt <b>${esc(dayLabel(addDays(7)))}</b> weer aan de beurt, in de map <b>vandaag terugbellen</b>.</p>`;
   }
   const o = OUTCOMES.find((x) => x.result === p.result);
   const enter = panelEnter ? ' enter' : '';
@@ -344,7 +327,6 @@ function onInput(e) {
   else if (t.id === 'bs-f') { if (filter.f !== t.value) { filter.f = t.value; renderList(); } }
   else if (t.id === 'bs-note') note = t.value;
   else if (t.id === 'bs-date' && panel) { panel.available = t.value; markChips('available', t.value); }
-  else if (t.id === 'bs-dt' && panel) { panel.callbackAt = t.value ? new Date(t.value).toISOString() : ''; markChips('callbackAt', panel.callbackAt); }
 }
 function markChips(name, val) {
   for (const c of main.querySelectorAll(`.bs-chip[data-name="${name}"]`)) c.classList.toggle('on', c.dataset.val === String(val));
@@ -360,7 +342,6 @@ async function onClick(e) {
     if (b.dataset.name === 'notice') panel.notice = panel.notice === Number(v) ? null : Number(v);
     else panel[b.dataset.name] = v;
     if (b.dataset.name === 'available' && $('bs-date')) $('bs-date').value = v;
-    if (b.dataset.name === 'callbackAt' && $('bs-dt')) $('bs-dt').value = localInput(v);
     markChips(b.dataset.name, b.dataset.name === 'notice' ? (panel.notice ?? '') : v);
     return;
   }
@@ -389,7 +370,6 @@ async function save() {
   if (busy || !panel || !currentId) return;
   const msg = $('bs-msg');
   if (panel.result === 'later' && !panel.available) { msg.textContent = 'Kies vanaf wanneer de kandidaat kan beginnen.'; return; }
-  if (panel.result === 'terugbellen' && !panel.callbackAt) { msg.textContent = 'Kies wanneer je terugbelt.'; return; }
   if (note.trim().length < 2) { msg.textContent = 'Schrijf er eerst een korte notitie bij.'; $('bs-note').focus(); return; }
   busy = true;
   for (const x of main.querySelectorAll('.bs-call button')) x.disabled = true;
