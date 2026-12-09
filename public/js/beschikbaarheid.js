@@ -40,6 +40,16 @@ const OUTCOMES = [
   { key: '8', result: 'onjuist-nummer', label: 'Nummer klopt niet', group: 'miss' },
 ];
 
+// De mappen waar een afgeronde belpoging in "vliegt" (één per uitkomst), met het aantal van vandaag.
+const FOLDERS = [
+  ['beschikbaar', 'Nu beschikbaar', 'ok'], ['later', 'Later beschikbaar', 'ok'], ['bezet', 'Heeft werk', 'ok'], ['geen-interesse', 'Geen interesse', 'ok'],
+  ['geen-gehoor', 'Geen gehoor', 'miss'], ['voicemail', 'Voicemail', 'miss'], ['terugbellen', 'Terugbellen', 'miss'], ['onjuist-nummer', 'Nummer klopt niet', 'miss'],
+];
+const folderOf = (result) => (result === 'niet-bereikt' ? 'geen-gehoor' : result === 'bijgewerkt' ? 'later' : result);
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let bump = null;
+let panelEnter = false; // alleen het eerste openen van de keuze krijgt een animatie // map die net een vliegtuigje heeft gekregen
+
 let items = null;
 let me = { name: me0.name, username: me0.username };
 let loadError = '';
@@ -196,7 +206,7 @@ async function renderCall() {
   const body = $('bs-body');
   if (!id) {
     currentId = null;
-    body.innerHTML = '<div class="bs-empty"><div class="bs-empty-icon" aria-hidden="true">✓</div><h2>Iedereen is gebeld</h2>' +
+    body.innerHTML = foldersHtml() + '<div class="bs-empty"><div class="bs-empty-icon" aria-hidden="true">✓</div><h2>Iedereen is gebeld</h2>' +
       `<p>Er staat niemand meer in de belrij. Wie vandaag niet opnam komt na ${RETRY_HOURS} uur vanzelf terug; wie gesproken is pas na ${RECENT_DAYS} dagen.</p>` +
       '<button class="btn" type="button" data-act="view-list">Naar het overzicht</button></div>';
     return;
@@ -214,7 +224,7 @@ async function renderCall() {
   const hist = (d.calls || []).slice(0, 3).map((c) => `<li><span>${esc(when(c.at))}</span><b>${esc(resultText(c))}</b><span>${esc(c.by || '')}</span>${c.note ? `<em>${esc(c.note)}</em>` : ''}</li>`).join('');
   const btn = (o) => `<button type="button" class="bs-out ${o.group}${panel && panel.result === o.result ? ' on' : ''}" data-act="out" data-result="${o.result}">` +
     `${fine ? `<kbd>${o.key}</kbd>` : ''}<span>${o.label}</span></button>`;
-  body.innerHTML = '<section class="bs-call">' +
+  body.innerHTML = foldersHtml() + '<section class="bs-call" id="bs-card">' +
     `<div class="bs-meta"><span>${forcedId ? 'Gekozen uit het overzicht' : esc(q ? q.why : '')}</span><span>${rest ? `daarna nog ${rest}` : 'de laatste in de rij'}</span></div>` +
     (d.callbackAt ? `<div class="bs-banner">Terugbelafspraak: ${esc(when(d.callbackAt))}</div>` : '') +
     (d.claim && !d.claim.mine ? `<div class="bs-banner warn">${esc(d.claim.by)} belt deze kandidaat op dit moment.</div>` : '') +
@@ -226,9 +236,7 @@ async function renderCall() {
     (hist ? `<ul class="bs-hist">${hist}</ul>` : '') +
     `<div class="bs-q">Gesproken</div><div class="bs-outs">${OUTCOMES.filter((o) => o.group === 'ok').map(btn).join('')}</div>` +
     `<div class="bs-q">Niet gesproken</div><div class="bs-outs">${OUTCOMES.filter((o) => o.group === 'miss').map(btn).join('')}</div>` +
-    (panel ? panelHtml(d) : '') +
-    `<label class="bs-note"><span>Notitie (mag leeg)</span><input type="text" id="bs-note" maxlength="300" autocomplete="off" placeholder="Bijvoorbeeld: liever na 17:00 bellen" value="${esc(note)}"></label>` +
-    '<div class="bs-msg msg bad" id="bs-msg" role="alert"></div>' +
+    (panel ? panelHtml(d) : '<p class="bs-pick-hint">Kies hierboven de uitkomst van het gesprek.</p>') +
     `<div class="bs-foot">${forcedId ? '<button type="button" class="link" data-act="unforce">Terug naar de belrij</button>' : `<button type="button" class="link" data-act="skip">Overslaan${fine ? ' <kbd>S</kbd>' : ''}</button>`}</div>` +
   '</section>';
 }
@@ -254,13 +262,32 @@ function panelHtml() {
     inner = '<div class="bs-pq">Wanneer bel je terug?</div>' + chips('callbackAt', opts, p.callbackAt) +
       `<label class="bs-pick"><span>Of kies dag en tijd</span><input type="datetime-local" id="bs-dt" value="${p.callbackAt ? esc(localInput(p.callbackAt)) : ''}"></label>`;
   }
-  return `<div class="bs-panel">${inner}<div class="bs-acts"><button type="button" class="btn primary" data-act="save">Opslaan en volgende</button><button type="button" class="btn" data-act="close">Annuleer</button></div></div>`;
+  const o = OUTCOMES.find((x) => x.result === p.result);
+  const enter = panelEnter ? ' enter' : '';
+  panelEnter = false;
+  return `<div class="bs-panel ${o.group}${enter}"><div class="bs-chosen">Uitkomst: <b>${esc(o.label.replace('…', ''))}</b></div>${inner}` +
+    '<label class="bs-note"><span class="bs-pq">Notitie <i>(verplicht)</i></span>' +
+    `<textarea id="bs-note" rows="3" maxlength="300" placeholder="Wat is er besproken? Bijvoorbeeld: werkt nog tot maart, liever na 17:00 bellen.">${esc(note)}</textarea></label>` +
+    '<div class="bs-msg msg bad" id="bs-msg" role="alert"></div>' +
+    `<div class="bs-acts"><button type="button" class="btn primary bs-done" data-act="save">Voltooien${fine ? ' <kbd>↵</kbd>' : ''}</button><button type="button" class="btn" data-act="close">Annuleer</button></div></div>`;
+}
+
+function foldersHtml() {
+  const t = today();
+  const count = {};
+  for (const d of items || []) for (const c of d.calls || []) if (dayOf(c.at) === t) { const f = folderOf(c.result); count[f] = (count[f] || 0) + 1; }
+  const icon = '<svg viewBox="0 0 48 40" aria-hidden="true"><path class="back" d="M4 6a3 3 0 0 1 3-3h11l4 5h19a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Z"/><path class="paper" d="M10 9h26v14H10z"/><path class="front" d="M2 16a3 3 0 0 1 3-3h38a3 3 0 0 1 3 3l-2 19a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Z"/></svg>';
+  const html = FOLDERS.map(([r, label, g]) => `<button type="button" class="bs-folder ${g}${bump === r ? ' got' : ''}" data-act="folder" data-folder="${r}" title="Vandaag: ${esc(label)}">` +
+    `${icon}<span class="bs-fl">${esc(label)}</span><b class="bs-fc">${count[r] || 0}</b></button>`).join('');
+  bump = null;
+  return `<div class="bs-folders" aria-label="Vandaag afgerond, per uitkomst">${html}</div>`;
 }
 const resultText = (c) => (c.result === 'later' && c.available ? `Vanaf ${fmtShort(c.available)}` : c.result === 'bezet' && c.available ? `Heeft werk tot ${fmtShort(c.available)}` : c.result === 'terugbellen' && c.callbackAt ? `Terugbellen ${when(c.callbackAt)}` : RESULT_TEXT[c.result] || c.result);
 
 /* ---------- overzicht ---------- */
 const FILTERS = [['todo', 'In de belrij'], ['callback', 'Terugbelafspraak'], ['today', 'Vandaag gebeld'], ['nu', 'Nu beschikbaar'], ['later', 'Later beschikbaar'],
-  ['bezet', 'Heeft werk'], ['onbekend', 'Beschikbaarheid onbekend'], ['geen-interesse', 'Geen interesse'], ['nonr', 'Geen of verkeerd nummer'], ['', 'Iedereen']];
+  ['bezet', 'Heeft werk'], ['onbekend', 'Beschikbaarheid onbekend'], ['geen-interesse', 'Geen interesse'], ['nonr', 'Geen of verkeerd nummer'], ['', 'Iedereen'],
+  ...FOLDERS.map(([r, label]) => [`r:${r}`, `Vandaag in map: ${label}`])];
 function listMatch(d) {
   const terms = filter.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const hay = `${nameOf(d)} ${d.mobile} ${String(d.mobile).replace(/\D/g, '')}`.toLowerCase();
@@ -271,7 +298,9 @@ function listMatch(d) {
     case 'today': return (d.calls || []).some((c) => dayOf(c.at) === today());
     case 'nonr': return !d.mobile || d.badPhone;
     case '': return true;
-    default: return status(d).key === filter.f;
+    default:
+      if (filter.f.startsWith('r:')) return (d.calls || []).some((c) => dayOf(c.at) === today() && folderOf(c.result) === filter.f.slice(2));
+      return status(d).key === filter.f;
   }
 }
 function renderList() {
@@ -334,6 +363,7 @@ async function onClick(e) {
   if (act === 'skip') { skipped.add(currentId); release(); renderCall(); return; }
   if (act === 'unforce') { release(); forcedId = null; currentId = null; renderCall(); return; }
   if (act === 'view-list') { setView('list'); return; }
+  if (act === 'folder') { filter = { q: '', f: `r:${b.dataset.folder}` }; setView('list'); if ($('bs-f')) $('bs-f').value = filter.f; renderList(); return; }
   if (act === 'callnow') { forcedId = b.dataset.id; currentId = null; setView('call'); window.scrollTo(0, 0); return; }
 
 }
@@ -341,11 +371,14 @@ async function onClick(e) {
 function choose(result) {
   const o = OUTCOMES.find((x) => x.result === result);
   if (!o || busy) return;
-  if (!o.panel) { panel = { result }; save(); return; }
   const d = items.find((x) => x.id === currentId);
-  panel = { result, available: result === 'later' && d.available > today() ? d.available : '', notice: d.notice ?? null, callbackAt: '' };
+  const keep = panel && panel.result === result ? panel : null;
+  panelEnter = !panel;
+  panel = keep || { result, available: result === 'later' && d.available > today() ? d.available : '', notice: d.notice ?? null, callbackAt: '' };
   renderCall();
-  main.querySelector('.bs-panel')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  const p = main.querySelector('.bs-panel');
+  p?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  if (!o.panel) $('bs-note')?.focus({ preventScroll: true });
 }
 
 async function save() {
@@ -353,6 +386,7 @@ async function save() {
   const msg = $('bs-msg');
   if (panel.result === 'later' && !panel.available) { msg.textContent = 'Kies vanaf wanneer de kandidaat kan beginnen.'; return; }
   if (panel.result === 'terugbellen' && !panel.callbackAt) { msg.textContent = 'Kies wanneer je terugbelt.'; return; }
+  if (note.trim().length < 2) { msg.textContent = 'Schrijf er eerst een korte notitie bij.'; $('bs-note').focus(); return; }
   busy = true;
   for (const x of main.querySelectorAll('.bs-call button')) x.disabled = true;
   const id = currentId;
@@ -367,9 +401,66 @@ async function save() {
   }
   replace(data.item);
   const label = `${nameOf(data.item)}: ${resultText(data.item.calls[0])}`;
+  const result = folderOf(panel.result);
   panel = null; note = ''; forcedId = null; currentId = null; skipped.delete(id);
+  busy = true;
+  await flyAway(result).catch(() => {});
+  busy = false;
+  bump = result;
   showToast(label, id);
   render();
+}
+
+/* ---------- de kaart vouwt zich tot een papieren vliegtuigje en vliegt in de map ---------- */
+const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
+async function flyAway(result) {
+  const card = $('bs-card');
+  const folder = main.querySelector(`.bs-folder[data-folder="${result}"]`);
+  if (!card || !folder || calm || !Element.prototype.animate) return;
+  const r = card.getBoundingClientRect();
+  const W = 150; const H = 96;
+  const vis = { top: Math.max(r.top, 8), bottom: Math.min(r.bottom, innerHeight - 8) };
+  const cx = r.left + r.width / 2; const cy = (vis.top + vis.bottom) / 2;
+  const plane = document.createElement('div');
+  plane.className = `bs-plane ${folder.classList.contains('ok') ? 'ok' : 'miss'}`;
+  plane.innerHTML = '<div class="bs-sheet"></div>';
+  Object.assign(plane.style, { left: `${r.left}px`, top: `${vis.top}px`, width: `${r.width}px`, height: `${vis.bottom - vis.top}px` });
+  document.body.append(plane);
+  card.style.visibility = 'hidden';
+  // 1. Opvouwen: eerst dubbel (naar je toe kantelen), dan de punten naar binnen tot een vliegtuigje.
+  const rect = 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 50%)';
+  const half = 'polygon(0% 0%, 100% 20%, 100% 80%, 0% 100%, 0% 50%)';
+  const shape = 'polygon(0% 0%, 100% 50%, 100% 50%, 0% 100%, 26% 50%)';
+  const fold = [
+    plane.animate([
+      { left: `${r.left}px`, top: `${vis.top}px`, width: `${r.width}px`, height: `${vis.bottom - vis.top}px`, transform: 'perspective(900px) rotateX(0deg)' },
+      { offset: 0.4, left: `${r.left + r.width * 0.1}px`, top: `${cy - 90}px`, width: `${r.width * 0.8}px`, height: '180px', transform: 'perspective(900px) rotateX(38deg)' },
+      { left: `${cx - W / 2}px`, top: `${cy - H / 2}px`, width: `${W}px`, height: `${H}px`, transform: 'perspective(900px) rotateX(0deg) rotate(-6deg)' },
+    ], { duration: 620, easing: 'cubic-bezier(.6, 0, .3, 1)', fill: 'forwards' }),
+    plane.firstChild.animate([{ clipPath: rect }, { offset: 0.4, clipPath: half }, { clipPath: shape }], { duration: 620, easing: 'cubic-bezier(.6, 0, .3, 1)', fill: 'forwards' }),
+  ];
+  // Staat de map buiten beeld? Dan rustig terug naar boven terwijl er gevouwen wordt.
+  const fr0 = folder.getBoundingClientRect();
+  if (fr0.top < 0 || fr0.bottom > innerHeight) window.scrollBy({ top: fr0.top - 90, behavior: 'smooth' });
+  await Promise.all(fold.map((a) => a.finished));
+  fold[0].commitStyles(); fold[0].cancel();
+  await wait(60);
+  // 2. Vliegen: in een boog naar de map, die even opengaat.
+  const f = folder.getBoundingClientRect();
+  folder.classList.add('open');
+  const dx = f.left + f.width / 2 - cx; const dy = f.top + f.height * 0.45 - cy;
+  const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+  const lift = Math.min(160, 60 + Math.abs(dx) * 0.15);
+  const fly = plane.animate([
+    { transform: 'translate(0, 0) rotate(-6deg) scale(1)', opacity: 1 },
+    { offset: 0.15, transform: `translate(${-dx * 0.04}px, ${-dy * 0.04 + 8}px) rotate(${ang * 0.2 - 10}deg) scale(1)` },
+    { offset: 0.55, transform: `translate(${dx * 0.5}px, ${dy * 0.5 - lift}px) rotate(${ang * 0.7}deg) scale(.7)`, opacity: 1 },
+    { offset: 0.9, transform: `translate(${dx * 0.97}px, ${dy * 0.97}px) rotate(${ang}deg) scale(.32)`, opacity: 1 },
+    { transform: `translate(${dx}px, ${dy + 10}px) rotate(${ang}deg) scale(.15)`, opacity: 0 },
+  ], { duration: 900, easing: 'cubic-bezier(.4, 0, .25, 1)', fill: 'forwards' });
+  await fly.finished;
+  plane.remove();
+  folder.classList.remove('open');
 }
 
 async function undo() {
@@ -404,7 +495,7 @@ function onKey(e) {
   if (view !== 'call' || e.metaKey || e.ctrlKey || e.altKey) return;
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
   if (e.key === 'Escape' && panel) { panel = null; renderCall(); return; }
-  if (e.key === 'Enter' && panel && document.activeElement?.id !== 'bs-note') { e.preventDefault(); save(); return; }
+  if (e.key === 'Enter' && panel && !e.shiftKey && !/^(BUTTON|A)$/.test(document.activeElement?.tagName)) { e.preventDefault(); save(); return; }
   if (typing) return;
   const o = OUTCOMES.find((x) => x.key === e.key);
   if (o && currentId) { e.preventDefault(); choose(o.result); return; }
