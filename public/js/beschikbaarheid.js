@@ -372,6 +372,7 @@ async function save() {
   if (panel.result === 'later' && !panel.available) { msg.textContent = 'Kies vanaf wanneer de kandidaat kan beginnen.'; return; }
   if (note.trim().length < 2) { msg.textContent = 'Schrijf er eerst een korte notitie bij.'; $('bs-note').focus(); return; }
   busy = true;
+  if (REACHED_OUT.includes(panel.result)) audioReady(); // nu (bij de klik) klaarzetten; browsers staan geluid alleen na een klik toe
   for (const x of main.querySelectorAll('.bs-call button')) x.disabled = true;
   const id = currentId;
   const body = { id, result: panel.result, note, available: panel.available || '', callbackAt: panel.callbackAt || '' };
@@ -390,9 +391,39 @@ async function save() {
   busy = true;
   await flyAway(result).catch(() => {});
   busy = false;
+  if (result === 'reached') ping();
   bump = result;
   showToast(label, id);
   render();
+}
+
+/* ---------- vrolijke "ping" als iemand in de map gesproken landt (zelf opgewekt, geen geluidsbestand) ---------- */
+let audio = null;
+function audioReady() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audio = audio || new AC();
+    if (audio.state === 'suspended') audio.resume();
+  } catch { audio = null; }
+}
+function ping() {
+  if (!audio) return;
+  try {
+    const t0 = audio.currentTime + 0.01;
+    const out = audio.createGain(); out.gain.value = 0.22; out.connect(audio.destination);
+    // twee heldere tonen omhoog (E6 → A6), elk met een snelle aanslag en een korte uitklink
+    for (const [f, at] of [[1318.5, 0], [1760, 0.11]]) {
+      for (const [mult, vol] of [[1, 1], [2, 0.18]]) {
+        const o = audio.createOscillator(); const g = audio.createGain();
+        o.type = 'sine'; o.frequency.value = f * mult;
+        g.gain.setValueAtTime(0.0001, t0 + at);
+        g.gain.exponentialRampToValueAtTime(vol, t0 + at + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + 0.55);
+        o.connect(g); g.connect(out); o.start(t0 + at); o.stop(t0 + at + 0.6);
+      }
+    }
+  } catch { /* geen geluid is geen probleem */ }
 }
 
 /* ---------- de kaart vouwt zich tot een papieren vliegtuigje en vliegt in de map ---------- */
