@@ -41,11 +41,9 @@ const OUTCOMES = [
 ];
 
 // De mappen waar een afgeronde belpoging in "vliegt" (één per uitkomst), met het aantal van vandaag.
-const FOLDERS = [
-  ['beschikbaar', 'Nu beschikbaar', 'ok'], ['later', 'Later beschikbaar', 'ok'], ['bezet', 'Heeft werk', 'ok'], ['geen-interesse', 'Geen interesse', 'ok'],
-  ['geen-gehoor', 'Geen gehoor', 'miss'], ['voicemail', 'Voicemail', 'miss'], ['terugbellen', 'Terugbellen', 'miss'], ['onjuist-nummer', 'Nummer klopt niet', 'miss'],
-];
-const folderOf = (result) => (result === 'niet-bereikt' ? 'geen-gehoor' : result === 'bijgewerkt' ? 'later' : result);
+// Waar een afgeronde belpoging in "vliegt": een van de cijfertegels bovenaan.
+const REACHED_OUT = ['beschikbaar', 'later', 'bezet', 'geen-interesse', 'bijgewerkt'];
+const folderOf = (result) => (REACHED_OUT.includes(result) ? 'reached' : 'missed');
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let bump = null;
 let panelEnter = false; // alleen het eerste openen van de keuze krijgt een animatie // map die net een vliegtuigje heeft gekregen
@@ -152,6 +150,7 @@ function shell() {
     if (b) setView(b.dataset.view);
   });
   $('bs-body').addEventListener('click', onClick);
+  $('bs-stats').addEventListener('click', onClick);
   $('bs-body').addEventListener('input', onInput);
   $('bs-body').addEventListener('change', onInput);
   $('bs-toast').addEventListener('click', (e) => { if (e.target.closest('[data-act=undo]')) undo(); });
@@ -168,8 +167,14 @@ function setView(v) {
 function renderStats() {
   const s = stats();
   const box = (n, label, cls = '') => `<div class="bs-stat ${cls}"><b>${n}</b><span>${label}</span></div>`;
-  $('bs-stats').innerHTML = box(s.todo, 'nog te bellen', 'hi') + box(s.calls, 'vandaag gebeld') + box(s.reached, 'gesproken', 'ok') + box(s.missed, 'niet bereikt') +
-    box(s.mine, 'door jou') + box(s.nu, 'nu beschikbaar', 'ok');
+  // De drie "mappen": hier vliegt een afgeronde belpoging in. Aanklikken = die kandidaten in het overzicht.
+  const icon = '<svg viewBox="0 0 48 40" aria-hidden="true"><path class="back" d="M4 6a3 3 0 0 1 3-3h11l4 5h19a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Z"/><path class="paper" d="M10 9h26v14H10z"/><path class="front" d="M2 16a3 3 0 0 1 3-3h38a3 3 0 0 1 3 3l-2 19a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Z"/></svg>';
+  const folder = (key, n, label, cls) => `<button type="button" class="bs-stat bs-map ${cls}${bump === key ? ' got' : ''}" data-act="folder" data-folder="${key}" title="Bekijk wie hier vandaag in zit">` +
+    `<b>${n}</b><span>${label}</span>${icon}</button>`;
+  const link = (key, n, label, cls) => `<button type="button" class="bs-stat bs-link ${cls}" data-act="folder" data-folder="${key}" title="Bekijk wie nu beschikbaar is"><b>${n}</b><span>${label}</span></button>`;
+  $('bs-stats').innerHTML = box(s.todo, 'nog te bellen', 'hi') + box(s.calls, 'vandaag gebeld') + folder('reached', s.reached, 'gesproken', 'ok') + folder('missed', s.missed, 'niet bereikt', 'miss') +
+    box(s.mine, 'door jou') + link('nu', s.nu, 'nu beschikbaar', 'ok');
+  bump = null;
 }
 
 function render() {
@@ -206,7 +211,7 @@ async function renderCall() {
   const body = $('bs-body');
   if (!id) {
     currentId = null;
-    body.innerHTML = foldersHtml() + '<div class="bs-empty"><div class="bs-empty-icon" aria-hidden="true">✓</div><h2>Iedereen is gebeld</h2>' +
+    body.innerHTML = '<div class="bs-empty"><div class="bs-empty-icon" aria-hidden="true">✓</div><h2>Iedereen is gebeld</h2>' +
       `<p>Er staat niemand meer in de belrij. Wie vandaag niet opnam komt na ${RETRY_HOURS} uur vanzelf terug; wie gesproken is pas na ${RECENT_DAYS} dagen.</p>` +
       '<button class="btn" type="button" data-act="view-list">Naar het overzicht</button></div>';
     return;
@@ -224,7 +229,7 @@ async function renderCall() {
   const hist = (d.calls || []).slice(0, 3).map((c) => `<li><span>${esc(when(c.at))}</span><b>${esc(resultText(c))}</b><span>${esc(c.by || '')}</span>${c.note ? `<em>${esc(c.note)}</em>` : ''}</li>`).join('');
   const btn = (o) => `<button type="button" class="bs-out ${o.group}${panel && panel.result === o.result ? ' on' : ''}" data-act="out" data-result="${o.result}">` +
     `${fine ? `<kbd>${o.key}</kbd>` : ''}<span>${o.label}</span></button>`;
-  body.innerHTML = foldersHtml() + '<section class="bs-call" id="bs-card">' +
+  body.innerHTML = '<section class="bs-call" id="bs-card">' +
     `<div class="bs-meta"><span>${forcedId ? 'Gekozen uit het overzicht' : esc(q ? q.why : '')}</span><span>${rest ? `daarna nog ${rest}` : 'de laatste in de rij'}</span></div>` +
     (d.callbackAt ? `<div class="bs-banner">Terugbelafspraak: ${esc(when(d.callbackAt))}</div>` : '') +
     (d.claim && !d.claim.mine ? `<div class="bs-banner warn">${esc(d.claim.by)} belt deze kandidaat op dit moment.</div>` : '') +
@@ -272,22 +277,12 @@ function panelHtml() {
     `<div class="bs-acts"><button type="button" class="btn primary bs-done" data-act="save">Voltooien${fine ? ' <kbd>↵</kbd>' : ''}</button><button type="button" class="btn" data-act="close">Annuleer</button></div></div>`;
 }
 
-function foldersHtml() {
-  const t = today();
-  const count = {};
-  for (const d of items || []) for (const c of d.calls || []) if (dayOf(c.at) === t) { const f = folderOf(c.result); count[f] = (count[f] || 0) + 1; }
-  const icon = '<svg viewBox="0 0 48 40" aria-hidden="true"><path class="back" d="M4 6a3 3 0 0 1 3-3h11l4 5h19a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Z"/><path class="paper" d="M10 9h26v14H10z"/><path class="front" d="M2 16a3 3 0 0 1 3-3h38a3 3 0 0 1 3 3l-2 19a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Z"/></svg>';
-  const html = FOLDERS.map(([r, label, g]) => `<button type="button" class="bs-folder ${g}${bump === r ? ' got' : ''}" data-act="folder" data-folder="${r}" title="Vandaag: ${esc(label)}">` +
-    `${icon}<span class="bs-fl">${esc(label)}</span><b class="bs-fc">${count[r] || 0}</b></button>`).join('');
-  bump = null;
-  return `<div class="bs-folders" aria-label="Vandaag afgerond, per uitkomst">${html}</div>`;
-}
 const resultText = (c) => (c.result === 'later' && c.available ? `Vanaf ${fmtShort(c.available)}` : c.result === 'bezet' && c.available ? `Heeft werk tot ${fmtShort(c.available)}` : c.result === 'terugbellen' && c.callbackAt ? `Terugbellen ${when(c.callbackAt)}` : RESULT_TEXT[c.result] || c.result);
 
 /* ---------- overzicht ---------- */
 const FILTERS = [['todo', 'In de belrij'], ['callback', 'Terugbelafspraak'], ['today', 'Vandaag gebeld'], ['nu', 'Nu beschikbaar'], ['later', 'Later beschikbaar'],
   ['bezet', 'Heeft werk'], ['onbekend', 'Beschikbaarheid onbekend'], ['geen-interesse', 'Geen interesse'], ['nonr', 'Geen of verkeerd nummer'], ['', 'Iedereen'],
-  ...FOLDERS.map(([r, label]) => [`r:${r}`, `Vandaag in map: ${label}`])];
+  ['r:reached', 'Vandaag gesproken'], ['r:missed', 'Vandaag niet bereikt']];
 function listMatch(d) {
   const terms = filter.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const hay = `${nameOf(d)} ${d.mobile} ${String(d.mobile).replace(/\D/g, '')}`.toLowerCase();
@@ -363,7 +358,7 @@ async function onClick(e) {
   if (act === 'skip') { skipped.add(currentId); release(); renderCall(); return; }
   if (act === 'unforce') { release(); forcedId = null; currentId = null; renderCall(); return; }
   if (act === 'view-list') { setView('list'); return; }
-  if (act === 'folder') { filter = { q: '', f: `r:${b.dataset.folder}` }; setView('list'); if ($('bs-f')) $('bs-f').value = filter.f; renderList(); return; }
+  if (act === 'folder') { filter = { q: '', f: b.dataset.folder === 'nu' ? 'nu' : `r:${b.dataset.folder}` }; setView('list'); if ($('bs-f')) $('bs-f').value = filter.f; renderList(); return; }
   if (act === 'callnow') { forcedId = b.dataset.id; currentId = null; setView('call'); window.scrollTo(0, 0); return; }
 
 }
@@ -415,14 +410,14 @@ async function save() {
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 async function flyAway(result) {
   const card = $('bs-card');
-  const folder = main.querySelector(`.bs-folder[data-folder="${result}"]`);
+  const folder = main.querySelector(`.bs-stat[data-folder="${result}"]`);
   if (!card || !folder || calm || !Element.prototype.animate) return;
   const r = card.getBoundingClientRect();
   const W = 150; const H = 96;
   const vis = { top: Math.max(r.top, 8), bottom: Math.min(r.bottom, innerHeight - 8) };
   const cx = r.left + r.width / 2; const cy = (vis.top + vis.bottom) / 2;
   const plane = document.createElement('div');
-  plane.className = `bs-plane ${folder.classList.contains('ok') ? 'ok' : 'miss'}`;
+  plane.className = `bs-plane ${result === 'missed' ? 'miss' : 'ok'}`;
   plane.innerHTML = '<div class="bs-sheet"></div>';
   Object.assign(plane.style, { left: `${r.left}px`, top: `${vis.top}px`, width: `${r.width}px`, height: `${vis.bottom - vis.top}px` });
   document.body.append(plane);
