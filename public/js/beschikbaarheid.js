@@ -34,7 +34,7 @@ const OUTCOMES = [
   { key: '2', result: 'later', label: 'Beschikbaar vanaf…', group: 'ok', panel: true },
   { key: '3', result: 'bezet', label: 'Heeft werk', group: 'ok', panel: true },
   { key: '4', result: 'geen-interesse', label: 'Geen interesse meer', group: 'ok' },
-  { key: '5', result: 'geen-gehoor', label: 'Niet opgenomen', sub: 'volgende week opnieuw', group: 'miss' },
+  { key: '5', result: 'geen-gehoor', label: 'Niet opgenomen', group: 'miss' },
   { key: '6', result: 'voicemail', label: 'Voicemail ingesproken', group: 'miss' },
   { key: '7', result: 'terugbellen', label: 'Terugbellen op…', group: 'miss', panel: true },
   { key: '8', result: 'onjuist-nummer', label: 'Nummer klopt niet', group: 'miss' },
@@ -287,7 +287,7 @@ function panelHtml() {
 const resultText = (c) => (c.result === 'later' && c.available ? `Vanaf ${fmtShort(c.available)}` : c.result === 'bezet' && c.available ? `Heeft werk tot ${fmtShort(c.available)}` : c.result === 'terugbellen' && c.callbackAt ? `Terugbellen ${when(c.callbackAt)}` : RESULT_TEXT[c.result] || c.result);
 
 /* ---------- overzicht ---------- */
-const FILTERS = [['todo', 'In de belrij'], ['callback', 'Terugbelafspraak'], ['today', 'Vandaag gebeld'], ['nu', 'Nu beschikbaar'], ['later', 'Later beschikbaar'],
+const FILTERS = [['todo', 'In de belrij'], ['callback', 'Terugbelplanning (per dag)'], ['today', 'Vandaag gebeld'], ['nu', 'Nu beschikbaar'], ['later', 'Later beschikbaar'],
   ['bezet', 'Heeft werk'], ['onbekend', 'Beschikbaarheid onbekend'], ['geen-interesse', 'Geen interesse'], ['nonr', 'Geen of verkeerd nummer'], ['', 'Iedereen'],
   ['r:reached', 'Vandaag gesproken'], ['r:missed', 'Vandaag niet bereikt'], ['cb:today', 'Vandaag terugbellen']];
 function listMatch(d) {
@@ -320,8 +320,24 @@ function renderList() {
   $('bs-count').textContent = `${rows.length} ${rows.length === 1 ? 'kandidaat' : 'kandidaten'}`;
   const shown = rows.slice(0, 300);
   $('bs-rows').innerHTML = rows.length
-    ? `<div class="bs-rows">${shown.map(rowHtml).join('')}</div>${rows.length > shown.length ? `<p class="empty">En nog ${rows.length - shown.length}. Zoek op naam om iemand te vinden.</p>` : ''}`
+    ? `<div class="bs-rows">${filter.f === 'callback' ? byDay(shown, rows) : shown.map(rowHtml).join('')}</div>${rows.length > shown.length ? `<p class="empty">En nog ${rows.length - shown.length}. Zoek op naam om iemand te vinden.</p>` : ''}`
     : '<div class="empty">Niemand gevonden.</div>';
+}
+// Terugbelplanning: per dag een kopje met het aantal, zodat je ziet wie er bijvoorbeeld volgende zaterdag aan de beurt is.
+function byDay(shown, all) {
+  const t = today();
+  const keyOf = (d) => (dayOf(d.callbackAt) < t ? 'late' : dayOf(d.callbackAt));
+  const counts = new Map();
+  for (const d of all) counts.set(keyOf(d), (counts.get(keyOf(d)) || 0) + 1);
+  const title = (k) => (k === 'late' ? 'Nog niet teruggebeld (datum is voorbij)' : k === t ? 'Vandaag' : k === addDays(1) ? 'Morgen'
+    : new Date(`${k}T12:00:00`).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }));
+  let html = ''; let last = null;
+  for (const d of shown) {
+    const k = keyOf(d);
+    if (k !== last) { const n = counts.get(k); html += `<div class="bs-day${k === 'late' ? ' late' : ''}"><b>${esc(title(k))}</b><span>${n} ${n === 1 ? 'kandidaat' : 'kandidaten'}</span></div>`; last = k; }
+    html += rowHtml(d);
+  }
+  return html;
 }
 function rowHtml(d) {
   const st = status(d);
