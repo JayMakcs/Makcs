@@ -179,6 +179,8 @@ function renderStats() {
 
 function render() {
   for (const b of main.querySelectorAll('.bs-tabs button')) b.setAttribute('aria-selected', String(b.dataset.view === view));
+  // Belmodus: precies één scherm hoog, de pagina scrolt niet. Het overzicht (lange lijst) scrolt gewoon.
+  document.body.classList.toggle('bs-fit', view === 'call');
   const body = $('bs-body');
   if (loadError) { body.innerHTML = `<div class="notice">De kandidaten kunnen nu niet worden geladen. ${esc(loadError)}</div>`; return; }
   if (items === null) { body.innerHTML = '<div class="empty">Kandidaten laden…</div>'; return; }
@@ -229,7 +231,8 @@ async function renderCall() {
   const hist = (d.calls || []).slice(0, 3).map((c) => `<li><span>${esc(when(c.at))}</span><b>${esc(resultText(c))}</b><span>${esc(c.by || '')}</span>${c.note ? `<em>${esc(c.note)}</em>` : ''}</li>`).join('');
   const btn = (o) => `<button type="button" class="bs-out ${o.group}${panel && panel.result === o.result ? ' on' : ''}" data-act="out" data-result="${o.result}">` +
     `${fine ? `<kbd>${o.key}</kbd>` : ''}<span>${o.label}</span></button>`;
-  body.innerHTML = '<section class="bs-call" id="bs-card">' +
+  // Links de kandidaat, rechts de uitkomsten met een vaste werkruimte eronder: zo verspringt er niets en past alles op één scherm.
+  body.innerHTML = `<section class="bs-call${panel ? ' has-panel' : ''}" id="bs-card"><div class="bs-left">` +
     `<div class="bs-meta"><span>${forcedId ? 'Gekozen uit het overzicht' : esc(q ? q.why : '')}</span><span>${rest ? `daarna nog ${rest}` : 'de laatste in de rij'}</span></div>` +
     (d.callbackAt ? `<div class="bs-banner">Terugbelafspraak: ${esc(when(d.callbackAt))}</div>` : '') +
     (d.claim && !d.claim.mine ? `<div class="bs-banner warn">${esc(d.claim.by)} belt deze kandidaat op dit moment.</div>` : '') +
@@ -238,16 +241,17 @@ async function renderCall() {
     (phone
       ? `<div class="bs-phone"><span class="bs-label">Telefoonnummer</span><span class="bs-nr">${esc(phone)}</span></div>`
       : '<div class="bs-banner warn">Geen telefoonnummer bekend.</div>') +
-    (hist ? `<ul class="bs-hist">${hist}</ul>` : '') +
+    `<div class="bs-histbox">${hist ? `<div class="bs-q">Eerder gebeld</div><ul class="bs-hist">${hist}</ul>` : ''}</div>` +
+    `<div class="bs-foot">${forcedId ? '<button type="button" class="link" data-act="unforce">Terug naar de belrij</button>' : `<button type="button" class="link" data-act="skip">Overslaan${fine ? ' <kbd>S</kbd>' : ''}</button>`}</div>` +
+  '</div><div class="bs-right"><div class="bs-choose">' +
     `<div class="bs-q">Gesproken</div><div class="bs-outs">${OUTCOMES.filter((o) => o.group === 'ok').map(btn).join('')}</div>` +
     `<div class="bs-q">Niet gesproken</div><div class="bs-outs">${OUTCOMES.filter((o) => o.group === 'miss').map(btn).join('')}</div>` +
-    (panel ? panelHtml(d) : '<p class="bs-pick-hint">Kies hierboven de uitkomst van het gesprek.</p>') +
-    `<div class="bs-foot">${forcedId ? '<button type="button" class="link" data-act="unforce">Terug naar de belrij</button>' : `<button type="button" class="link" data-act="skip">Overslaan${fine ? ' <kbd>S</kbd>' : ''}</button>`}</div>` +
-  '</section>';
+  `</div><div class="bs-work">${panel ? panelHtml(d) : '<p class="bs-pick-hint">Kies de uitkomst van het gesprek. Daarna schrijf je er een notitie bij en klik je op Voltooien.</p>'}</div>` +
+  '</div></section>';
 }
 
-function chips(name, list, cur) {
-  return `<div class="bs-chips">${list.map(([v, label]) => `<button type="button" class="bs-chip${String(cur) === String(v) ? ' on' : ''}" data-act="chip" data-name="${name}" data-val="${esc(v)}">${esc(label)}</button>`).join('')}</div>`;
+function chips(name, list, cur, extra = '') {
+  return `<div class="bs-chips">${list.map(([v, label]) => `<button type="button" class="bs-chip${String(cur) === String(v) ? ' on' : ''}" data-act="chip" data-name="${name}" data-val="${esc(v)}">${esc(label)}</button>`).join('')}${extra}</div>`;
 }
 function panelHtml() {
   const p = panel;
@@ -255,26 +259,24 @@ function panelHtml() {
   if (p.result === 'later' || p.result === 'bezet') {
     const days = [[nextMonday(1), `Volgende week (${dayLabel(nextMonday(1))})`], [nextMonday(2), `Over 2 weken (${dayLabel(nextMonday(2))})`], [addMonth(), `Over een maand (${dayLabel(addMonth())})`]];
     if (p.result === 'bezet') days.push(['', 'Weet niet']);
-    inner = `<div class="bs-pq">${p.result === 'later' ? 'Vanaf wanneer kan de kandidaat beginnen?' : 'Tot wanneer heeft de kandidaat werk?'}</div>` +
-      chips('available', days, p.available) +
-      `<label class="bs-pick"><span>Of kies een datum</span><input type="date" id="bs-date" min="${today()}" value="${esc(p.available || '')}"></label>` +
-      '<div class="bs-pq">Opzegtermijn (mag leeg)</div>' + chips('notice', NOTICE, p.notice);
+    inner = `<div class="bs-row2"><span class="bs-pq">${p.result === 'later' ? 'Beschikbaar vanaf' : 'Heeft werk tot'}</span>` +
+      chips('available', days, p.available, `<input type="date" id="bs-date" class="bs-chipdate" aria-label="Andere datum" min="${today()}" value="${esc(p.available || '')}">`) + '</div>' +
+      `<div class="bs-row2"><span class="bs-pq">Opzegtermijn</span>${chips('notice', NOTICE, p.notice)}</div>`;
   } else if (p.result === 'terugbellen') {
     const h = Number(new Date().toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: TZ }));
     const opts = [[new Date(Date.now() + 3600000).toISOString(), 'Over 1 uur']];
     if (h < 15) opts.push([atClock(0, 16), 'Vandaag 16:00']);
     opts.push([atClock(1, 10), 'Morgen 10:00'], [atClock(1, 18), 'Morgen 18:00']);
-    inner = '<div class="bs-pq">Wanneer bel je terug?</div>' + chips('callbackAt', opts, p.callbackAt) +
-      `<label class="bs-pick"><span>Of kies dag en tijd</span><input type="datetime-local" id="bs-dt" value="${p.callbackAt ? esc(localInput(p.callbackAt)) : ''}"></label>`;
+    inner = `<div class="bs-row2"><span class="bs-pq">Terugbellen</span>${chips('callbackAt', opts, p.callbackAt, `<input type="datetime-local" id="bs-dt" class="bs-chipdate" aria-label="Andere dag en tijd" value="${p.callbackAt ? esc(localInput(p.callbackAt)) : ''}">`)}</div>`;
   }
   const o = OUTCOMES.find((x) => x.result === p.result);
   const enter = panelEnter ? ' enter' : '';
   panelEnter = false;
-  return `<div class="bs-panel ${o.group}${enter}"><div class="bs-chosen">Uitkomst: <b>${esc(o.label.replace('…', ''))}</b></div>${inner}` +
+  return `<div class="bs-panel ${o.group}${enter}"><div class="bs-chosen"><span>Uitkomst: <b>${esc(o.label.replace('…', ''))}</b></span><button type="button" class="link bs-change" data-act="close">Andere uitkomst</button></div>${inner}` +
     '<label class="bs-note"><span class="bs-pq">Notitie <i>(verplicht)</i></span>' +
-    `<textarea id="bs-note" rows="3" maxlength="300" placeholder="Wat is er besproken? Bijvoorbeeld: werkt nog tot maart, liever na 17:00 bellen.">${esc(note)}</textarea></label>` +
-    '<div class="bs-msg msg bad" id="bs-msg" role="alert"></div>' +
-    `<div class="bs-acts"><button type="button" class="btn primary bs-done" data-act="save">Voltooien${fine ? ' <kbd>↵</kbd>' : ''}</button><button type="button" class="btn" data-act="close">Annuleer</button></div></div>`;
+    `<textarea id="bs-note" maxlength="300" placeholder="Wat is er besproken? Bijvoorbeeld: werkt nog tot maart, liever na 17:00 bellen.">${esc(note)}</textarea></label>` +
+    '<div class="bs-acts"><span class="bs-msg msg bad" id="bs-msg" role="alert"></span>' +
+    `<button type="button" class="btn" data-act="close">Annuleer</button><button type="button" class="btn primary bs-done" data-act="save">Voltooien${fine ? ' <kbd>↵</kbd>' : ''}</button></div></div>`;
 }
 
 const resultText = (c) => (c.result === 'later' && c.available ? `Vanaf ${fmtShort(c.available)}` : c.result === 'bezet' && c.available ? `Heeft werk tot ${fmtShort(c.available)}` : c.result === 'terugbellen' && c.callbackAt ? `Terugbellen ${when(c.callbackAt)}` : RESULT_TEXT[c.result] || c.result);
@@ -371,8 +373,6 @@ function choose(result) {
   panelEnter = !panel;
   panel = keep || { result, available: result === 'later' && d.available > today() ? d.available : '', notice: d.notice ?? null, callbackAt: '' };
   renderCall();
-  const p = main.querySelector('.bs-panel');
-  p?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
   if (!o.panel) $('bs-note')?.focus({ preventScroll: true });
 }
 
