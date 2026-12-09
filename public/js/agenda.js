@@ -9,6 +9,7 @@ import { api } from './api.js';
 import { esc } from './werving.js';
 
 const me = await setupPage();
+document.body.classList.add('ag-fit');
 const main = document.getElementById('main');
 const $ = (id) => document.getElementById(id);
 
@@ -103,16 +104,39 @@ function render() {
     const list = map.get(d) || [];
     const inMonth = parse(d).getMonth() === cursor.m;
     const cls = ['ag-cell', inMonth ? '' : 'out', d === t ? 'today' : '', d === selected ? 'sel' : '', list.length ? 'has' : ''].filter(Boolean).join(' ');
-    const shown = list.slice(0, 3);
+    const shown = list; // wat niet past, verbergt fitCells() en telt het mee bij "+n meer"
     return `<div class="${cls}" data-act="day" data-day="${d}" role="button" tabindex="0" aria-label="${esc(dayTitle(d))}, ${list.length} afspraken">` +
       `<span class="ag-num">${parse(d).getDate()}</span>` +
       `<div class="ag-evs">${shown.map((e) => `<span class="ag-ev k-${e.kind}" data-act="open" data-id="${esc(e.id)}" title="${esc(`${timeText(e)} ${e.title}`)}">` +
         `${e.time ? `<b>${esc(e.time)}</b> ` : ''}${esc(e.title)}</span>`).join('')}` +
-      `${list.length > shown.length ? `<span class="ag-more">+${list.length - shown.length} meer</span>` : ''}</div>` +
+      `<span class="ag-more" hidden></span></div>` +
       `<span class="ag-dots">${list.slice(0, 4).map((e) => `<i class="k-${e.kind}"></i>`).join('')}</span></div>`;
   }).join('');
   renderDay(map.get(selected) || []);
+  fitCells();
 }
+
+// Toon per dag zoveel afspraken als er in het vakje passen; de rest wordt "+n meer".
+function fitCells() {
+  for (const cell of document.querySelectorAll('#ag-grid .ag-cell')) {
+    const evs = cell.querySelector('.ag-evs');
+    if (!evs || getComputedStyle(evs).display === 'none') continue;
+    const chips = [...evs.querySelectorAll('.ag-ev')];
+    const more = evs.querySelector('.ag-more');
+    chips.forEach((c) => { c.hidden = false; });
+    more.hidden = true;
+    let shown = chips.length;
+    const over = () => cell.scrollHeight > cell.clientHeight + 1;
+    while (shown > 0 && over()) {
+      chips[--shown].hidden = true;
+      more.textContent = `+${chips.length - shown} meer`;
+      more.hidden = false;
+    }
+    if (over()) more.hidden = true;
+  }
+}
+let fitTimer = 0;
+addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitCells, 80); });
 
 function renderDay(list) {
   const links = (e) => [

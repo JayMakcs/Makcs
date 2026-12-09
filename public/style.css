@@ -2120,7 +2120,7 @@ body.bs-fit .bs-map svg { width: 30px; height: 26px; margin-top: -13px; }
 .hub .ag-what small { font-size: 12px; color: var(--muted); }
 .hub .avatar.xs { width: 26px; height: 26px; font-size: 10.5px; flex: none; }
 .hub .ag-links { margin: 4px 0 0 92px; font-size: 13px; }
-.hub .ag-note { margin: 4px 0 0 92px; font-size: 13px; color: var(--muted); white-space: pre-wrap; }
+.hub .ag-note { margin: 4px 0 0 92px; font-size: 13px; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
 .hub .ag-empty { margin: 8px 0; color: var(--muted); font-size: 14px; }
 /* venster */
 .ag-dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--border); border-radius: 18px; background: var(--card); color: var(--text); box-shadow: 0 24px 60px rgba(0, 0, 0, .25); }
@@ -2220,3 +2220,33 @@ body.bs-fit .bs-map svg { width: 30px; height: 26px; margin-top: -13px; }
 .hub .cl-ev.short { flex-direction: row; align-items: center; gap: 5px; white-space: nowrap; padding-top: 1px; padding-bottom: 1px; }
 .hub .cl-ev.short span { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; min-width: 0; }
 .hub .cl-ev.short small { display: none; }
+
+/* ---------- Makcs Agenda + Calendly: op de computer alles op één scherm, de pagina zelf scrolt niet ---------- */
+@media (min-width: 761px) {
+  html:has(body.ag-fit) { overflow: hidden; }
+  body.ag-fit { height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+  body.ag-fit > .topbar { flex: none; }
+  body.ag-fit > main.page { flex: 1 1 auto; min-height: 0; width: 100%; box-sizing: border-box; margin: 14px auto 16px; display: flex; flex-direction: column; gap: 0; }
+  body.ag-fit .titlebar, body.ag-fit .ag-bar, body.ag-fit #cl-connect { flex: none; }
+  body.ag-fit .ag-bar { margin: 10px 0; }
+  body.ag-fit .msg:empty { display: none; }
+  /* Makcs Agenda: zes weken vullen de hoogte; de dagkolom scrolt binnen zijn eigen vak */
+  body.ag-fit .ag-wrap { flex: 1 1 auto; min-height: 0; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  body.ag-fit .ag-cal { display: flex; flex-direction: column; min-height: 0; }
+  body.ag-fit .ag-head { flex: none; }
+  body.ag-fit .ag-grid { flex: 1 1 auto; min-height: 0; grid-auto-rows: auto; grid-template-rows: repeat(6, minmax(0, 1fr)); }
+  body.ag-fit .ag-cell { min-height: 0; overflow: hidden; padding-top: 4px; padding-bottom: 4px; gap: 3px; }
+  body.ag-fit .ag-num { height: 24px; min-width: 24px; flex: none; }
+  body.ag-fit .ag-evs { min-height: 0; }
+  body.ag-fit .ag-ev { flex: none; }
+  body.ag-fit .ag-more { position: absolute; top: 8px; right: 8px; padding: 0; }
+  body.ag-fit .ag-day { position: static; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  body.ag-fit .ag-day-head { flex: none; }
+  body.ag-fit .ag-day .ag-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  /* Calendly: de tijdlijn rekt mee met de hoogte van het scherm */
+  body.ag-fit #cl-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  body.ag-fit .cl-week { flex: 1 1 auto; min-height: 0; grid-template-rows: auto minmax(0, 1fr); }
+  body.ag-fit .cl-col, body.ag-fit .cl-times { min-height: 0; overflow: hidden; }
+}
+@media (min-width: 761px) and (max-width: 1100px) { body.ag-fit .ag-wrap { grid-template-columns: minmax(0, 1fr) 260px; } }
+.hub .ag-ev[hidden], .hub .ag-more[hidden] { display: none; }

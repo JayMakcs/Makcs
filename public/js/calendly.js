@@ -6,10 +6,11 @@ import { api } from './api.js';
 import { esc } from './werving.js';
 
 await setupPage();
+document.body.classList.add('ag-fit');
 const main = document.getElementById('main');
 const $ = (id) => document.getElementById(id);
 
-const HOUR_PX = 52;
+const HOUR_PX = 52; // standaard (telefoon / smalle schermen); op de computer rekt de tijdlijn mee met het scherm
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const parse = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -63,12 +64,32 @@ function render() {
   const items = state.items || [];
   $('cl-count').textContent = `${items.length} ${items.length === 1 ? 'afspraak' : 'afspraken'} deze week`;
   $('cl-body').innerHTML = weekGrid(items) + weekList(items);
-  // Posities via de stijl-API zetten: inline style-attributen worden door de beveiliging (CSP) geblokkeerd.
-  const wk = main.querySelector('.cl-week');
-  if (wk) { wk.style.setProperty('--hours', wk.dataset.hours); wk.style.setProperty('--hpx', `${HOUR_PX}px`); }
-  for (const el of main.querySelectorAll('.cl-ev[data-pos]')) { const [top, h] = el.dataset.pos.split('|'); el.style.top = `${top}px`; el.style.height = `${h}px`; }
-  for (const el of main.querySelectorAll('.cl-now[data-top]')) el.style.top = `${el.dataset.top}px`;
+  layout();
 }
+
+// Posities via de stijl-API zetten: inline style-attributen worden door de beveiliging (CSP) geblokkeerd.
+// data-pos = "minuten vanaf begin tijdlijn|duur in minuten"; de hoogte van een uur volgt uit de beschikbare ruimte.
+function layout() {
+  const wk = main.querySelector('.cl-week');
+  if (!wk || !wk.offsetParent) return;
+  const hours = Number(wk.dataset.hours);
+  wk.style.setProperty('--hours', hours);
+  let hpx = HOUR_PX;
+  if (document.body.classList.contains('ag-fit') && matchMedia('(min-width: 761px)').matches) {
+    const col = wk.querySelector('.cl-col');
+    hpx = Math.max(16, (col ? col.clientHeight : hours * HOUR_PX) / hours);
+  }
+  wk.style.setProperty('--hpx', `${hpx}px`);
+  for (const el of wk.querySelectorAll('.cl-ev[data-pos]')) {
+    const [start, dur] = el.dataset.pos.split('|').map(Number);
+    const h = Math.max((dur / 60) * hpx - 2, 20);
+    el.style.top = `${(start / 60) * hpx}px`; el.style.height = `${h}px`;
+    el.classList.toggle('short', h < 40);
+  }
+  for (const el of wk.querySelectorAll('.cl-now[data-top]')) el.style.top = `${(Number(el.dataset.top) / 60) * hpx}px`;
+}
+let layoutTimer = 0;
+addEventListener('resize', () => { clearTimeout(layoutTimer); layoutTimer = setTimeout(layout, 80); });
 
 function connectHtml() {
   if (!state.canManage) return '<div class="notice">Calendly is nog niet gekoppeld. Vraag een beheerder om de koppeling te maken.</div>';
@@ -96,11 +117,10 @@ function weekGrid(items) {
       const allDay = list.filter((e) => !e.time);
       return `<div class="cl-col${d === t ? ' today' : ''}">${allDay.map((e) => evHtml(e, 'cl-allday')).join('')}` +
         list.filter((e) => e.time).map((e) => {
-          const top = ((mins(e.time) - from) / 60) * HOUR_PX;
-          const h = Math.max((((e.end ? mins(e.end) : mins(e.time) + 30) - mins(e.time)) / 60) * HOUR_PX - 2, 22);
-          return evHtml(e, h < 40 ? 'short' : '', `${top}|${h}`);
+          const dur = (e.end ? mins(e.end) : mins(e.time) + 30) - mins(e.time);
+          return evHtml(e, '', `${mins(e.time) - from}|${dur}`);
         }).join('') +
-        (d === t && nowMin >= from && nowMin <= to ? `<i class="cl-now" data-top="${((nowMin - from) / 60) * HOUR_PX}"></i>` : '') + '</div>';
+        (d === t && nowMin >= from && nowMin <= to ? `<i class="cl-now" data-top="${nowMin - from}"></i>` : '') + '</div>';
     }).join('') + '</div>';
 }
 function evHtml(e, cls, style = '') {
