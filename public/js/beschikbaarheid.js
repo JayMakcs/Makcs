@@ -210,7 +210,6 @@ async function renderCall() {
   const q = queueInfo(d);
   const st = status(d);
   const phone = fmtPhone(d.mobile);
-  const tel = phone.replace(/\s/g, '');
   const rest = queue().filter((x) => x.d.id !== id).length;
   const hist = (d.calls || []).slice(0, 3).map((c) => `<li><span>${esc(when(c.at))}</span><b>${esc(resultText(c))}</b><span>${esc(c.by || '')}</span>${c.note ? `<em>${esc(c.note)}</em>` : ''}</li>`).join('');
   const btn = (o) => `<button type="button" class="bs-out ${o.group}${panel && panel.result === o.result ? ' on' : ''}" data-act="out" data-result="${o.result}">` +
@@ -222,8 +221,7 @@ async function renderCall() {
     `<div class="bs-who"><div class="avatar" aria-hidden="true">${esc(initials(d))}</div><div class="bs-who-t"><h2>${esc(nameOf(d))}</h2>` +
       `<div class="bs-now"><span class="pill ${st.cls}">${esc(st.text)}</span>${d.notice != null ? `<span>Opzegtermijn ${esc(noticeText(d.notice))}</span>` : ''}</div></div></div>` +
     (phone
-      ? `<div class="bs-phone"><a class="bs-dial" href="tel:${esc(tel)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>` +
-        `<span>${esc(phone)}</span></a><button type="button" class="btn" data-act="copy" data-tel="${esc(phone)}">Kopieer</button></div>`
+      ? `<div class="bs-phone"><span class="bs-label">Telefoonnummer</span><span class="bs-nr">${esc(phone)}</span></div>`
       : '<div class="bs-banner warn">Geen telefoonnummer bekend.</div>') +
     (hist ? `<ul class="bs-hist">${hist}</ul>` : '') +
     `<div class="bs-q">Gesproken</div><div class="bs-outs">${OUTCOMES.filter((o) => o.group === 'ok').map(btn).join('')}</div>` +
@@ -301,7 +299,7 @@ function rowHtml(d) {
   return `<div class="bs-row"><div class="avatar sm" aria-hidden="true">${esc(initials(d))}</div>` +
     `<div class="bs-row-t"><b>${esc(nameOf(d))}</b><span>${phone ? esc(phone) : '<i>Geen nummer</i>'}${d.badPhone ? ' · <i>klopt niet</i>' : ''}</span><span class="sub">${esc(sub)}</span></div>` +
     `<span class="pill ${st.cls}">${esc(st.text)}</span>` +
-    `<button type="button" class="btn small" data-act="callnow" data-id="${esc(d.id)}">Bellen</button></div>`;
+    `<button type="button" class="btn small" data-act="callnow" data-id="${esc(d.id)}">Openen</button></div>`;
 }
 
 /* ---------- acties ---------- */
@@ -337,10 +335,7 @@ async function onClick(e) {
   if (act === 'unforce') { release(); forcedId = null; currentId = null; renderCall(); return; }
   if (act === 'view-list') { setView('list'); return; }
   if (act === 'callnow') { forcedId = b.dataset.id; currentId = null; setView('call'); window.scrollTo(0, 0); return; }
-  if (act === 'copy') {
-    try { await navigator.clipboard.writeText(b.dataset.tel); b.textContent = 'Gekopieerd'; } catch { b.textContent = b.dataset.tel; }
-    setTimeout(() => { b.textContent = 'Kopieer'; }, 1500);
-  }
+
 }
 
 function choose(result) {
