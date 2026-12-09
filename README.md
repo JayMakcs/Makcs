@@ -55,7 +55,7 @@ Open je een pagina die niet bij je rol hoort, dan word je teruggestuurd naar Sta
     - **Belrij**: eerst terugbelafspraken die aan de beurt zijn, dan wie nog nooit is gebeld, dan wie het langst geleden is gebeld. Niet in de rij: wie de laatste 7 dagen is gesproken, wie minder dan 2 uur geleden niet opnam, geen interesse, geen of verkeerd nummer.
     - **Meerdere bellers tegelijk**: wie een kandidaat in beeld heeft, "claimt" hem 10 minuten; een andere beller slaat hem dan over.
     - **Overzicht**: alle kandidaten met zoeken en filters (in de belrij, terugbelafspraak, vandaag gebeld, nu/later beschikbaar, heeft werk, onbekend, geen interesse, geen of verkeerd nummer); met *Openen* zet je iemand direct in de belmodus.
-    - Bovenaan de cijfers van vandaag: nog te bellen, gebeld, gesproken, niet bereikt, door jou, nu beschikbaar.
+    - Bovenaan de cijfers van vandaag: nog te bellen, gebeld, gesproken, niet bereikt, vandaag terugbellen, nu beschikbaar.
     - In Werving → Kandidaten zien beheerders en medewerkers bij de kandidaat wanneer en door wie hij is nagebeld, met de uitkomst en een eventuele terugbelafspraak.
 
 ## Gebruikers
