@@ -58,7 +58,6 @@ let forcedId = null; // gekozen vanuit het overzicht (ook als hij niet in de rij
 let panel = null; // open keuze: { result, available, notice, callbackAt }
 let note = '';
 let busy = false;
-const skipped = new Set();
 let toast = null; // { text, id, timer }
 
 /* ---------- tijd ---------- */
@@ -114,7 +113,7 @@ function queueInfo(d) {
 function queue() {
   const list = [];
   for (const d of items || []) { const q = queueInfo(d); if (q) list.push({ d, ...q }); }
-  list.sort((a, b) => (skipped.has(a.d.id) - skipped.has(b.d.id)) || a.prio - b.prio || a.sort - b.sort || nameOf(a.d).localeCompare(nameOf(b.d), 'nl'));
+  list.sort((a, b) => a.prio - b.prio || a.sort - b.sort || nameOf(a.d).localeCompare(nameOf(b.d), 'nl'));
   return list;
 }
 
@@ -187,8 +186,8 @@ function render() {
 function pickCurrent() {
   if (forcedId && items.some((d) => d.id === forcedId)) return forcedId;
   const q = queue();
-  if (currentId && q.some((x) => x.d.id === currentId && !skipped.has(currentId))) return currentId;
-  const next = q.find((x) => !skipped.has(x.d.id)) || q[0];
+  if (currentId && q.some((x) => x.d.id === currentId)) return currentId;
+  const next = q[0];
   return next ? next.d.id : null;
 }
 
@@ -237,7 +236,7 @@ async function renderCall() {
       ? `<div class="bs-phone"><span class="bs-label">Telefoonnummer</span><span class="bs-nr">${esc(phone)}</span></div>`
       : '<div class="bs-banner warn">Geen telefoonnummer bekend.</div>') +
     `<div class="bs-histbox">${hist ? `<div class="bs-q">Eerder gebeld</div><ul class="bs-hist">${hist}</ul>` : ''}</div>` +
-    `<div class="bs-foot">${forcedId ? '<button type="button" class="link" data-act="unforce">Terug naar de belrij</button>' : `<button type="button" class="link" data-act="skip">Overslaan${fine ? ' <kbd>S</kbd>' : ''}</button>`}</div>` +
+    (forcedId ? '<div class="bs-foot"><button type="button" class="link" data-act="unforce">Terug naar de belrij</button></div>' : '') +
   '</div><div class="bs-right"><div class="bs-choose">' +
     `<div class="bs-q">Gesproken</div><div class="bs-outs">${OUTCOMES.filter((o) => o.group === 'ok').map(btn).join('')}</div>` +
     `<div class="bs-q">Niet gesproken</div><div class="bs-outs">${OUTCOMES.filter((o) => o.group === 'miss').map(btn).join('')}</div>` +
@@ -347,7 +346,6 @@ async function onClick(e) {
   }
   if (act === 'save') return save();
   if (act === 'close') { panel = null; renderCall(); return; }
-  if (act === 'skip') { skipped.add(currentId); release(); renderCall(); return; }
   if (act === 'unforce') { release(); forcedId = null; currentId = null; renderCall(); return; }
   if (act === 'view-list') { setView('list'); return; }
   if (act === 'folder') { const k = b.dataset.folder; filter = { q: '', f: k === 'nu' ? 'nu' : k === 'callback' ? 'cb:today' : `r:${k}` }; setView('list'); if ($('bs-f')) $('bs-f').value = filter.f; renderList(); return; }
@@ -387,7 +385,7 @@ async function save() {
   replace(data.item);
   const label = `${nameOf(data.item)}: ${resultText(data.item.calls[0])}`;
   const result = folderOf(panel.result);
-  panel = null; note = ''; forcedId = null; currentId = null; skipped.delete(id);
+  panel = null; note = ''; forcedId = null; currentId = null;
   busy = true;
   await flyAway(result).catch(() => {});
   busy = false;
@@ -514,7 +512,6 @@ function onKey(e) {
   if (typing) return;
   const o = OUTCOMES.find((x) => x.key === e.key);
   if (o && currentId) { e.preventDefault(); choose(o.result); return; }
-  if ((e.key === 's' || e.key === 'S') && currentId && !forcedId) { skipped.add(currentId); release(); renderCall(); }
 }
 
 /* ---------- laden (en elke 45 seconden bijwerken, voor wat andere bellers doen) ---------- */
