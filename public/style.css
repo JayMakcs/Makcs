@@ -2174,3 +2174,49 @@ body.bs-fit .bs-map svg { width: 30px; height: 26px; margin-top: -13px; }
   .ag-row3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .ag-row3 > :first-child { grid-column: 1 / -1; }
 }
+.hub .k-calendly { --k: var(--warn); }
+
+/* ---------- Planning → Calendly (weekoverzicht) ---------- */
+.hub .cl-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); }
+.hub .cl-status b { color: var(--text); }
+.hub .cl-status .link.small { font-size: 13px; color: var(--muted); }
+.hub .cl-hint { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.hub .cl-connect { margin: 14px 0 4px; padding: 18px 20px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); max-width: 720px; }
+.hub .cl-connect h2 { margin: 0 0 8px; font-size: 17px; }
+.hub .cl-connect ol { margin: 0 0 12px; padding-left: 20px; font-size: 14px; line-height: 1.55; }
+.hub .cl-form { flex-direction: row; gap: 8px; }
+.hub .cl-form input { flex: 1; min-width: 0; }
+.hub .cl-week { display: grid; grid-template-columns: 56px repeat(7, minmax(0, 1fr)); grid-template-rows: auto calc(var(--hours) * var(--hpx)); border: 1px solid var(--border); border-radius: 16px; background: var(--card); overflow: hidden; }
+.hub .cl-corner { border-bottom: 1px solid var(--border); }
+.hub .cl-dhead { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 10px 4px; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); }
+.hub .cl-dhead span { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+.hub .cl-dhead b { font-size: 17px; }
+.hub .cl-dhead.today b { color: #fff; background: var(--accent); border-radius: 50%; min-width: 28px; height: 28px; display: inline-grid; place-items: center; font-size: 14px; }
+.hub .cl-times { display: flex; flex-direction: column; }
+.hub .cl-times span { height: var(--hpx); box-sizing: border-box; padding: 2px 8px 0 0; text-align: right; font-size: 11.5px; color: var(--muted); transform: translateY(-8px); }
+.hub .cl-times span:first-child { transform: none; }
+.hub .cl-col { position: relative; border-left: 1px solid var(--border); background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--hpx) - 1px), var(--border) calc(var(--hpx) - 1px), var(--border) var(--hpx)); }
+.hub .cl-col.today { background-color: color-mix(in srgb, var(--accent) 4%, var(--card)); }
+.hub .cl-ev { position: absolute; left: 3px; right: 3px; display: flex; flex-direction: column; align-items: flex-start; gap: 0; overflow: hidden; padding: 3px 6px; font: inherit; font-size: 12px; line-height: 1.25; text-align: left; border: 0; border-left: 3px solid var(--k); border-radius: 6px; background: color-mix(in srgb, var(--k) 16%, var(--card)); color: var(--text); cursor: pointer; }
+.hub .cl-ev:hover { background: color-mix(in srgb, var(--k) 26%, var(--card)); }
+.hub .cl-ev b { font-size: 11.5px; color: var(--k); }
+.hub .cl-ev span { font-weight: 600; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.hub .cl-ev small { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.hub .cl-ev.cl-allday { position: relative; left: auto; right: auto; margin: 3px; }
+.hub .cl-now { position: absolute; left: 0; right: 0; height: 2px; background: var(--error); z-index: 1; pointer-events: none; }
+.hub .cl-now::before { content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--error); }
+.hub .cl-list { display: none; }
+@media (max-width: 760px) {
+  .hub .cl-week { display: none; }
+  .hub .cl-list { display: flex; flex-direction: column; gap: 10px; }
+  .hub .cl-list section { border: 1px solid var(--border); border-radius: 14px; background: var(--card); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .hub .cl-list section.today { border-color: var(--accent); }
+  .hub .cl-list h3 { margin: 0; font-size: 14.5px; }
+  .hub .cl-list h3::first-letter { text-transform: uppercase; }
+  .hub .cl-ev.cl-row { position: relative; left: auto; right: auto; padding: 7px 10px; font-size: 14px; }
+  .hub .cl-ev.cl-row b { font-size: 13px; }
+  .hub .cl-form { flex-direction: column; }
+}
+.hub .cl-ev.short { flex-direction: row; align-items: center; gap: 5px; white-space: nowrap; padding-top: 1px; padding-bottom: 1px; }
+.hub .cl-ev.short span { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; min-width: 0; }
+.hub .cl-ev.short small { display: none; }

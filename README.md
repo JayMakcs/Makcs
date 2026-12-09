@@ -15,7 +15,7 @@ Het menu bovenaan (tabbladen met ▾ klappen uit met keuzes):
 | Werving ▾ | Beschikbaarheid (kandidaten nabellen) | ✓ | ✓ | | | ✓ |
 | Verkoop ▾ | Aanvragen, Plaatsingen | ✓ | ✓ | | | |
 | Planning ▾ | Makcs Agenda: gedeelde maandagenda met sollicitaties, klantafspraken, intern en terugbelafspraken; filter per collega | ✓ | ✓ | | | |
-| | Calendly | ✓ | | | | |
+| | Calendly: weekoverzicht van de Calendly-afspraken (koppelen: alleen beheerders) | ✓ | ✓ | | | |
 | Kanalen ▾ | Social media, WhatsApp | ✓ | ✓ | | | |
 | Rapportage & controle ▾ | Rapportage, Controle | ✓ | | | | |
 | Connecties ▾ | Plaud (de Plaud-recorders van Casper en JayJay, elk met een CALLendar) | ✓ | | | | |
@@ -62,7 +62,11 @@ Open je een pagina die niet bij je rol hoort, dan word je teruggestuurd naar Sta
     - **Soorten**: *Sollicitatie* (gekoppeld aan een kandidaat, zoeken op naam), *Klantafspraak* (gekoppeld aan een klant), *Intern / overig*, en *Terugbellen*: die komen vanzelf uit Werving → Beschikbaarheid (*Terugbellen volgende week*) en zijn hier alleen te bekijken. Elke soort is met de knopjes bovenaan aan of uit te zetten.
     - **Per persoon**: elke afspraak hoort bij een collega (standaard jij); filter op *Iedereen*, *Mijn afspraken* of één collega.
     - **Afspraak**: omschrijving, datum, van/tot (leeg = hele dag), voor wie, kandidaat of klant, notitie en *Belangrijk* (komt bovenaan in de mini-agenda op Start). Wijzigen door erop te klikken; verwijderen met bevestiging.
-    - **Calendly (later)**: de tabel heeft al een bron (`source`) en een extern id (`external_id`, uniek per bron), zodat Calendly-afspraken later via de API kunnen worden ingeboekt zonder dubbelingen. Die zijn in de agenda alleen te lezen (en te verwijderen).
+    - **Tijden** kies je in kwartieren (06:00 t/m 22:45; de server weigert andere minuten). Kies je een begintijd, dan wordt de eindtijd vanzelf een uur later.
+    - **Calendly**: geboekte Calendly-afspraken staan er vanzelf in (soort *Calendly*, of *Sollicitatie* als het e-mailadres van de genodigde bij een kandidaat hoort). Die zijn in de agenda alleen te lezen.
+15. **Calendly** (`public/planning-calendly.html`, `public/js/calendly.js`, server `lib/api/calendly.js` + `lib/calendly.js`): weekoverzicht (ma t/m zo met tijdlijn; op een telefoon als lijst per dag) van alle via Calendly geboekte afspraken, met wie het heeft geboekt, de locatie of videolink, bij wie (collega op naam of e-mailadres) en een link naar de kandidaat.
+    - **Koppelen** (alleen beheerders, op deze pagina): in Calendly → Integrations → API & Webhooks een *Personal access token* maken en hier plakken. De sleutel staat in `app_settings` (key `calendly`) en gaat nooit naar de browser. Is de sleutel van een beheerder van de Calendly-organisatie, dan komen de afspraken van het hele team binnen; anders alleen die van die persoon (dat staat dan op de pagina).
+    - **Ophalen**: Calendly-webhooks zijn alleen voor betaalde abonnementen, dus de app haalt zelf op bij het openen van de agenda of deze pagina als het langer dan 5 minuten geleden is (of met *Vernieuwen*): 14 dagen terug tot 120 dagen vooruit. Nieuwe afspraken komen erbij, verzette worden bijgewerkt, geannuleerde verdwijnen. Ze staan in de tabel `agenda` met `source = 'calendly'` en het Calendly-id in `external_id` (geen dubbelingen).
 
 ## Gebruikers
 
@@ -123,7 +127,7 @@ Open daarna http://localhost:3000. Wil je uitnodigen testen zonder Outlook, zet 
 - `public/`: de pagina's, opmaak en JavaScript voor de browser
 - `public/js/roles.js`: **wie ziet wat**: de rollen en per pagina welke rollen erbij mogen
 - `public/js/layout.js`: controleert op elke pagina of je er mag zijn en tekent het menu voor jouw rol
-- `api/[route].js`: de enige serverfunctie (Vercel staat op het gratis plan maximaal 12 functies toe). Hij stuurt `/api/<naam>` door naar `lib/api/<naam>.js`: `login`, `logout`, `me`, `password`, `users`, `plaud`, `plaud-calls`, `plaud-cron`, `import`, `notes`, `agenda`, `candidates`, `clients`, `requests`, `files`, `social` en `social-posts`. Nieuwe route? Zet het bestand in `lib/api/` en voeg het toe aan de lijst in `api/[route].js`.
+- `api/[route].js`: de enige serverfunctie (Vercel staat op het gratis plan maximaal 12 functies toe). Hij stuurt `/api/<naam>` door naar `lib/api/<naam>.js`: `login`, `logout`, `me`, `password`, `users`, `plaud`, `plaud-calls`, `plaud-cron`, `import`, `notes`, `agenda`, `calendly`, `candidates`, `clients`, `requests`, `files`, `social` en `social-posts`. Nieuwe route? Zet het bestand in `lib/api/` en voeg het toe aan de lijst in `api/[route].js`.
 - `lib/records.js`: gedeelde opslag voor kandidaten en klanten (één JSON-object per record)
 - `public/js/werving.js`: gedeelde hulp voor de wervingspagina's
 - `lib/db.js`: verbinding met de database, tabellen en de twee beheerders

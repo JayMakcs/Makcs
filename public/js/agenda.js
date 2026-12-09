@@ -17,6 +17,7 @@ const KINDS = {
   klant: { label: 'Klantafspraak', link: 'Klant' },
   intern: { label: 'Intern / overig' },
   terugbellen: { label: 'Terugbellen' },
+  calendly: { label: 'Calendly' },
 };
 const DAYS = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
 
@@ -28,6 +29,10 @@ const today = () => iso(new Date());
 const monthTitle = (y, m) => new Date(y, m, 1).toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' });
 const dayTitle = (s) => parse(s).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
 const initials = (n) => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
+// Tijden in kwartieren (06:00 t/m 22:45). Een bestaande andere tijd blijft gewoon kiesbaar.
+const QUARTERS = Array.from({ length: 68 }, (_, i) => `${pad(6 + Math.floor(i / 4))}:${pad((i % 4) * 15)}`);
+const timeSel = (id, val, empty) => `<select id="${id}"><option value="">${empty}</option>` +
+  [...new Set([...QUARTERS, ...(val ? [val] : [])])].sort().map((t) => `<option value="${t}"${t === val ? ' selected' : ''}>${t}</option>`).join('') + '</select>';
 const timeText = (e) => (e.time ? (e.end ? `${e.time}–${e.end}` : e.time) : 'Hele dag');
 
 const startCursor = (() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() }; })();
@@ -139,8 +144,8 @@ function openDialog(e, day) {
       `<label class="ag-f"><span>Omschrijving</span><input type="text" id="ag-title" maxlength="200" value="${esc(v.title)}" placeholder="Bijvoorbeeld: kennismaking, intake, overleg" required></label>` +
       '<div class="ag-row3">' +
       `<label class="ag-f"><span>Datum</span><input type="date" id="ag-date" value="${esc(v.day)}" required></label>` +
-      `<label class="ag-f"><span>Van</span><input type="time" id="ag-time" value="${esc(v.time)}"></label>` +
-      `<label class="ag-f"><span>Tot</span><input type="time" id="ag-end" value="${esc(v.end)}"></label></div>` +
+      `<label class="ag-f"><span>Van</span>${timeSel('ag-time', v.time, 'Hele dag')}</label>` +
+      `<label class="ag-f"><span>Tot</span>${timeSel('ag-end', v.end, '—')}</label></div>` +
       `<label class="ag-f"><span>Voor wie</span><select id="ag-owner">${people.map((p) => `<option value="${esc(p.username)}"${p.username === (v.owner || '') ? ' selected' : ''}>${esc(p.name)}${p.username === me.username ? ' (ik)' : ''}</option>`).join('')}<option value=""${!v.owner ? ' selected' : ''}>Iedereen / niemand in het bijzonder</option></select></label>` +
       picker('candidate', 'Kandidaat', v.candidateId, v.candidateName) + picker('client', 'Klant', v.clientId, v.clientName) +
       `<label class="ag-f"><span>Notitie <i>(optioneel)</i></span><textarea id="ag-note" maxlength="1000" rows="3">${esc(v.note)}</textarea></label>` +
@@ -153,7 +158,15 @@ function openDialog(e, day) {
   if (!ro) {
     syncKind();
     $('ag-form').addEventListener('submit', (ev) => { ev.preventDefault(); save(); });
-    $('ag-form').addEventListener('change', (ev) => { if (ev.target.name === 'kind') syncKind(); });
+    $('ag-form').addEventListener('change', (ev) => {
+      if (ev.target.name === 'kind') syncKind();
+      // Begintijd gekozen en nog geen (geldige) eindtijd? Dan standaard een uur later.
+      if (ev.target.id === 'ag-time') {
+        const t = ev.target.value; const end = $('ag-end');
+        if (!t) end.value = '';
+        else if (!end.value || end.value <= t) { const i = QUARTERS.indexOf(t); end.value = QUARTERS[Math.min(i + 4, QUARTERS.length - 1)] > t ? QUARTERS[Math.min(i + 4, QUARTERS.length - 1)] : ''; }
+      }
+    });
     $('ag-form').addEventListener('input', onPickInput);
   }
   dlg.addEventListener('click', onDialogClick);
