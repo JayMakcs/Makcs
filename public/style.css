@@ -2231,7 +2231,7 @@ body.bs-fit .bs-map svg { width: 30px; height: 26px; margin-top: -13px; }
   body.ag-fit .ag-bar { margin: 10px 0; }
   body.ag-fit .msg:empty { display: none; }
   /* Makcs Agenda: zes weken vullen de hoogte; de dagkolom scrolt binnen zijn eigen vak */
-  body.ag-fit .ag-wrap { flex: 1 1 auto; min-height: 0; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  body.ag-fit .ag-wrap { flex: 1 1 auto; min-height: 0; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
   body.ag-fit .ag-cal { display: flex; flex-direction: column; min-height: 0; }
   body.ag-fit .ag-head { flex: none; }
   body.ag-fit .ag-grid { flex: 1 1 auto; min-height: 0; grid-auto-rows: auto; grid-template-rows: repeat(6, minmax(0, 1fr)); }
@@ -2248,5 +2248,9 @@ body.bs-fit .bs-map svg { width: 30px; height: 26px; margin-top: -13px; }
   body.ag-fit .cl-week { flex: 1 1 auto; min-height: 0; grid-template-rows: auto minmax(0, 1fr); }
   body.ag-fit .cl-col, body.ag-fit .cl-times { min-height: 0; overflow: hidden; }
 }
-@media (min-width: 761px) and (max-width: 1100px) { body.ag-fit .ag-wrap { grid-template-columns: minmax(0, 1fr) 260px; } }
+@media (min-width: 761px) and (max-width: 1100px) { body.ag-fit .ag-wrap { grid-template-columns: minmax(0, 1fr) 290px; } body.ag-fit .ag-day { padding: 14px; } }
 .hub .ag-ev[hidden], .hub .ag-more[hidden] { display: none; }
+/* dagtitel ("Woensdag 30 september") en de knop altijd samen op één regel */
+.hub .ag-day-head h2 { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hub .ag-day-head .btn { flex: none; white-space: nowrap; }
+.hub .ag-add { width: 34px; height: 34px; padding: 0; border-radius: 50%; font-size: 20px; line-height: 1; display: inline-grid; place-items: center; }

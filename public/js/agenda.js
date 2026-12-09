@@ -144,7 +144,7 @@ function renderDay(list) {
     e.clientId ? `<a href="/werving-klanten.html#klant=${encodeURIComponent(e.clientId)}">${esc(e.clientName || 'Klant')}</a>` : '',
   ].filter(Boolean).join(' · ');
   $('ag-day').innerHTML = `<div class="ag-day-head"><h2>${esc(dayTitle(selected))}</h2>` +
-    `<button type="button" class="btn small" data-act="new" data-day="${selected}">+ Afspraak</button></div>` +
+    `<button type="button" class="btn ag-add" data-act="new" data-day="${selected}" aria-label="Nieuwe afspraak op deze dag" title="Nieuwe afspraak op deze dag">+</button></div>` +
     (list.length ? `<ul class="ag-list">${list.map((e) => `<li class="k-${e.kind}">` +
       `<button type="button" class="ag-item" data-act="open" data-id="${esc(e.id)}"><span class="ag-time">${esc(timeText(e))}</span>` +
       `<span class="ag-what"><b>${esc(e.title)}</b><small>${esc(KINDS[e.kind]?.label || '')}${e.ownerName ? ` · ${esc(e.ownerName)}` : ''}${e.source === 'calendly' ? ' · via Calendly' : ''}${e.important ? ' · belangrijk' : ''}</small></span>` +
