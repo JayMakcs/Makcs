@@ -25,7 +25,7 @@ const NOTICE = [[0, 'Geen'], [7, '1 week'], [14, '2 weken'], [30, '1 maand'], [6
 const noticeText = (n) => ({ 0: 'Geen', 7: '1 week', 14: '2 weken', 21: '3 weken', 30: '1 maand', 60: '2 maanden' })[n] ?? '';
 const RESULT_TEXT = {
   beschikbaar: 'Nu beschikbaar', later: 'Beschikbaar vanaf', bezet: 'Heeft werk', 'geen-interesse': 'Geen interesse',
-  'geen-gehoor': 'Geen gehoor', voicemail: 'Voicemail ingesproken', terugbellen: 'Terugbellen', 'onjuist-nummer': 'Nummer klopt niet',
+  'geen-gehoor': 'Niet opgenomen', voicemail: 'Voicemail ingesproken', terugbellen: 'Terugbellen', 'onjuist-nummer': 'Nummer klopt niet',
   'niet-bereikt': 'Geen gehoor', bijgewerkt: 'Bijgewerkt',
 };
 // De knoppen in de belmodus (sneltoets = cijfer).
@@ -34,7 +34,7 @@ const OUTCOMES = [
   { key: '2', result: 'later', label: 'Beschikbaar vanaf…', group: 'ok', panel: true },
   { key: '3', result: 'bezet', label: 'Heeft werk', group: 'ok', panel: true },
   { key: '4', result: 'geen-interesse', label: 'Geen interesse meer', group: 'ok' },
-  { key: '5', result: 'geen-gehoor', label: 'Geen gehoor', group: 'miss' },
+  { key: '5', result: 'geen-gehoor', label: 'Niet opgenomen', sub: 'volgende week opnieuw', group: 'miss' },
   { key: '6', result: 'voicemail', label: 'Voicemail ingesproken', group: 'miss' },
   { key: '7', result: 'terugbellen', label: 'Terugbellen op…', group: 'miss', panel: true },
   { key: '8', result: 'onjuist-nummer', label: 'Nummer klopt niet', group: 'miss' },
@@ -63,6 +63,8 @@ let toast = null; // { text, id, timer }
 
 /* ---------- tijd ---------- */
 const dayOf = (d) => new Date(d).toLocaleDateString('sv-SE', { timeZone: TZ });
+// Terugbelafspraak die vandaag (of eerder) valt: de map "vandaag terugbellen".
+const dueToday = (d) => Boolean(d.callbackAt) && dayOf(d.callbackAt) <= today();
 const today = () => dayOf(new Date());
 const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return dayOf(d); };
 const nextMonday = (weeks = 1) => { const d = new Date(); const wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() + (7 - wd) + (weeks - 1) * 7); return dayOf(d); };
@@ -126,7 +128,7 @@ function queue() {
 
 function stats() {
   const t = today();
-  let calls = 0; let reached = 0; let mine = 0;
+  let calls = 0; let reached = 0; let mine = 0; let cb = 0;
   for (const d of items || []) {
     for (const c of d.calls || []) {
       if (dayOf(c.at) !== t) continue;
@@ -135,7 +137,8 @@ function stats() {
       if (c.mine) mine++;
     }
   }
-  return { calls, reached, missed: calls - reached, mine, todo: queue().length, nu: (items || []).filter((d) => status(d).key === 'nu').length };
+  for (const d of items || []) if (dueToday(d)) cb++;
+  return { cb, calls, reached, missed: calls - reached, mine, todo: queue().length, nu: (items || []).filter((d) => status(d).key === 'nu').length };
 }
 
 /* ---------- opbouw ---------- */
@@ -169,11 +172,11 @@ function renderStats() {
   const box = (n, label, cls = '') => `<div class="bs-stat ${cls}"><b>${n}</b><span>${label}</span></div>`;
   // De drie "mappen": hier vliegt een afgeronde belpoging in. Aanklikken = die kandidaten in het overzicht.
   const icon = '<svg viewBox="0 0 48 40" aria-hidden="true"><path class="back" d="M4 6a3 3 0 0 1 3-3h11l4 5h19a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Z"/><path class="paper" d="M10 9h26v14H10z"/><path class="front" d="M2 16a3 3 0 0 1 3-3h38a3 3 0 0 1 3 3l-2 19a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Z"/></svg>';
-  const folder = (key, n, label, cls) => `<button type="button" class="bs-stat bs-map ${cls}${bump === key ? ' got' : ''}" data-act="folder" data-folder="${key}" title="Bekijk wie hier vandaag in zit">` +
+  const folder = (key, n, label, cls, title = 'Bekijk wie hier vandaag in zit') => `<button type="button" class="bs-stat bs-map ${cls}${bump === key ? ' got' : ''}" data-act="folder" data-folder="${key}" title="${title}">` +
     `<b>${n}</b><span>${label}</span>${icon}</button>`;
   const link = (key, n, label, cls) => `<button type="button" class="bs-stat bs-link ${cls}" data-act="folder" data-folder="${key}" title="Bekijk wie nu beschikbaar is"><b>${n}</b><span>${label}</span></button>`;
   $('bs-stats').innerHTML = box(s.todo, 'nog te bellen', 'hi') + box(s.calls, 'vandaag gebeld') + folder('reached', s.reached, 'gesproken', 'ok') + folder('missed', s.missed, 'niet bereikt', 'miss') +
-    box(s.mine, 'door jou') + link('nu', s.nu, 'nu beschikbaar', 'ok');
+    folder('callback', s.cb, 'vandaag terugbellen', 'cb', 'Bekijk wie je vandaag moet terugbellen') + link('nu', s.nu, 'nu beschikbaar', 'ok');
   bump = null;
 }
 
@@ -230,7 +233,7 @@ async function renderCall() {
   const rest = queue().filter((x) => x.d.id !== id).length;
   const hist = (d.calls || []).slice(0, 3).map((c) => `<li><span>${esc(when(c.at))}</span><b>${esc(resultText(c))}</b><span>${esc(c.by || '')}</span>${c.note ? `<em>${esc(c.note)}</em>` : ''}</li>`).join('');
   const btn = (o) => `<button type="button" class="bs-out ${o.group}${panel && panel.result === o.result ? ' on' : ''}" data-act="out" data-result="${o.result}">` +
-    `${fine ? `<kbd>${o.key}</kbd>` : ''}<span>${o.label}</span></button>`;
+    `${fine ? `<kbd>${o.key}</kbd>` : ''}<span>${o.label}${o.sub ? `<small>${o.sub}</small>` : ''}</span></button>`;
   // Links de kandidaat, rechts de uitkomsten met een vaste werkruimte eronder: zo verspringt er niets en past alles op één scherm.
   body.innerHTML = `<section class="bs-call${panel ? ' has-panel' : ''}" id="bs-card"><div class="bs-left">` +
     `<div class="bs-meta"><span>${forcedId ? 'Gekozen uit het overzicht' : esc(q ? q.why : '')}</span><span>${rest ? `daarna nog ${rest}` : 'de laatste in de rij'}</span></div>` +
@@ -262,6 +265,8 @@ function panelHtml() {
     inner = `<div class="bs-row2"><span class="bs-pq">${p.result === 'later' ? 'Beschikbaar vanaf' : 'Heeft werk tot'}</span>` +
       chips('available', days, p.available, `<input type="date" id="bs-date" class="bs-chipdate" aria-label="Andere datum" min="${today()}" value="${esc(p.available || '')}">`) + '</div>' +
       `<div class="bs-row2"><span class="bs-pq">Opzegtermijn</span>${chips('notice', NOTICE, p.notice)}</div>`;
+  } else if (p.result === 'geen-gehoor') {
+    inner = `<p class="bs-info">Komt <b>${esc(dayLabel(addDays(7)))}</b> vanzelf terug in de map <b>vandaag terugbellen</b>.</p>`;
   } else if (p.result === 'terugbellen') {
     const h = Number(new Date().toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: TZ }));
     const opts = [[new Date(Date.now() + 3600000).toISOString(), 'Over 1 uur']];
@@ -284,7 +289,7 @@ const resultText = (c) => (c.result === 'later' && c.available ? `Vanaf ${fmtSho
 /* ---------- overzicht ---------- */
 const FILTERS = [['todo', 'In de belrij'], ['callback', 'Terugbelafspraak'], ['today', 'Vandaag gebeld'], ['nu', 'Nu beschikbaar'], ['later', 'Later beschikbaar'],
   ['bezet', 'Heeft werk'], ['onbekend', 'Beschikbaarheid onbekend'], ['geen-interesse', 'Geen interesse'], ['nonr', 'Geen of verkeerd nummer'], ['', 'Iedereen'],
-  ['r:reached', 'Vandaag gesproken'], ['r:missed', 'Vandaag niet bereikt']];
+  ['r:reached', 'Vandaag gesproken'], ['r:missed', 'Vandaag niet bereikt'], ['cb:today', 'Vandaag terugbellen']];
 function listMatch(d) {
   const terms = filter.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const hay = `${nameOf(d)} ${d.mobile} ${String(d.mobile).replace(/\D/g, '')}`.toLowerCase();
@@ -292,6 +297,7 @@ function listMatch(d) {
   switch (filter.f) {
     case 'todo': return Boolean(queueInfo(d));
     case 'callback': return Boolean(d.callbackAt);
+    case 'cb:today': return dueToday(d);
     case 'today': return (d.calls || []).some((c) => dayOf(c.at) === today());
     case 'nonr': return !d.mobile || d.badPhone;
     case '': return true;
@@ -309,7 +315,7 @@ function renderList() {
   }
   const rows = items.filter(listMatch);
   if (filter.f === 'todo') { const order = new Map(queue().map((x, i) => [x.d.id, i])); rows.sort((a, b) => order.get(a.id) - order.get(b.id)); }
-  else if (filter.f === 'callback') rows.sort((a, b) => a.callbackAt.localeCompare(b.callbackAt));
+  else if (filter.f === 'callback' || filter.f === 'cb:today') rows.sort((a, b) => a.callbackAt.localeCompare(b.callbackAt));
   else rows.sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'nl'));
   $('bs-count').textContent = `${rows.length} ${rows.length === 1 ? 'kandidaat' : 'kandidaten'}`;
   const shown = rows.slice(0, 300);
@@ -360,7 +366,7 @@ async function onClick(e) {
   if (act === 'skip') { skipped.add(currentId); release(); renderCall(); return; }
   if (act === 'unforce') { release(); forcedId = null; currentId = null; renderCall(); return; }
   if (act === 'view-list') { setView('list'); return; }
-  if (act === 'folder') { filter = { q: '', f: b.dataset.folder === 'nu' ? 'nu' : `r:${b.dataset.folder}` }; setView('list'); if ($('bs-f')) $('bs-f').value = filter.f; renderList(); return; }
+  if (act === 'folder') { const k = b.dataset.folder; filter = { q: '', f: k === 'nu' ? 'nu' : k === 'callback' ? 'cb:today' : `r:${k}` }; setView('list'); if ($('bs-f')) $('bs-f').value = filter.f; renderList(); return; }
   if (act === 'callnow') { forcedId = b.dataset.id; currentId = null; setView('call'); window.scrollTo(0, 0); return; }
 
 }

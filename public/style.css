@@ -1921,7 +1921,6 @@ body.bs-fit .bs-empty { margin: auto; }
 .hub .bs-acts .bs-msg { flex: 1; min-width: 0; }
 @media (max-width: 760px) {
   body.bs-fit > main.page { margin: 8px auto 10px; }
-  body.bs-fit .titlebar h1 { font-size: 22px; }
   body.bs-fit .bs-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 8px 0; }
   body.bs-fit .bs-stats .bs-stat:not(.hi):not(.bs-map) { display: none; }
   body.bs-fit .bs-stat { padding: 6px 10px; }
@@ -1947,7 +1946,6 @@ body.bs-fit .bs-empty { margin: auto; }
   .hub .bs-pick-hint { padding: 10px; font-size: 13px; }
 }
 /* compacter, zodat ook lage schermen en telefoons zonder scrollen passen */
-body.bs-fit .titlebar h1 { font-size: 24px; }
 body.bs-fit .bs-stat { padding: 8px 14px; }
 body.bs-fit .bs-stat b { font-size: 20px; }
 body.bs-fit .bs-map svg { width: 30px; height: 26px; margin-top: -13px; }
@@ -1962,8 +1960,6 @@ body.bs-fit .bs-map svg { width: 30px; height: 26px; margin-top: -13px; }
   .hub .bs-change { display: inline; }
 }
 @media (max-width: 760px) {
-  body.bs-fit .titlebar { flex-wrap: nowrap; }
-  body.bs-fit .titlebar h1 { font-size: 20px; }
   body.bs-fit .bs-tabs button { padding: 6px 12px; font-size: 14px; }
   body.bs-fit .bs-stats { gap: 6px; }
   body.bs-fit .bs-stat span { font-size: 12px; }
@@ -1989,12 +1985,10 @@ body.bs-fit .bs-map svg { width: 30px; height: 26px; margin-top: -13px; }
   .hub .bs-phone .bs-label { display: none; }
   body.bs-fit .bs-map svg { display: none; }
   body.bs-fit .bs-stat span { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  body.bs-fit .titlebar h1 { font-size: 18px; }
   .hub .bs-out { font-size: 13px; padding: 6px 9px; }
 }
 @media (max-width: 760px) {
   .hub .bs-row2 .bs-chips { flex: none; }
-  body.bs-fit .titlebar h1 { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   body.bs-fit .bs-tabs { flex: none; }
 }
 @media (max-width: 380px) { body.bs-fit .bs-tabs button { padding: 6px 9px; font-size: 13px; } }
@@ -2044,3 +2038,25 @@ body.bs-fit .bs-map svg { width: 30px; height: 26px; margin-top: -13px; }
   .hub .bs-call.has-panel .bs-nr { font-size: 17px; }
   .hub .bs-call.has-panel .bs-foot { display: none; }
 }
+/* Niet opgenomen: volgende week vanzelf in "vandaag terugbellen" */
+.hub .bs-out small { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.hub .bs-info { margin: 0; font-size: 13.5px; color: var(--muted); }
+.hub .bs-info b { color: var(--text); }
+.hub .bs-map.cb .back { fill: color-mix(in srgb, var(--accent) 55%, var(--card)); }
+.hub .bs-map.cb .front { fill: var(--accent); }
+.hub .bs-map.cb b { color: var(--accent); }
+@media (max-width: 760px) {
+  body.bs-fit .bs-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  body.bs-fit .bs-stat span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hub .bs-out small { display: none; }
+}
+@media (max-width: 760px) {
+  /* telefoon: titel even groot als in het overzicht; de drie mappen naast elkaar */
+  body.bs-fit .titlebar { flex-wrap: wrap; row-gap: 6px; }
+  body.bs-fit .bs-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.bs-fit .bs-stats .bs-stat.hi { display: none; }
+  body.bs-fit .bs-stat span { white-space: normal; overflow: visible; line-height: 1.15; }
+  .hub .bs-banner:not(.warn) { display: none; }
+}
+@media (max-width: 760px) { body.bs-fit > main.page { row-gap: 0; } body.bs-fit .bs-stats { margin: 8px 0; } }
+@media (max-width: 760px) and (max-height: 620px) { .hub .bs-panel { padding: 8px 12px; gap: 5px; } .hub .bs-call { gap: 6px; } }
