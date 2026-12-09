@@ -2058,3 +2058,10 @@ body.bs-fit .bs-map svg { width: 30px; height: 26px; margin-top: -13px; }
 }
 @media (max-width: 760px) { body.bs-fit > main.page { row-gap: 0; } body.bs-fit .bs-stats { margin: 8px 0; } }
 @media (max-width: 760px) and (max-height: 620px) { .hub .bs-panel { padding: 8px 12px; gap: 5px; } .hub .bs-call { gap: 6px; } }
+/* "vandaag terugbellen" gloeit zolang er kandidaten in staan */
+.hub .bs-map.cb.glow { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); animation: bs-glow 2.2s ease-in-out infinite; }
+@keyframes bs-glow {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent), 0 0 8px 1px color-mix(in srgb, var(--accent) 22%, transparent); }
+  50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent), 0 0 28px 7px color-mix(in srgb, var(--accent) 55%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .hub .bs-map.cb.glow { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), 0 0 14px 2px color-mix(in srgb, var(--accent) 30%, transparent); } }

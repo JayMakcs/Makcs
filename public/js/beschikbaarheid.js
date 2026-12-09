@@ -167,7 +167,7 @@ function renderStats() {
     `<b>${n}</b><span>${label}</span>${icon}</button>`;
   const link = (key, n, label, cls) => `<button type="button" class="bs-stat bs-link ${cls}" data-act="folder" data-folder="${key}" title="Bekijk wie nu beschikbaar is"><b>${n}</b><span>${label}</span></button>`;
   $('bs-stats').innerHTML = box(s.todo, 'nog te bellen', 'hi') + box(s.calls, 'vandaag gebeld') + folder('reached', s.reached, 'gesproken', 'ok') + folder('missed', s.missed, 'niet bereikt', 'miss') +
-    folder('callback', s.cb, 'vandaag terugbellen', 'cb', 'Bekijk wie je vandaag moet terugbellen') + link('nu', s.nu, 'nu beschikbaar', 'ok');
+    folder('callback', s.cb, 'vandaag terugbellen', s.cb ? 'cb glow' : 'cb', 'Bekijk wie je vandaag moet terugbellen') + link('nu', s.nu, 'nu beschikbaar', 'ok');
   bump = null;
 }
 
