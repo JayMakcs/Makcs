@@ -14,7 +14,7 @@ Het menu bovenaan (tabbladen met ▾ klappen uit met keuzes):
 | Werving ▾ | Kandidaten, Klanten, Contactpersonen | ✓ | ✓ | | | |
 | Werving ▾ | Beschikbaarheid (kandidaten nabellen) | ✓ | ✓ | | | ✓ |
 | Verkoop ▾ | Aanvragen, Plaatsingen | ✓ | ✓ | | | |
-| Planning ▾ | Makcs Agenda (gedeeld door beheerders en medewerkers) | ✓ | ✓ | | | |
+| Planning ▾ | Makcs Agenda: gedeelde maandagenda met sollicitaties, klantafspraken, intern en terugbelafspraken; filter per collega | ✓ | ✓ | | | |
 | | Calendly | ✓ | | | | |
 | Kanalen ▾ | Social media, WhatsApp | ✓ | ✓ | | | |
 | Rapportage & controle ▾ | Rapportage, Controle | ✓ | | | | |
@@ -57,6 +57,12 @@ Open je een pagina die niet bij je rol hoort, dan word je teruggestuurd naar Sta
     - **Overzicht**: alle kandidaten met zoeken en filters (in de belrij, terugbelafspraak, vandaag gebeld, nu/later beschikbaar, heeft werk, onbekend, geen interesse, geen of verkeerd nummer); met *Openen* zet je iemand direct in de belmodus.
     - Bovenaan de cijfers van vandaag: nog te bellen, gebeld, gesproken, niet bereikt, vandaag terugbellen, nu beschikbaar.
     - In Werving → Kandidaten zien beheerders en medewerkers bij de kandidaat wanneer en door wie hij is nagebeld, met de uitkomst en een eventuele terugbelafspraak.
+14. **Makcs Agenda** (`public/planning-agenda.html`, `public/js/agenda.js`, server `lib/api/agenda.js`, tabel `agenda`): gedeelde maandagenda van beheerders en medewerkers.
+    - **Maand**: ma t/m zo met per dag de afspraken (tijd + omschrijving, gekleurd per soort, max. 3 en dan "+N meer"); rechts (op een telefoon: eronder, met stipjes in de kalender) de gekozen dag met alle afspraken, de eigenaar, de notitie en links naar de kandidaat of klant. Klik een dag aan om hem te bekijken, klik nog eens (of op *+ Afspraak*) voor een nieuwe afspraak op die dag.
+    - **Soorten**: *Sollicitatie* (gekoppeld aan een kandidaat, zoeken op naam), *Klantafspraak* (gekoppeld aan een klant), *Intern / overig*, en *Terugbellen*: die komen vanzelf uit Werving → Beschikbaarheid (*Terugbellen volgende week*) en zijn hier alleen te bekijken. Elke soort is met de knopjes bovenaan aan of uit te zetten.
+    - **Per persoon**: elke afspraak hoort bij een collega (standaard jij); filter op *Iedereen*, *Mijn afspraken* of één collega.
+    - **Afspraak**: omschrijving, datum, van/tot (leeg = hele dag), voor wie, kandidaat of klant, notitie en *Belangrijk* (komt bovenaan in de mini-agenda op Start). Wijzigen door erop te klikken; verwijderen met bevestiging.
+    - **Calendly (later)**: de tabel heeft al een bron (`source`) en een extern id (`external_id`, uniek per bron), zodat Calendly-afspraken later via de API kunnen worden ingeboekt zonder dubbelingen. Die zijn in de agenda alleen te lezen (en te verwijderen).
 
 ## Gebruikers
 
