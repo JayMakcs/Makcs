@@ -4,6 +4,7 @@
 //   Een product dat nog nooit is geteld, opent meteen op "Tellen".
 // - Vrije sticker uit onze eigen map (Voorraad → Streepjescodes): maak een foto van het etiket; de app leest naam en maat
 //   (op de telefoon zelf, js/ocr.js) en koppelt de sticker aan dat product. Daarmee is hij niet meer vrij.
+//   Meteen daarna tel je de eerste voorraad (of later: dan opent de volgende scan op "Tellen").
 // - Andere onbekende code: hetzelfde formulier, de foto is dan een hulpje.
 // Herkennen gebeurt met de ingebouwde BarcodeDetector van de browser (Android/Chrome); waar die ontbreekt
 // (bijv. iPhone) laden we ZXing (js/vendor/zxing.min.js, eigen server). Er gaat geen beeld naar de server, alleen de code.
@@ -182,7 +183,7 @@ function openKnown(code, item, tab = item.countedAt ? 'move' : 'count') {
       : `<label class="sc-label" for="sc-qty">Hoeveel liggen er nu? Tel ze en vul het aantal in.</label>${stepper(item.qty, 0)}` +
         '<p class="msg bad sc-err" id="sc-err" role="alert"></p>' +
         '<div class="sc-acts sc-acts-one"><button type="button" class="btn primary" data-act="count">Opslaan als geteld</button></div>') +
-    '<button type="button" class="link sc-close" data-act="close">Verder scannen</button>',
+    `<button type="button" class="link sc-close" data-act="close">${counted ? 'Verder scannen' : 'Later tellen (bij de volgende scan)'}</button>`,
     (e) => onKnown(e, code, item),
   );
 }
@@ -236,7 +237,7 @@ function openNew(code, label, shot = null, keep = {}) {
     `<button type="button" class="btn sc-photo" data-act="photo">${CAMERA_ICON}${shot ? 'Nieuwe foto' : 'Foto van het etiket'}</button>` +
     '<label class="sc-label">Naam van het product<input id="sc-newname" type="text" maxlength="120" autocomplete="off" placeholder="Bijv. Klauwhamer"></label>' +
     '<label class="sc-label"><span>Maat <span class="sc-opt">(optioneel)</span></span><input id="sc-size" type="text" maxlength="40" autocomplete="off" placeholder="Bijv. 500 gr, M8 x 40, XL"></label>' +
-    '<p class="sc-note">De voorraad tel je de volgende keer dat je deze code scant.</p>' +
+    '<p class="sc-note">Na het opslaan vul je meteen in hoeveel er op voorraad zijn (of later, bij de volgende scan).</p>' +
     '<p class="msg bad sc-err" id="sc-err" role="alert"></p>' +
     `<div class="sc-acts"><button type="button" class="btn" data-act="close">Annuleren</button>` +
     `<button type="button" class="btn primary" data-act="create">${label ? 'Koppelen' : 'Opslaan'}</button></div>`,
@@ -277,9 +278,9 @@ async function onNew(e, code, label) {
   const res = await api('/api/stock', { action: 'create', code, name, size }).catch(() => ({ ok: false, data: {} }));
   if (!res.ok) { $('sc-err').textContent = res.data.error || 'Opslaan lukt nu niet. Probeer het opnieuw.'; lock(false); return; }
   readToken++;
-  toast(`${label ? `Sticker #${pad(label.serial)} gekoppeld aan` : 'Opgeslagen:'} ${esc(res.data.item.name)}. Scan opnieuw om te tellen.`);
+  toast(`${label ? `Sticker #${pad(label.serial)} gekoppeld aan` : 'Opgeslagen:'} ${esc(res.data.item.name)}`);
   buzz([30, 40, 30]);
-  closeSheet(code);
+  openKnown(code, res.data.item, 'count'); // meteen de eerste voorraad tellen (of later, bij de volgende scan)
 }
 
 /* ---------- fotomodus: foto van het etiket maken met dezelfde camera ---------- */
