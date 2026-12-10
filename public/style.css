@@ -2513,3 +2513,34 @@ body.sc-fit > main.sc-page { padding-top: calc(10px + env(safe-area-inset-top));
 .hub .sc-barcode .ean { display: block; width: 100%; height: auto; }
 .hub .sc-acts .sc-printbtn { display: grid; place-items: center; height: 52px; padding: 0 8px; font-size: 15px; border-radius: 14px; text-decoration: none; text-align: center; line-height: 1.2; }
 .hub .vr-print { margin-left: 6px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.hub .sc-shot { position: relative; }
+.hub .sc-shot-product { max-height: 22dvh; width: auto; }
+.hub .sc-shot-busy { position: absolute; left: 8px; bottom: 8px; padding: 4px 10px; border-radius: 999px; background: rgba(0, 0, 0, .55); color: #fff; font-size: 12.5px; font-weight: 600; }
+
+/* Voorraad lokaal: lijst met alleen naam + voorraad; productkaart bij een klik */
+.hub .vr-row { grid-template-columns: minmax(0, 1fr) auto; }
+.hub button.vr-row { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: transparent; color: var(--text); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.hub button.vr-row:hover { background: var(--bg); }
+.hub .vr-headrow span:last-child { text-align: right; }
+@media (max-width: 700px) { .hub .vr-qty { grid-row: auto; font-size: 20px; } }
+.vr-dlg { width: min(520px, calc(100vw - 24px)); }
+.vr-card { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px 20px; }
+.vr-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.vr-card-head h2 { margin: 0; font-size: 21px; overflow-wrap: anywhere; }
+.vr-x { flex: none; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: var(--bg); color: var(--text); font-size: 22px; line-height: 1; cursor: pointer; }
+.vr-photo { display: block; width: 100%; max-width: 320px; aspect-ratio: 1; align-self: center; object-fit: contain; border-radius: 14px; border: 1px solid var(--border); background: #fff; }
+.vr-nophoto { align-self: center; width: 100%; max-width: 320px; aspect-ratio: 2.5; display: grid; place-items: center; border-radius: 14px; border: 1px dashed var(--border); color: var(--muted); font-size: 14px; }
+.vr-stockline { display: flex; align-items: baseline; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--bg); }
+.vr-stockline span:first-child { color: var(--muted); font-size: 14px; }
+.vr-stockline b { font-size: 26px; font-variant-numeric: tabular-nums; }
+.vr-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 14px; }
+.vr-facts dt { color: var(--muted); }
+.vr-facts dd { margin: 0; overflow-wrap: anywhere; }
+.vr-mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.vr-card h3 { margin: 4px 0 0; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.vr-moves { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+.vr-moves li { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.vr-mv-after, .vr-mv-who { color: var(--muted); }
+.vr-card-acts { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.vr-card-acts .btn { text-decoration: none; }
+.hub .sc-shot:has(.sc-shot-product) { background: #fff; border: 1px solid var(--border); }

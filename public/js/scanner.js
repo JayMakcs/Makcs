@@ -15,6 +15,7 @@ import { setupPage, isPhone } from './layout.js';
 import { api } from './api.js';
 import { esc } from './werving.js';
 import { readLabel, warmUp } from './ocr.js';
+import { makeProductPhoto, warmUpPhoto } from './productphoto.js';
 import { eanSvg, isEan13 } from './ean13.js';
 
 await setupPage();
@@ -230,8 +231,11 @@ function step(b) {
 /* Nieuwe code (vrije sticker of onbekende streepjescode): naam + maat, het liefst gelezen van een foto van het etiket.
    Tellen gebeurt de volgende keer dat de code wordt gescand. */
 let readToken = 0;
+let photoJob = null; // Promise<canvas|null>: de opgeschoonde productfoto (wit, 1:1, logo) van de laatste foto
 function openNew(code, label, shot = null, keep = {}) {
   const token = ++readToken;
+  if (shot) photoJob = makeProductPhoto(shot).catch(() => null);
+  else if (!keep.name && !keep.size) photoJob = null;
   showSheet(
     (code ? `<p class="sc-code">${label ? `Sticker #${pad(label.serial)} · ` : ''}${esc(code)}</p>` : '') +
     `<h2 id="sc-name">${label ? 'Sticker koppelen' : 'Nieuw product'}</h2>` +
@@ -253,7 +257,12 @@ function openNew(code, label, shot = null, keep = {}) {
   if (keep.size) $('sc-size').value = keep.size;
   if (!shot) return;
   shot.className = 'sc-shot-img';
-  $('sc-shot').append(shot);
+  $('sc-shot').append(shot, Object.assign(document.createElement('span'), { className: 'sc-shot-busy', textContent: 'Productfoto maken…' }));
+  // Zodra de productfoto klaar is, die laten zien in plaats van de ruwe foto.
+  photoJob.then((pc) => {
+    if (token !== readToken || !$('sc-shot')) return;
+    if (pc) { pc.className = 'sc-shot-img sc-shot-product'; $('sc-shot').replaceChildren(pc); } else $('sc-shot').querySelector('.sc-shot-busy')?.remove();
+  });
   readLabel(shot, (t) => { if (token === readToken) $('sc-ocr').textContent = t; })
     .then((r) => {
       if (token !== readToken) return;
@@ -282,7 +291,7 @@ async function onNew(e, code, label) {
   if (!name) { $('sc-err').textContent = 'Geef het product een naam.'; $('sc-newname').focus(); return; }
   lock(true);
   if (!code) return makeLabel(name, size, false);
-  const res = await api('/api/stock', { action: 'create', code, name, size }).catch(() => ({ ok: false, data: {} }));
+  const res = await api('/api/stock', { action: 'create', code, name, size, photo: await photoData() }).catch(() => ({ ok: false, data: {} }));
   if (!res.ok) { $('sc-err').textContent = res.data.error || 'Opslaan lukt nu niet. Probeer het opnieuw.'; lock(false); return; }
   readToken++;
   toast(`${label ? `Sticker #${pad(label.serial)} gekoppeld aan` : 'Opgeslagen:'} ${esc(res.data.item.name)}`);
@@ -292,7 +301,7 @@ async function onNew(e, code, label) {
 
 /* Nieuw product vanaf een foto: bestaat het al (zelfde naam en maat)? Anders eerstvolgende vrije code + stickers afdrukken. */
 async function makeLabel(name, size, force) {
-  const res = await api('/api/stock', { action: 'label', name, size, force }).catch(() => ({ ok: false, data: {} }));
+  const res = await api('/api/stock', { action: 'label', name, size, force, photo: await photoData() }).catch(() => ({ ok: false, data: {} }));
   if (!res.ok) { $('sc-err').textContent = res.data.error || 'Opslaan lukt nu niet. Probeer het opnieuw.'; lock(false); return; }
   readToken++;
   const m = res.data.match;
@@ -329,6 +338,14 @@ async function makeLabel(name, size, force) {
   );
 }
 
+// De opgeschoonde productfoto als JPEG (1000 × 1000, ± 60–150 kB) om bij het product te bewaren.
+// Is hij nog niet klaar, dan wachten we er even op (hoogstens 15 s; anders zonder foto).
+async function photoData() {
+  if (!photoJob) return undefined;
+  const pc = await Promise.race([photoJob, new Promise((ok) => setTimeout(() => ok(null), 15000))]);
+  return pc ? pc.toDataURL('image/jpeg', 0.85) : undefined;
+}
+
 $('sc-newprod').addEventListener('click', () => { if (!busy) startPhoto(null, null); });
 
 /* ---------- fotomodus: foto van het etiket maken met dezelfde camera ---------- */
@@ -341,12 +358,13 @@ function startPhoto(code, label, keep = {}) {
   photo = { code, label, keep };
   $('sc-wrap').classList.add('photo');
   hint(label ? `Sticker #${pad(label.serial)} · maak een foto van het etiket met de naam`
-    : code ? 'Maak een foto van het etiket met de naam' : 'Nieuw product · maak een foto van het etiket met de naam en maat');
+    : code ? 'Maak een foto van het etiket met de naam' : 'Nieuw product · zet het hele product in het kader, met de naam en maat leesbaar');
   if (!stream) { // geen camera: dan maar zelf invullen
     stopPhoto();
     return openNew(code, label, null, keep);
   }
   warmUp();
+  warmUpPhoto();
 }
 
 function stopPhoto() {

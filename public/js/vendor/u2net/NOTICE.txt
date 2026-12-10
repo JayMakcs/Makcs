@@ -1,0 +1,4 @@
+u2netp.onnx — U^2-Net (small), Xuebin Qin et al., "U^2-Net: Going Deeper with Nested U-Structure for Salient Object Detection" (2020).
+Source: https://github.com/xuebinqin/U-2-Net — licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+ONNX export as distributed by rembg (https://github.com/danielgatis/rembg, MIT).
+Used unmodified to separate the product from the background in product photos.
