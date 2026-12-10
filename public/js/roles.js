@@ -60,13 +60,18 @@ export const PAGES = [
 
   // Module Iron Tools
   { path: '/irontools.html', title: 'Start', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Startpagina van Iron Tools' },
+  { path: '/irontools-voorraad-lokaal.html', title: 'Lokaal', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Voorraad op de eigen locatie' },
+  { path: '/irontools-voorraad-extern.html', title: 'Extern', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Voorraad op externe locaties' },
   // Module Afterdark Interiors
   { path: '/afterdark.html', title: 'Start', roles: ['beheerder', 'afterdark'], module: 'afterdark', text: 'Startpagina van Afterdark Interiors' },
 ];
 
 // Het menu bovenaan. Een tabblad met "items" klapt uit met die keuzes.
 export const MENUS = {
-  irontools: [{ path: '/irontools.html' }],
+  irontools: [
+    { path: '/irontools.html' },
+    { title: 'Voorraad', items: ['/irontools-voorraad-lokaal.html', '/irontools-voorraad-extern.html'] },
+  ],
   afterdark: [{ path: '/afterdark.html' }],
 };
 export const MENU = [
