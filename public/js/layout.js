@@ -59,7 +59,13 @@ function renderTopbar(me, path) {
   const brand = link(MODULES[mod].home, '');
   brand.className = 'brand';
   if (mod === 'makcs') brand.append(Object.assign(document.createElement('img'), { src: '/img/logo.png', alt: 'Makcs', width: 31, height: 32 }));
-  else { brand.classList.add('brand-text'); brand.textContent = MODULES[mod].label; }
+  else if (MODULES[mod].logo) {
+    // Logo als masker: neemt de tekstkleur van het thema aan (licht én donker).
+    const logo = Object.assign(document.createElement('span'), { className: `module-logo logo-${MODULES[mod].logo}` });
+    logo.setAttribute('role', 'img');
+    logo.setAttribute('aria-label', MODULES[mod].label);
+    brand.append(logo);
+  } else { brand.classList.add('brand-text'); brand.textContent = MODULES[mod].label; }
 
   const nav = document.createElement('nav');
   nav.className = 'menu';

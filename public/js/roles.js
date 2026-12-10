@@ -17,7 +17,7 @@ export const ROLES = {
 // wie de rol van een module heeft, werkt alleen in die module.
 export const MODULES = {
   makcs: { label: 'Makcs', home: '/start.html', roles: ['beheerder', 'medewerker', 'klant', 'kandidaat', 'zaterdag'] },
-  irontools: { label: 'Iron Tools', home: '/irontools.html', roles: ['beheerder', 'irontools'] },
+  irontools: { label: 'Iron Tools', home: '/irontools.html', logo: 'irontools', roles: ['beheerder', 'irontools'] },
   afterdark: { label: 'Afterdark Interiors', home: '/afterdark.html', roles: ['beheerder', 'afterdark'] },
 };
 export const modulesFor = (role) => Object.entries(MODULES).filter(([, m]) => m.roles.includes(role)).map(([key, m]) => ({ key, ...m }));

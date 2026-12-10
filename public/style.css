@@ -2275,3 +2275,9 @@ body.bs-fit .bs-map svg { width: 30px; height: 26px; margin-top: -13px; }
 .hub .mod-hero h1 { margin: 0; }
 .hub .mod-hero p { margin: 4px 0 0; color: var(--muted); }
 .hub .mod-empty { margin-top: 16px; }
+
+/* Modulelogo's: het logo is een masker en krijgt zo de tekstkleur van het thema */
+.module-logo { display: block; background-color: var(--text); -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+.logo-irontools { -webkit-mask-image: url(/img/irontools.svg); mask-image: url(/img/irontools.svg); aspect-ratio: 611.1 / 298.5; }
+.topbar .brand .module-logo { height: 40px; margin: -4px 0; }
+.hub .mod-logo { flex: none; height: 72px; }
