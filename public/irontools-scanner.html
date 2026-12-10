@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#1d2029" media="(prefers-color-scheme: dark)" />
@@ -29,6 +29,9 @@
         <video id="sc-video" playsinline muted autoplay></video>
         <div class="sc-frame" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="sc-line"></span></div>
         <p class="sc-hint" id="sc-hint" role="status">Camera starten…</p>
+        <button type="button" class="sc-back" id="sc-back" aria-label="Scanner sluiten">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
         <button type="button" class="sc-torch" id="sc-torch" aria-pressed="false" aria-label="Lamp aan/uit" hidden>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6l-1 7h-4z"/><path d="M10 9v11a2 2 0 0 0 4 0V9"/></svg>
         </button>

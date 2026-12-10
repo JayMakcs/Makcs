@@ -227,8 +227,17 @@ function toast(html, bad = false) {
 if (!isPhone()) {
   $('sc-desktop').hidden = false;
 } else {
-  document.body.classList.add('sc-fit');
+  document.body.classList.add('sc-fit'); // volledig scherm: geen bovenbalk, niet scrollen, niet inzoomen
   $('sc-wrap').hidden = false;
+  // Terug: naar de vorige pagina in de app, anders naar de startpagina van Iron Tools.
+  $('sc-back').addEventListener('click', () => {
+    stop();
+    if (history.length > 1 && document.referrer.startsWith(location.origin)) history.back(); else location.assign('/irontools.html');
+  });
+  // Niet scrollen of 'meetrekken' (alleen in de onderste kaart mag dat, als die langer is dan het scherm).
+  document.addEventListener('touchmove', (e) => { if (!e.target.closest('.sc-sheet')) e.preventDefault(); }, { passive: false });
+  // Niet inzoomen met twee vingers (iPhone negeert user-scalable=no).
+  for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
   start();
 }
 
