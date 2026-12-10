@@ -72,8 +72,8 @@ export const PAGES = [
 export const MENUS = {
   irontools: [
     { path: '/irontools.html' },
-    { title: 'Voorraad', items: ['/irontools-voorraad-lokaal.html', '/irontools-voorraad-extern.html'] },
     { title: 'Relaties', items: ['/irontools-relaties-klanten.html', '/irontools-relaties-prospects.html'] },
+    { title: 'Voorraad', items: ['/irontools-voorraad-lokaal.html', '/irontools-voorraad-extern.html'] },
   ],
   afterdark: [{ path: '/afterdark.html' }],
 };
