@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1d2029" media="(prefers-color-scheme: dark)" />
+  <link rel="apple-touch-icon" href="/img/app/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="/img/logo.png" />
+  <title>Streepjescodes</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app" hidden>
+  <header class="topbar" id="topbar"></header>
+
+  <main class="page hub" id="main">
+    <div class="titlebar"><h1>Streepjescodes</h1><span class="count" id="cd-count"></span></div>
+    <p class="vr-hint">Druk de vrije codes af op stickervellen (A4, 3 × 8 stickers van 70 × 37 mm) en plak ze op producten.
+      Scan een sticker met de <b>Scanner</b> en maak een foto van het etiket: de sticker hoort dan bij dat product en verdwijnt uit deze map.</p>
+    <div class="cd-bar">
+      <div class="sc-tabs cd-tabs" role="tablist">
+        <button type="button" role="tab" data-show="free" aria-selected="true">Vrij <span id="cd-free"></span></button>
+        <button type="button" role="tab" data-show="used" aria-selected="false">Gekoppeld <span id="cd-used"></span></button>
+      </div>
+      <button type="button" class="btn primary" id="cd-print">Afdrukken</button>
+      <button type="button" class="btn" id="cd-more">500 nieuwe codes</button>
+    </div>
+    <p class="msg" id="cd-msg" role="status"></p>
+    <div class="cd-grid" id="cd-grid"></div>
+  </main>
+
+  <script type="module" src="js/codes.js"></script>
+</body>
+</html>

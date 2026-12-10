@@ -1,4 +1,5 @@
-// Iron Tools → Voorraad → Lokaal: overzicht van de lokale voorraad (naam, code, aantal, laatste wijziging).
+// Iron Tools → Voorraad → Lokaal: overzicht van de lokale voorraad (naam + maat, code, aantal, laatste wijziging).
+// "Nog niet geteld" = gekoppeld met een sticker, maar nog niet geteld (dat gebeurt bij de volgende scan).
 // Toevoegen en aantallen aanpassen gebeurt met de Scanner op de telefoon.
 import { setupPage } from './layout.js';
 import { api } from './api.js';
@@ -17,8 +18,9 @@ async function load() {
   if (!q) $('vr-count').textContent = `${items.length} ${items.length === 1 ? 'product' : 'producten'}`;
   $('vr-list').innerHTML = items.length
     ? '<div class="vr-row vr-headrow" aria-hidden="true"><span>Product</span><span>Code</span><span>Aantal</span><span>Laatst gewijzigd</span></div>' +
-      items.map((i) => `<div class="vr-row${i.qty === 0 ? ' empty' : ''}"><b class="vr-name">${esc(i.name)}</b><span class="vr-code">${esc(i.code)}</span>` +
-        `<span class="vr-qty">${i.qty}</span><span class="vr-when">${esc(when(i.updatedAt))}${i.updatedBy ? ` · ${esc(i.updatedBy)}` : ''}</span></div>`).join('')
+      items.map((i) => `<div class="vr-row${i.qty === 0 ? ' empty' : ''}"><span class="vr-name"><b>${esc(i.name)}</b>${i.size ? `<small class="vr-size">${esc(i.size)}</small>` : ''}</span>` +
+        `<span class="vr-code">${esc(i.code)}</span>` +
+        `<span class="vr-qty">${i.countedAt ? i.qty : '<span class="vr-uncounted">nog niet geteld</span>'}</span><span class="vr-when">${esc(when(i.updatedAt))}${i.updatedBy ? ` · ${esc(i.updatedBy)}` : ''}</span></div>`).join('')
     : `<p class="placeholder">${q ? 'Niets gevonden.' : 'Nog geen producten. Scan een product met de Scanner op je telefoon om te beginnen.'}</p>`;
 }
 $('vr-q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(load, 200); });

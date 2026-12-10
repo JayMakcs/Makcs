@@ -2383,7 +2383,7 @@ body.sc-fit > main.sc-page { flex: 1 1 auto; min-height: 0; width: 100%; box-siz
 .hub .sc-sheet-bg { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .35); }
 .hub .sc-sheet-bg[hidden], .hub .sc-sheet[hidden] { display: none; }
 .hub .sc-sheet { position: fixed; z-index: 41; left: 0; right: 0; bottom: 0; max-height: 88dvh; overflow-y: auto; box-sizing: border-box; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: var(--card); color: var(--text); box-shadow: 0 -12px 40px rgba(0, 0, 0, .25); display: flex; flex-direction: column; gap: 10px; transform: translateY(100%); transition: transform .22s ease-out; }
-.hub .sc-sheet.open { transform: none; }
+.hub .sc-sheet.is-open { transform: none; }
 .hub .sc-sheet::before { content: ""; align-self: center; width: 40px; height: 4px; border-radius: 4px; background: var(--border); margin: -6px 0 2px; }
 .hub .sc-code { margin: 0; font-size: 12.5px; color: var(--muted); font-family: ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
 .hub .sc-sheet h2 { margin: 0; font-size: 21px; overflow-wrap: anywhere; }
@@ -2439,3 +2439,56 @@ body.sc-fit > main.sc-page { padding-top: calc(10px + env(safe-area-inset-top));
 .hub .sc-back { position: absolute; top: 12px; left: 12px; z-index: 2; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .45); color: #fff; }
 .hub .sc-back:hover { background: rgba(0, 0, 0, .6); }
 .hub .sc-torch { z-index: 2; }
+
+/* Scanner: foto van het etiket (sticker koppelen) */
+.hub .sc-shoot, .hub .sc-photo-cancel { display: none; }
+.hub .sc-wrap.photo .sc-frame { left: 6%; right: 6%; top: 14%; bottom: 24%; }
+.hub .sc-wrap.photo .sc-line { display: none; }
+.hub .sc-wrap.photo .sc-manual { visibility: hidden; }
+.hub .sc-wrap.photo .sc-hint { bottom: auto; top: 70px; }
+.hub .sc-wrap.photo .sc-shoot { display: grid; place-items: center; position: absolute; z-index: 2; left: 50%; bottom: 18px; transform: translateX(-50%); width: 74px; height: 74px; padding: 0; border-radius: 50%; border: 4px solid #fff; background: rgba(255, 255, 255, .25); }
+.hub .sc-shoot span { width: 56px; height: 56px; border-radius: 50%; background: #fff; transition: transform .1s; }
+.hub .sc-shoot:active span { transform: scale(.88); }
+.hub .sc-wrap.photo .sc-photo-cancel { display: block; position: absolute; z-index: 2; right: 14px; bottom: 36px; padding: 8px 12px; border: 0; border-radius: 999px; background: rgba(0, 0, 0, .45); color: #fff; font: inherit; font-size: 14px; font-weight: 600; }
+.hub .sc-cam.flash::after { content: ""; position: absolute; inset: 0; z-index: 3; background: #fff; opacity: .8; pointer-events: none; }
+.hub .sc-shot { border-radius: 14px; overflow: hidden; background: #000; max-height: 22dvh; display: grid; place-items: center; }
+.hub .sc-shot-img { display: block; max-width: 100%; max-height: 22dvh; width: auto; height: auto; }
+.hub .sc-ocr { margin: 0; font-size: 13.5px; color: var(--muted); }
+.hub .sc-ocr.bad { color: var(--error); }
+.hub .sc-photo { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 14px; font-size: 15.5px; }
+.hub .sc-opt { font-weight: 400; }
+.hub .sc-note { margin: 0; font-size: 13px; color: var(--muted); }
+.hub .sc-size { margin: 0; font-size: 15px; color: var(--muted); }
+.hub .sc-size b { color: var(--text); }
+.hub .sc-new { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--text); font-size: 13.5px; font-weight: 600; }
+.hub .sc-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border); }
+.hub .sc-tabs button { height: 40px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: 15px; font-weight: 600; }
+.hub .sc-tabs button[aria-selected="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
+.hub .sc-acts.sc-acts-one { grid-template-columns: 1fr; }
+
+/* Voorraad → Streepjescodes: map met stickers (scherm en afdruk op A4, 3 × 8 stickers van 70 × 37 mm) */
+.hub .cd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0 12px; }
+.hub .cd-tabs { flex: 0 1 300px; }
+.hub .cd-tabs span { font-weight: 400; }
+.hub #cd-msg:empty { display: none; }
+.hub .cd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.hub .cd-grid .placeholder { grid-column: 1 / -1; }
+.hub .cd-label { box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: #fff; color: #000; }
+.hub .cd-top { display: flex; justify-content: space-between; font-size: 11px; }
+.hub .cd-label .ean { display: block; width: 100%; height: auto; }
+.hub .cd-item { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hub .cd-grid.used .cd-label { opacity: .85; }
+@media print {
+  @page { size: A4; margin: 0; }
+  body.app > .topbar, .hub .titlebar, .hub .vr-hint, .hub .cd-bar, .hub #cd-msg { display: none !important; }
+  body.app, .hub { background: #fff !important; }
+  main.page.hub { padding: 0 !important; margin: 0 !important; max-width: none !important; width: 210mm; }
+  .hub .cd-grid { display: grid; grid-template-columns: repeat(3, 70mm); grid-auto-rows: 37mm; gap: 0; }
+  .hub .cd-label { border: 0; border-radius: 0; padding: 4mm 6mm 3mm; gap: 1mm; break-inside: avoid; justify-content: center; }
+  .hub .cd-label:nth-child(24n+1) { break-before: page; }
+  .hub .cd-label:first-child { break-before: auto; }
+  .hub .cd-top { font-size: 8pt; }
+  .hub .cd-label .ean { height: 24mm; width: auto; max-width: 100%; align-self: center; }
+}
+.hub .vr-size { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.hub .vr-uncounted { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
