@@ -1,7 +1,7 @@
 // Pagina "Wachtwoord wijzigen". Voor iedereen die is ingelogd.
 import { api } from './api.js';
 import { setupPage } from './layout.js';
-import { HOME } from './roles.js';
+import { homeFor } from './roles.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('pw-form');
@@ -65,7 +65,7 @@ form.addEventListener('submit', async (e) => {
       checkRules();
       $('must-change').hidden = true;
       message('ok', 'Je wachtwoord is gewijzigd. Je wordt doorgestuurd…');
-      setTimeout(() => location.replace(HOME), 1500);
+      setTimeout(() => location.replace(homeFor(me.role)), 1500);
     } else {
       message('error', data.error || 'Wijzigen lukt nu niet. Probeer het later opnieuw.');
     }

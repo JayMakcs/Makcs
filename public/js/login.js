@@ -1,7 +1,7 @@
 // Inlogpagina. Na het inloggen ga je naar de startpagina (of eerst naar "wachtwoord wijzigen"
 // als je nog een eigen wachtwoord moet kiezen).
 import { api } from './api.js';
-import { HOME } from './roles.js';
+import { homeFor } from './roles.js';
 import { queueIntro } from './intro.js';
 import { installButton } from './pwa.js';
 
@@ -17,7 +17,7 @@ function showLogin() {
 }
 
 function enter(user) {
-  location.replace(user.mustChange ? '/wachtwoord.html' : HOME);
+  location.replace(user.mustChange ? '/wachtwoord.html' : homeFor(user.role));
 }
 
 function showError(msg) {

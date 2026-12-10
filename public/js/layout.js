@@ -5,7 +5,7 @@
 import { api, logout } from './api.js';
 import './select.js'; // eigen uitklaplijst voor alle keuzelijsten
 import { installButton } from './pwa.js';
-import { canSee, menuFor, pageFor, HOME } from './roles.js';
+import { canSee, menuFor, pageFor, moduleOf, modulesFor, homeFor, MODULES } from './roles.js';
 
 export async function setupPage() {
   const { data } = await api('/api/me').catch(() => ({ data: {} }));
@@ -16,7 +16,7 @@ export async function setupPage() {
   // Eerst een eigen wachtwoord kiezen, dan pas verder.
   if (me.mustChange && path !== '/wachtwoord.html') return stop('/wachtwoord.html');
   // Mag deze rol deze pagina niet zien? Terug naar de startpagina.
-  if (!canSee(me.role, path)) return stop(HOME);
+  if (!canSee(me.role, path)) return stop(homeFor(me.role));
   // Kandidaat die de onboarding nog niet heeft afgerond: eerst de vragenlijst.
   // (Niet zolang er nog een eigen wachtwoord gekozen moet worden: dat gaat voor.)
   if (me.onboarding && !me.mustChange && path !== '/onboarding.html') return stop('/onboarding.html');
@@ -39,29 +39,77 @@ function link(href, text, active) {
   return a;
 }
 
+// In welke module zit je nu? Een pagina voor elke module (wachtwoord wijzigen) houdt de laatst gekozen module aan.
+function currentModule(me, path) {
+  let mod = moduleOf(path);
+  if (mod === 'all') {
+    try { mod = sessionStorage.getItem('makcs-module') || ''; } catch { mod = ''; }
+    if (!MODULES[mod]?.roles.includes(me.role)) mod = modulesFor(me.role)[0]?.key || 'makcs';
+  } else {
+    try { sessionStorage.setItem('makcs-module', mod); } catch { /* geen opslag: niet erg */ }
+  }
+  return mod;
+}
+
 function renderTopbar(me, path) {
   const bar = document.getElementById('topbar');
-  // Logo linksboven; de tekst "Makcs" blijft voor schermlezers (alt).
-  const brand = link(HOME, '');
+  const mod = currentModule(me, path);
+  document.body.dataset.module = mod;
+  // Logo linksboven: Makcs-logo, of de naam van de module; de tekst blijft voor schermlezers (alt).
+  const brand = link(MODULES[mod].home, '');
   brand.className = 'brand';
-  brand.append(Object.assign(document.createElement('img'), { src: '/img/logo.png', alt: 'Makcs', width: 31, height: 32 }));
+  if (mod === 'makcs') brand.append(Object.assign(document.createElement('img'), { src: '/img/logo.png', alt: 'Makcs', width: 31, height: 32 }));
+  else { brand.classList.add('brand-text'); brand.textContent = MODULES[mod].label; }
 
   const nav = document.createElement('nav');
   nav.className = 'menu';
   nav.setAttribute('aria-label', 'Menu');
   if (!me.mustChange && !me.onboarding) {
-    for (const entry of menuFor(me.role)) nav.append(entry.items ? dropdown(entry, path) : link(entry.path, entry.title, entry.path === path));
+    for (const entry of menuFor(me.role, mod)) nav.append(entry.items ? dropdown(entry, path) : link(entry.path, entry.title, entry.path === path));
   }
 
-  const who = document.createElement('span');
-  who.className = 'who';
-  who.append(Object.assign(document.createElement('b'), { textContent: me.name }));
+  const who = profile(me, mod);
 
   const out = Object.assign(document.createElement('button'), { type: 'button', className: 'link', textContent: 'Uitloggen' });
   out.addEventListener('click', logout);
 
   bar.replaceChildren(brand, nav, installButton(), who, out);
   if (!me.mustChange) glowFollow(nav);
+}
+
+// Profielfoto: een rondje met de eerste letter van je naam.
+// Beheerders klikken erop om van module te wisselen (Makcs, Iron Tools, Afterdark Interiors); voor anderen doet hij niets.
+function profile(me, mod) {
+  const letter = (String(me.name || me.username || '?').trim()[0] || '?').toUpperCase();
+  const pic = (tag) => {
+    const el = Object.assign(document.createElement(tag), { className: 'who profile-pic', textContent: letter, title: me.name });
+    el.setAttribute('aria-label', me.name);
+    return el;
+  };
+  const mods = modulesFor(me.role);
+  if (me.role !== 'beheerder' || mods.length < 2 || me.mustChange) return pic('span');
+
+  const wrap = Object.assign(document.createElement('div'), { className: 'dropdown who-wrap' });
+  const btn = pic('button');
+  btn.type = 'button';
+  btn.classList.add('menu-btn');
+  btn.setAttribute('aria-label', `${me.name}: wissel van module`);
+  btn.setAttribute('aria-expanded', 'false');
+  const list = Object.assign(document.createElement('div'), { className: 'submenu align-right module-menu', hidden: true });
+  list.append(Object.assign(document.createElement('p'), { className: 'module-head', textContent: me.name }));
+  for (const m of mods) {
+    const a = link(m.home, m.label, m.key === mod);
+    a.prepend(Object.assign(document.createElement('span'), { className: 'module-dot', textContent: m.label[0] }));
+    list.append(a);
+  }
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = list.hidden;
+    closeMenus();
+    if (open) { list.hidden = false; btn.setAttribute('aria-expanded', 'true'); }
+  });
+  wrap.append(btn, list);
+  return wrap;
 }
 
 // Tabblad dat uitklapt met keuzes (bijv. Werving → Kandidaten, Klanten). Openen met klik of tik.

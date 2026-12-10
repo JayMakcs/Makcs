@@ -9,7 +9,18 @@ export const ROLES = {
   klant: { label: 'Klant', description: 'Ziet alleen het klantgedeelte' },
   kandidaat: { label: 'Kandidaat', description: 'Doet eerst de onboarding (vragenlijst), ziet daarna Start' },
   zaterdag: { label: 'Zaterdag', description: 'Belt kandidaten na: ziet alleen naam, telefoon en beschikbaarheid' },
+  irontools: { label: 'Iron Tools', description: 'Werkt alleen in de module Iron Tools' },
+  afterdark: { label: 'Afterdark Interiors', description: 'Werkt alleen in de module Afterdark Interiors' },
 };
+
+// Modules: losse onderdelen met een eigen menu. Beheerders wisselen via hun profielfoto rechtsboven;
+// wie de rol van een module heeft, werkt alleen in die module.
+export const MODULES = {
+  makcs: { label: 'Makcs', home: '/start.html', roles: ['beheerder', 'medewerker', 'klant', 'kandidaat', 'zaterdag'] },
+  irontools: { label: 'Iron Tools', home: '/irontools.html', roles: ['beheerder', 'irontools'] },
+  afterdark: { label: 'Afterdark Interiors', home: '/afterdark.html', roles: ['beheerder', 'afterdark'] },
+};
+export const modulesFor = (role) => Object.entries(MODULES).filter(([, m]) => m.roles.includes(role)).map(([key, m]) => ({ key, ...m }));
 
 export const ROLE_NAMES = Object.keys(ROLES);
 
@@ -43,12 +54,21 @@ export const PAGES = [
 
   { path: '/klanten.html', title: 'Klantportaal', roles: ['beheerder', 'klant'], text: 'Jouw klantgegevens en overzicht' },
   { path: '/beheer.html', title: 'Gebruikers', roles: ADMIN, text: 'Gebruikers uitnodigen en verwijderen' },
-  { path: '/wachtwoord.html', title: 'Wachtwoord wijzigen', roles: ALL, text: 'Kies een nieuw wachtwoord' },
+  { path: '/wachtwoord.html', title: 'Wachtwoord wijzigen', roles: [...ALL, 'irontools', 'afterdark'], module: 'all', text: 'Kies een nieuw wachtwoord' },
   // Niet in het menu: kandidaten komen hier na het inloggen vanzelf, tot de vragenlijst af is. Beheerders zien een voorbeeld.
   { path: '/onboarding.html', title: 'Welkom', roles: ['kandidaat', 'beheerder'], text: 'Vragenlijst voor nieuwe kandidaten' },
+
+  // Module Iron Tools
+  { path: '/irontools.html', title: 'Start', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Startpagina van Iron Tools' },
+  // Module Afterdark Interiors
+  { path: '/afterdark.html', title: 'Start', roles: ['beheerder', 'afterdark'], module: 'afterdark', text: 'Startpagina van Afterdark Interiors' },
 ];
 
 // Het menu bovenaan. Een tabblad met "items" klapt uit met die keuzes.
+export const MENUS = {
+  irontools: [{ path: '/irontools.html' }],
+  afterdark: [{ path: '/afterdark.html' }],
+};
 export const MENU = [
   { path: '/start.html' },
   { title: 'Werving', items: ['/werving-kandidaten.html', '/werving-beschikbaarheid.html', '/werving-klanten.html', '/werving-contactpersonen.html'] },
@@ -70,9 +90,12 @@ export function canSee(role, path) {
   return Boolean(page && page.roles.includes(role));
 }
 
-// Het menu voor één rol: alleen wat die rol mag zien; een tabblad zonder zichtbare keuzes valt weg.
-export function menuFor(role) {
-  return MENU.flatMap((entry) => {
+// In welke module een pagina hoort (standaard Makcs). 'all' = in elke module (bijv. wachtwoord wijzigen).
+export const moduleOf = (path) => pageFor(path)?.module || 'makcs';
+
+// Het menu voor één rol (binnen één module): alleen wat die rol mag zien; een tabblad zonder zichtbare keuzes valt weg.
+export function menuFor(role, module = 'makcs') {
+  return (MENUS[module] || MENU).flatMap((entry) => {
     if (entry.path) return canSee(role, entry.path) ? [pageFor(entry.path)] : [];
     const items = entry.items.filter((p) => canSee(role, p)).map(pageFor);
     return items.length ? [{ title: entry.title, items }] : [];
@@ -81,3 +104,5 @@ export function menuFor(role) {
 
 // Waar je terechtkomt na het inloggen.
 export const HOME = '/start.html';
+// Startpagina voor een rol: Makcs, of de eigen module voor wie alleen een module-rol heeft.
+export const homeFor = (role) => (MODULES.makcs.roles.includes(role) ? HOME : (modulesFor(role)[0]?.home || HOME));
