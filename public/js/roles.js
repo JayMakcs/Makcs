@@ -62,6 +62,8 @@ export const PAGES = [
   { path: '/irontools.html', title: 'Start', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Startpagina van Iron Tools' },
   { path: '/irontools-voorraad-lokaal.html', title: 'Lokaal', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Voorraad op de eigen locatie' },
   { path: '/irontools-voorraad-extern.html', title: 'Extern', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Voorraad op externe locaties' },
+  // Alleen op een telefoon in het menu (mobileOnly): streepjescodes scannen met de camera, aantallen bij of af in de lokale voorraad.
+  { path: '/irontools-scanner.html', title: 'Scanner', roles: ['beheerder', 'irontools'], module: 'irontools', mobileOnly: true, text: 'Scan een product en pas de lokale voorraad aan' },
   { path: '/irontools-relaties-klanten.html', title: 'Klanten', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Klanten van Iron Tools' },
   { path: '/irontools-relaties-prospects.html', title: 'Prospects', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Mogelijke klanten van Iron Tools' },
   // Module Afterdark Interiors
@@ -74,6 +76,7 @@ export const MENUS = {
     { path: '/irontools.html' },
     { title: 'Relaties', items: ['/irontools-relaties-klanten.html', '/irontools-relaties-prospects.html'] },
     { title: 'Voorraad', items: ['/irontools-voorraad-lokaal.html', '/irontools-voorraad-extern.html'] },
+    { path: '/irontools-scanner.html' },
   ],
   afterdark: [{ path: '/afterdark.html' }],
 };

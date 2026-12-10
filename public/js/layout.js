@@ -7,6 +7,10 @@ import './select.js'; // eigen uitklaplijst voor alle keuzelijsten
 import { installButton } from './pwa.js';
 import { canSee, menuFor, pageFor, moduleOf, modulesFor, homeFor, MODULES } from './roles.js';
 
+// Een telefoon (of kleine tablet) met touchscreen? Dan tonen we onderdelen die alleen daar werken, zoals de Scanner.
+export const isPhone = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 820;
+document.documentElement.classList.toggle('is-phone', isPhone());
+
 export async function setupPage() {
   const { data } = await api('/api/me').catch(() => ({ data: {} }));
   const me = data.user;
@@ -71,7 +75,11 @@ function renderTopbar(me, path) {
   nav.className = 'menu';
   nav.setAttribute('aria-label', 'Menu');
   if (!me.mustChange && !me.onboarding) {
-    for (const entry of menuFor(me.role, mod)) nav.append(entry.items ? dropdown(entry, path) : link(entry.path, entry.title, entry.path === path));
+    for (const entry of menuFor(me.role, mod)) {
+      const tab = entry.items ? dropdown(entry, path) : link(entry.path, entry.title, entry.path === path);
+      if (entry.mobileOnly) tab.classList.add('mobile-only'); // bijv. de Scanner: alleen op een telefoon
+      nav.append(tab);
+    }
   }
 
   const who = profile(me, mod);

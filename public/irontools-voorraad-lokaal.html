@@ -15,10 +15,15 @@
   <header class="topbar" id="topbar"></header>
 
   <main class="page hub" id="main">
-    <div class="titlebar"><h1>Voorraad lokaal</h1></div>
-    <p class="placeholder">Dit onderdeel wordt nog ingericht. Hier komt de voorraad op de eigen locatie van Iron Tools.</p>
+    <div class="titlebar"><h1>Voorraad lokaal</h1><span class="count" id="vr-count"></span></div>
+    <div class="vr-bar">
+      <input id="vr-q" type="search" placeholder="Zoek op naam of code" aria-label="Zoek in de voorraad" autocomplete="off" />
+      <a class="btn primary mobile-only-btn" href="/irontools-scanner.html">Scannen</a>
+    </div>
+    <p class="vr-hint" id="vr-hint">Producten toevoegen en aantallen aanpassen doe je met de <b>Scanner</b> op je telefoon.</p>
+    <div class="vr-list" id="vr-list"></div>
   </main>
 
-  <script type="module" src="js/module-page.js"></script>
+  <script type="module" src="js/voorraad.js"></script>
 </body>
 </html>

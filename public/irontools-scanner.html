@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1d2029" media="(prefers-color-scheme: dark)" />
+  <link rel="apple-touch-icon" href="/img/app/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="/img/logo.png" />
+  <title>Scanner</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app" hidden>
+  <header class="topbar" id="topbar"></header>
+
+  <main class="page hub sc-page" id="main">
+    <!-- Op de computer: uitleg dat de scanner alleen op een telefoon werkt -->
+    <section class="sc-desktop" id="sc-desktop" hidden>
+      <span class="sc-desktop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
+      <h1>Scanner</h1>
+      <p>De scanner werkt alleen op je telefoon. Open Iron Tools op je telefoon en kies <b>Scanner</b> in het menu.</p>
+      <a class="btn primary" href="/irontools-voorraad-lokaal.html">Naar de lokale voorraad</a>
+    </section>
+
+    <!-- Op de telefoon: de camera -->
+    <section class="sc-wrap" id="sc-wrap" hidden>
+      <div class="sc-cam" id="sc-cam">
+        <video id="sc-video" playsinline muted autoplay></video>
+        <div class="sc-frame" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="sc-line"></span></div>
+        <p class="sc-hint" id="sc-hint" role="status">Camera starten…</p>
+        <button type="button" class="sc-torch" id="sc-torch" aria-pressed="false" aria-label="Lamp aan/uit" hidden>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6l-1 7h-4z"/><path d="M10 9v11a2 2 0 0 0 4 0V9"/></svg>
+        </button>
+      </div>
+      <form class="sc-manual" id="sc-manual" autocomplete="off">
+        <input id="sc-code" type="text" inputmode="text" enterkeyhint="search" placeholder="Of typ de code" aria-label="Code intypen" />
+        <button type="submit" class="btn">Zoek</button>
+      </form>
+    </section>
+
+    <div class="sc-sheet-bg" id="sc-sheet-bg" hidden></div>
+    <section class="sc-sheet" id="sc-sheet" role="dialog" aria-modal="true" aria-labelledby="sc-name" hidden></section>
+    <p class="sc-toast" id="sc-toast" role="status" aria-live="polite"></p>
+  </main>
+
+  <script type="module" src="js/scanner.js"></script>
+</body>
+</html>

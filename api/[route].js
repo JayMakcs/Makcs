@@ -3,6 +3,7 @@
 // De eigenlijke code per route staat in lib/api/<naam>.js (met GET/POST/PUT/DELETE).
 import * as r_agenda from '../lib/api/agenda.js';
 import * as r_tasks from '../lib/api/tasks.js';
+import * as r_stock from '../lib/api/stock.js';
 import * as r_calendly from '../lib/api/calendly.js';
 import * as r_beschikbaarheid from '../lib/api/beschikbaarheid.js';
 import * as r_candidates from '../lib/api/candidates.js';
@@ -30,6 +31,7 @@ import { json } from '../lib/http.js';
 const ROUTES = {
   'agenda': r_agenda,
   'tasks': r_tasks,
+  'stock': r_stock,
   'calendly': r_calendly,
   'beschikbaarheid': r_beschikbaarheid,
   'candidates': r_candidates,
