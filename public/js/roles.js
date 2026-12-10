@@ -62,6 +62,8 @@ export const PAGES = [
   { path: '/irontools.html', title: 'Start', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Startpagina van Iron Tools' },
   { path: '/irontools-voorraad-lokaal.html', title: 'Lokaal', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Voorraad op de eigen locatie' },
   { path: '/irontools-voorraad-extern.html', title: 'Extern', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Voorraad op externe locaties' },
+  // Geen menu-item: A4 met stickers van één product (vanuit de Scanner of Voorraad → Lokaal).
+  { path: '/irontools-stickers.html', title: 'Stickers', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'A4 met stickers van één product afdrukken' },
   { path: '/irontools-voorraad-codes.html', title: 'Streepjescodes', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Map met eigen streepjescodes (stickers) om af te drukken en te koppelen' },
   // Alleen op een telefoon in het menu (mobileOnly): streepjescodes scannen met de camera, aantallen bij of af in de lokale voorraad.
   { path: '/irontools-scanner.html', title: 'Scanner', roles: ['beheerder', 'irontools'], module: 'irontools', mobileOnly: true, text: 'Scan een product en pas de lokale voorraad aan' },

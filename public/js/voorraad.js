@@ -4,6 +4,7 @@
 import { setupPage } from './layout.js';
 import { api } from './api.js';
 import { esc } from './werving.js';
+import { isEan13 } from './ean13.js';
 
 await setupPage();
 const $ = (id) => document.getElementById(id);
@@ -19,7 +20,7 @@ async function load() {
   $('vr-list').innerHTML = items.length
     ? '<div class="vr-row vr-headrow" aria-hidden="true"><span>Product</span><span>Code</span><span>Aantal</span><span>Laatst gewijzigd</span></div>' +
       items.map((i) => `<div class="vr-row${i.qty === 0 ? ' empty' : ''}"><span class="vr-name"><b>${esc(i.name)}</b>${i.size ? `<small class="vr-size">${esc(i.size)}</small>` : ''}</span>` +
-        `<span class="vr-code">${esc(i.code)}</span>` +
+        `<span class="vr-code">${esc(i.code)}${isEan13(i.code) ? ` <a class="vr-print" href="/irontools-stickers.html?code=${encodeURIComponent(i.code)}">Stickers</a>` : ''}</span>` +
         `<span class="vr-qty">${i.countedAt ? i.qty : '<span class="vr-uncounted">nog niet geteld</span>'}</span><span class="vr-when">${esc(when(i.updatedAt))}${i.updatedBy ? ` · ${esc(i.updatedBy)}` : ''}</span></div>`).join('')
     : `<p class="placeholder">${q ? 'Niets gevonden.' : 'Nog geen producten. Scan een product met de Scanner op je telefoon om te beginnen.'}</p>`;
 }

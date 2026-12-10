@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1d2029" media="(prefers-color-scheme: dark)" />
+  <link rel="apple-touch-icon" href="/img/app/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="/img/logo.png" />
+  <title>Stickers afdrukken</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app" hidden>
+  <header class="topbar" id="topbar"></header>
+
+  <main class="page hub" id="main">
+    <div class="titlebar"><h1 id="st-title">Stickers afdrukken</h1></div>
+    <p class="vr-hint" id="st-hint">Eén A4 met stickers van dit product: 24 stuks (3 × 8 stickers van 70 × 37 mm). Plak er één op het product of op het vak.
+      De eerstvolgende keer dat je hem scant, tel je de voorraad.</p>
+    <div class="cd-bar">
+      <label class="st-count">Aantal stickers <input id="st-n" type="number" inputmode="numeric" min="1" max="24" value="24" /></label>
+      <button type="button" class="btn primary" id="st-print" disabled>Afdrukken</button>
+      <a class="btn" id="st-back" href="/irontools-voorraad-lokaal.html">Terug</a>
+    </div>
+    <p class="msg bad" id="st-msg" role="alert"></p>
+    <div class="cd-grid st-sheet" id="st-grid"></div>
+  </main>
+
+  <script type="module" src="js/stickers.js"></script>
+</body>
+</html>

@@ -54,3 +54,12 @@ export function eanSvg(code, { height = 50 } = {}) {
     `<rect width="${width}" height="${height + 14}" fill="#fff"/><g fill="#000" shape-rendering="crispEdges">${bars}</g>` +
     `<g fill="#000" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10">${digits}</g></svg>`;
 }
+
+// Eén sticker (70 × 37 mm bij afdrukken): naam en maat van het product (als die er zijn), volgnummer en de streepjescode.
+const escHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export function stickerHtml({ code, serial, name = '', size = '' }) {
+  const nr = serial ? `#${String(serial).padStart(4, '0')}` : '';
+  return `<div class="cd-label${name ? ' named' : ''}">` +
+    (name ? `<span class="cd-name">${escHtml(name)}</span>` : '') +
+    `<span class="cd-top"><b>${escHtml(name ? size : 'Iron Tools')}</b><span>${nr}</span></span>${eanSvg(code)}</div>`;
+}

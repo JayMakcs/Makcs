@@ -2492,3 +2492,24 @@ body.sc-fit > main.sc-page { padding-top: calc(10px + env(safe-area-inset-top));
 }
 .hub .vr-size { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--muted); }
 .hub .vr-uncounted { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+
+/* A4 met stickers van één product (irontools-stickers.html) en stickers met productnaam */
+.hub .st-count { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.hub .st-count input { width: 70px; margin: 0; font: inherit; font-size: 15px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+.hub #st-msg:empty { display: none; }
+.hub .cd-name { font-size: 12.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 700px) { .hub .st-sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media print {
+  .hub .cd-name { font-size: 9pt; }
+  .hub .cd-label.named .ean { height: 20mm; }
+  .hub #st-msg { display: none !important; }
+}
+/* Scanner: nieuw product vanaf een foto */
+.hub .sc-newprod { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 12px; font-size: 15.5px; }
+.hub .sc-wrap.photo .sc-newprod { visibility: hidden; }
+.hub .sc-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 18px; }
+.hub .sc-printlink { align-self: center; padding: 6px 12px; font-size: 14.5px; }
+.hub .sc-barcode { align-self: center; width: min(260px, 80%); padding: 8px; border-radius: 10px; background: #fff; border: 1px solid var(--border); }
+.hub .sc-barcode .ean { display: block; width: 100%; height: auto; }
+.hub .sc-acts .sc-printbtn { display: grid; place-items: center; height: 52px; padding: 0 8px; font-size: 15px; border-radius: 14px; text-decoration: none; text-align: center; line-height: 1.2; }
+.hub .vr-print { margin-left: 6px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }

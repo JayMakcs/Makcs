@@ -6,12 +6,16 @@
 //   (op de telefoon zelf, js/ocr.js) en koppelt de sticker aan dat product. Daarmee is hij niet meer vrij.
 //   Meteen daarna tel je de eerste voorraad (of later: dan opent de volgende scan op "Tellen").
 // - Andere onbekende code: hetzelfde formulier, de foto is dan een hulpje.
+// - "Nieuw product (foto)": foto van een product zonder sticker → naam en maat lezen → is het nieuw, dan krijgt het de
+//   eerstvolgende vrije code en druk je meteen een A4 met 24 stickers af (irontools-stickers.html). Plakken, en bij de
+//   volgende scan tel je de voorraad.
 // Herkennen gebeurt met de ingebouwde BarcodeDetector van de browser (Android/Chrome); waar die ontbreekt
 // (bijv. iPhone) laden we ZXing (js/vendor/zxing.min.js, eigen server). Er gaat geen beeld naar de server, alleen de code.
 import { setupPage, isPhone } from './layout.js';
 import { api } from './api.js';
 import { esc } from './werving.js';
 import { readLabel, warmUp } from './ocr.js';
+import { eanSvg, isEan13 } from './ean13.js';
 
 await setupPage();
 const $ = (id) => document.getElementById(id);
@@ -183,7 +187,8 @@ function openKnown(code, item, tab = item.countedAt ? 'move' : 'count') {
       : `<label class="sc-label" for="sc-qty">Hoeveel liggen er nu? Tel ze en vul het aantal in.</label>${stepper(item.qty, 0)}` +
         '<p class="msg bad sc-err" id="sc-err" role="alert"></p>' +
         '<div class="sc-acts sc-acts-one"><button type="button" class="btn primary" data-act="count">Opslaan als geteld</button></div>') +
-    `<button type="button" class="link sc-close" data-act="close">${counted ? 'Verder scannen' : 'Later tellen (bij de volgende scan)'}</button>`,
+    `<div class="sc-links"><button type="button" class="link sc-close" data-act="close">${counted ? 'Verder scannen' : 'Later tellen (bij de volgende scan)'}</button>` +
+    (isEan13(code) ? `<a class="link sc-printlink" href="/irontools-stickers.html?code=${encodeURIComponent(code)}">Stickers afdrukken</a>` : '') + '</div>',
     (e) => onKnown(e, code, item),
   );
 }
@@ -228,19 +233,20 @@ let readToken = 0;
 function openNew(code, label, shot = null, keep = {}) {
   const token = ++readToken;
   showSheet(
-    `<p class="sc-code">${label ? `Sticker #${pad(label.serial)} · ` : ''}${esc(code)}</p>` +
+    (code ? `<p class="sc-code">${label ? `Sticker #${pad(label.serial)} · ` : ''}${esc(code)}</p>` : '') +
     `<h2 id="sc-name">${label ? 'Sticker koppelen' : 'Nieuw product'}</h2>` +
     (shot
       ? '<div class="sc-shot" id="sc-shot"></div><p class="sc-ocr" id="sc-ocr" role="status">Tekst lezen…</p>'
-      : `<p class="sc-stock">${label ? 'Deze sticker hoort nog niet bij een product.' : 'Deze code staat nog niet in de lokale voorraad.'} ` +
+      : `<p class="sc-stock">${label ? 'Deze sticker hoort nog niet bij een product.' : code ? 'Deze code staat nog niet in de lokale voorraad.' : 'Nog geen foto.'} ` +
         'Maak een foto van het etiket, dan lees ik de naam en maat.</p>') +
     `<button type="button" class="btn sc-photo" data-act="photo">${CAMERA_ICON}${shot ? 'Nieuwe foto' : 'Foto van het etiket'}</button>` +
     '<label class="sc-label">Naam van het product<input id="sc-newname" type="text" maxlength="120" autocomplete="off" placeholder="Bijv. Klauwhamer"></label>' +
     '<label class="sc-label"><span>Maat <span class="sc-opt">(optioneel)</span></span><input id="sc-size" type="text" maxlength="40" autocomplete="off" placeholder="Bijv. 500 gr, M8 x 40, XL"></label>' +
-    '<p class="sc-note">Na het opslaan vul je meteen in hoeveel er op voorraad zijn (of later, bij de volgende scan).</p>' +
+    (code ? '<p class="sc-note">Na het opslaan vul je meteen in hoeveel er op voorraad zijn (of later, bij de volgende scan).</p>'
+      : '<p class="sc-note">Is het een nieuw product, dan krijgt het een eigen streepjescode en druk je meteen een A4 met stickers af.</p>') +
     '<p class="msg bad sc-err" id="sc-err" role="alert"></p>' +
     `<div class="sc-acts"><button type="button" class="btn" data-act="close">Annuleren</button>` +
-    `<button type="button" class="btn primary" data-act="create">${label ? 'Koppelen' : 'Opslaan'}</button></div>`,
+    `<button type="button" class="btn primary" data-act="create">${label ? 'Koppelen' : code ? 'Opslaan' : 'Sticker maken'}</button></div>`,
     (e) => onNew(e, code, label),
   );
   if (keep.name) $('sc-newname').value = keep.name;
@@ -275,6 +281,7 @@ async function onNew(e, code, label) {
   const size = $('sc-size').value.trim();
   if (!name) { $('sc-err').textContent = 'Geef het product een naam.'; $('sc-newname').focus(); return; }
   lock(true);
+  if (!code) return makeLabel(name, size, false);
   const res = await api('/api/stock', { action: 'create', code, name, size }).catch(() => ({ ok: false, data: {} }));
   if (!res.ok) { $('sc-err').textContent = res.data.error || 'Opslaan lukt nu niet. Probeer het opnieuw.'; lock(false); return; }
   readToken++;
@@ -282,6 +289,47 @@ async function onNew(e, code, label) {
   buzz([30, 40, 30]);
   openKnown(code, res.data.item, 'count'); // meteen de eerste voorraad tellen (of later, bij de volgende scan)
 }
+
+/* Nieuw product vanaf een foto: bestaat het al (zelfde naam en maat)? Anders eerstvolgende vrije code + stickers afdrukken. */
+async function makeLabel(name, size, force) {
+  const res = await api('/api/stock', { action: 'label', name, size, force }).catch(() => ({ ok: false, data: {} }));
+  if (!res.ok) { $('sc-err').textContent = res.data.error || 'Opslaan lukt nu niet. Probeer het opnieuw.'; lock(false); return; }
+  readToken++;
+  const m = res.data.match;
+  if (m) {
+    // Al bekend: laat zien welk product het is, of maak toch een nieuw product.
+    return showSheet(
+      `<p class="sc-code">${res.data.serial ? `Sticker #${pad(res.data.serial)} · ` : ''}${esc(m.code)}</p><h2 id="sc-name">Dit product bestaat al</h2>` +
+      `<p class="sc-stock"><b>${esc(m.name)}</b>${m.size ? ` · ${esc(m.size)}` : ''} staat al in de voorraad${m.countedAt ? ` (${m.qty} op voorraad)` : ''}.</p>` +
+      '<p class="msg bad sc-err" id="sc-err" role="alert"></p>' +
+      '<div class="sc-acts"><button type="button" class="btn" data-act="force">Nee, nieuw product</button>' +
+      '<button type="button" class="btn primary" data-act="same">Ja, dat is hem</button></div>' +
+      `<div class="sc-links">${isEan13(m.code) ? `<a class="link sc-printlink" href="/irontools-stickers.html?code=${encodeURIComponent(m.code)}">Stickers afdrukken</a>` : ''}` +
+      '<button type="button" class="link sc-close" data-act="close">Annuleren</button></div>',
+      async (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.act === 'close') return closeSheet();
+        if (b.dataset.act === 'same') return openKnown(m.code, m);
+        if (b.dataset.act === 'force') { lock(true); return makeLabel(name, size, true); }
+      },
+    );
+  }
+  const { item, serial } = res.data;
+  buzz([30, 40, 30]);
+  showSheet(
+    `<p class="sc-code">Sticker #${pad(serial)} · ${esc(item.code)}</p><h2 id="sc-name">${esc(item.name)}</h2>` +
+    (item.size ? `<p class="sc-size">Maat: <b>${esc(item.size)}</b></p>` : '') +
+    `<div class="sc-barcode">${eanSvg(item.code)}</div>` +
+    '<p class="sc-note">Dit product heeft nu een eigen streepjescode. Druk de stickers af en plak er één op het product. ' +
+    'De eerstvolgende keer dat je hem scant, tel je de voorraad.</p>' +
+    '<div class="sc-acts"><button type="button" class="btn" data-act="close">Klaar</button>' +
+    `<a class="btn primary sc-printbtn" href="/irontools-stickers.html?code=${encodeURIComponent(item.code)}">A4 afdrukken</a></div>`,
+    (e) => { if (e.target.closest('[data-act=close]')) closeSheet(item.code); },
+  );
+}
+
+$('sc-newprod').addEventListener('click', () => { if (!busy) startPhoto(null, null); });
 
 /* ---------- fotomodus: foto van het etiket maken met dezelfde camera ---------- */
 const CAMERA_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
@@ -292,7 +340,8 @@ function startPhoto(code, label, keep = {}) {
   hideSheet();
   photo = { code, label, keep };
   $('sc-wrap').classList.add('photo');
-  hint(label ? `Sticker #${pad(label.serial)} · maak een foto van het etiket met de naam` : 'Maak een foto van het etiket met de naam');
+  hint(label ? `Sticker #${pad(label.serial)} · maak een foto van het etiket met de naam`
+    : code ? 'Maak een foto van het etiket met de naam' : 'Nieuw product · maak een foto van het etiket met de naam en maat');
   if (!stream) { // geen camera: dan maar zelf invullen
     stopPhoto();
     return openNew(code, label, null, keep);
