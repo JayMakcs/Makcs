@@ -44,31 +44,6 @@
         <ul class="note-list" id="note-list"></ul>
       </section>
 
-      <!-- Beheerders en medewerkers: taken voor elkaar -->
-      <section class="panel tasks-panel" id="tasks" aria-labelledby="tk-title" hidden>
-        <div class="panel-head">
-          <h2 id="tk-title"><span class="ph-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>Taken</h2>
-          <button type="button" class="ghost-btn" id="tk-new">+ Taak</button>
-        </div>
-        <form class="composer tk-form" id="tk-form" hidden>
-          <input id="tk-text" type="text" maxlength="200" placeholder="Wat moet er gebeuren?" aria-label="Taak" autocomplete="off" />
-          <div class="tk-row">
-            <label class="tk-f">Voor<select id="tk-who" aria-label="Voor wie"></select></label>
-            <label class="tk-f">Uiterlijk<input id="tk-due" type="date" aria-label="Uiterlijk" /></label>
-          </div>
-          <div class="composer-actions">
-            <button type="button" class="ghost-btn" id="tk-cancel">Annuleren</button>
-            <button type="submit" class="solid-btn" id="tk-save">Taak geven</button>
-          </div>
-          <p class="error" id="tk-error" role="alert" hidden></p>
-        </form>
-        <div class="tk-tabs" role="tablist" aria-label="Welke taken">
-          <button type="button" role="tab" class="tk-tab" id="tk-tab-mine" data-tab="mine" aria-selected="true">Voor mij <span class="tk-n" id="tk-n-mine"></span></button>
-          <button type="button" role="tab" class="tk-tab" id="tk-tab-given" data-tab="given" aria-selected="false">Door mij gegeven <span class="tk-n" id="tk-n-given"></span></button>
-        </div>
-        <ul class="tk-list" id="tk-list" role="tabpanel"></ul>
-      </section>
-
       <!-- Beheerders en medewerkers: agenda van vandaag (Makcs Agenda) en wachtwoord -->
       <aside class="home-side" id="blocks" hidden>
         <section class="panel" aria-labelledby="ag-title">

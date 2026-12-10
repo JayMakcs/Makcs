@@ -22,9 +22,35 @@
         <p id="mod-hello"></p>
       </div>
     </section>
-    <p class="placeholder mod-empty">Deze module wordt nog ingericht. Binnenkort vind je hier de onderdelen van Iron Tools.</p>
+    <!-- Taken: collega's binnen Iron Tools geven elkaar (of zichzelf) taken -->
+    <section class="tk-panel" aria-labelledby="tk-title">
+      <div class="tk-head">
+        <h2 id="tk-title">Taken</h2>
+        <button type="button" class="btn primary" id="tk-new">+ Taak geven</button>
+      </div>
+      <form class="tk-form" id="tk-form" hidden>
+        <input id="tk-text" type="text" maxlength="200" placeholder="Wat moet er gebeuren?" aria-label="Taak" autocomplete="off" />
+        <label class="tk-f">Voor<select id="tk-who" aria-label="Voor wie"></select></label>
+        <label class="tk-f">Uiterlijk<input id="tk-due" type="date" aria-label="Uiterlijk" /></label>
+        <div class="tk-acts">
+          <button type="button" class="btn" id="tk-cancel">Annuleren</button>
+          <button type="submit" class="btn primary" id="tk-save">Geven</button>
+        </div>
+        <p class="msg bad tk-error" id="tk-error" role="alert"></p>
+      </form>
+      <div class="tk-cols">
+        <section class="tk-col" aria-labelledby="tk-h-mine">
+          <h3 id="tk-h-mine">Voor mij <span class="tk-n" id="tk-n-mine"></span></h3>
+          <ul class="tk-list" id="tk-mine"></ul>
+        </section>
+        <section class="tk-col" aria-labelledby="tk-h-given">
+          <h3 id="tk-h-given">Door mij gegeven <span class="tk-n" id="tk-n-given"></span></h3>
+          <ul class="tk-list" id="tk-given"></ul>
+        </section>
+      </div>
+    </section>
   </main>
 
-  <script type="module" src="js/module.js"></script>
+  <script type="module" src="js/irontools.js"></script>
 </body>
 </html>

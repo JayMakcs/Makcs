@@ -2295,55 +2295,52 @@ body[data-module="irontools"] {
   body[data-module="irontools"] { --accent-soft: #3a2416; }
 }
 
-/* ---------- Start: taken (beheerders en medewerkers geven elkaar taken) ---------- */
-.page.home:has(.home-grid.three) { max-width: 1400px; }
-.home-grid.three { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, .9fr); }
-.tasks-panel[hidden] { display: none; }
-.tk-form input[type="text"], .tk-f input, .tk-f select { width: 100%; box-sizing: border-box; margin: 0; font: inherit; font-size: 15px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; }
-.tk-form input:focus, .tk-f select:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
-.tk-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px; }
-.tk-f { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); min-width: 0; }
-.tk-form .composer-actions { justify-content: flex-end; }
-.tk-tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 8px; border-radius: 12px; background: var(--bg); }
-.home .tk-tab { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 600; padding: 7px 10px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; }
-.home .tk-tab:hover { color: var(--text); background: transparent; }
-.home .tk-tab[aria-selected="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0, 0, 0, .08); }
-.tk-n:empty { display: none; }
-.tk-n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; display: inline-grid; place-items: center; font-size: 12px; background: var(--accent); color: var(--on-accent); }
-.tk-list { list-style: none; margin: 0; padding: 0; }
-.tk-item { display: flex; align-items: flex-start; gap: 12px; padding: 11px 2px; border-top: 1px solid var(--border); }
-.tk-item:first-child { border-top: 0; }
-.tk-check { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
-.tk-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.tk-title { font-size: 15.5px; line-height: 1.4; overflow-wrap: anywhere; }
-.tk-item.done .tk-title { text-decoration: line-through; color: var(--muted); }
-.tk-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12.5px; color: var(--muted); }
-.tk-due { font-weight: 600; }
-.tk-due.late { color: var(--error); }
-.tk-item.late { box-shadow: inset 3px 0 0 var(--error); padding-left: 10px; }
-.home .tk-del { flex: none; padding: 2px 4px; background: none; border: 0; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; opacity: .6; }
-.home .tk-del:hover, .home .tk-del.sure { opacity: 1; color: var(--error); background: none; }
-@media (max-width: 800px) { .home-grid.three { grid-template-columns: minmax(0, 1fr); } }
-@media (min-width: 801px) {
-  body.fit .tasks-panel { display: flex; flex-direction: column; min-height: 0; }
-  body.fit .tasks-panel > :not(.tk-list) { flex: none; }
-  body.fit .tk-list { flex: 1; min-height: 0; overflow-y: auto; }
-  body.fit .home-grid.three > .panel { padding: 20px 22px; }
+/* ---------- Iron Tools → Start: taken ---------- */
+.hub .tk-panel { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+.hub .tk-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hub .tk-head h2 { margin: 0; font-size: 20px; }
+.hub .tk-form { display: grid; grid-template-columns: minmax(0, 1fr) 200px 170px auto; gap: 10px; align-items: end; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+.hub .tk-form[hidden] { display: none; }
+.hub .tk-form input, .hub .tk-f select { width: 100%; box-sizing: border-box; margin: 0; font: inherit; font-size: 15px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; }
+.hub .tk-f { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); min-width: 0; }
+.hub .tk-acts { display: flex; gap: 8px; }
+.hub .tk-error { grid-column: 1 / -1; margin: 0; }
+.hub .tk-error:empty { display: none; }
+.hub .tk-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.hub .tk-col { display: flex; flex-direction: column; min-height: 0; padding: 16px 18px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+.hub .tk-col h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 16px; }
+.hub .tk-n:empty { display: none; }
+.hub .tk-n { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 99px; display: inline-grid; place-items: center; font-size: 12px; background: var(--accent); color: var(--on-accent); }
+.hub .tk-list { list-style: none; margin: 0; padding: 0; }
+.hub .tk-item { display: flex; align-items: flex-start; gap: 12px; padding: 11px 2px; border-top: 1px solid var(--border); }
+.hub .tk-item:first-child { border-top: 0; }
+.hub .tk-item.late { box-shadow: inset 3px 0 0 var(--error); padding-left: 10px; }
+.hub .tk-check { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+.hub .tk-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hub .tk-title { font-size: 15.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.hub .tk-item.done .tk-title { text-decoration: line-through; color: var(--muted); }
+.hub .tk-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12.5px; color: var(--muted); }
+.hub .tk-due { font-weight: 600; }
+.hub .tk-due.late { color: var(--error); }
+.hub .tk-due.ok { color: var(--ok); }
+.hub .tk-del { flex: none; padding: 2px 4px; background: none; border: 0; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; opacity: .6; }
+.hub .tk-del:hover, .hub .tk-del.sure { opacity: 1; color: var(--error); background: none; }
+.hub .tk-empty { display: flex; flex-direction: column; gap: 4px; padding: 28px 8px; text-align: center; color: var(--muted); font-size: 14px; }
+.hub .tk-empty strong { color: var(--text); font-size: 15.5px; }
+@media (max-width: 900px) { .hub .tk-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .hub .tk-form > input { grid-column: 1 / -1; } .hub .tk-acts { grid-column: 1 / -1; justify-content: flex-end; } }
+@media (max-width: 760px) { .hub .tk-cols { grid-template-columns: minmax(0, 1fr); } }
+/* op de computer: alles op één scherm, de lijsten scrollen binnen hun vak */
+@media (min-width: 761px) {
+  html:has(body.mod-fit) { overflow: hidden; }
+  body.mod-fit { height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+  body.mod-fit > .topbar { flex: none; }
+  body.mod-fit > main.page { flex: 1 1 auto; min-height: 0; width: 100%; box-sizing: border-box; margin: 14px auto 16px; display: flex; flex-direction: column; gap: 0; }
+  body.mod-fit .mod-hero { flex: none; margin-top: 0; padding: 18px 24px; }
+  body.mod-fit .mod-logo { height: 56px; }
+  body.mod-fit .tk-panel { flex: 1 1 auto; min-height: 0; }
+  body.mod-fit .tk-head, body.mod-fit .tk-form { flex: none; }
+  body.mod-fit .tk-cols { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  body.mod-fit .tk-col h3 { flex: none; }
+  body.mod-fit .tk-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 }
-/* smallere computerschermen: taken en notities onder elkaar links, agenda rechts */
-@media (min-width: 801px) and (max-width: 1180px) {
-  body.fit .home-grid.three { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1.7fr) minmax(0, 1fr); }
-  body.fit .home-grid.three > .tasks-panel { grid-column: 1; grid-row: 1; }
-  body.fit .home-grid.three > .panel:first-child { grid-column: 1; grid-row: 2; }
-  body.fit .home-grid.three > .home-side { grid-column: 2; grid-row: 1 / 3; }
-}
-/* lage schermen (laptop): de banner compacter, zodat er meer ruimte is voor taken en notities */
-@media (min-width: 801px) and (max-height: 780px) {
-  body.fit .page.home { margin-top: 14px; margin-bottom: 14px; gap: 14px; }
-  body.fit .hero { padding: 16px 28px; }
-  body.fit .hero h1 { font-size: 26px; }
-  body.fit .hero-lead { display: none; }
-  body.fit .hero-chips { margin-top: 10px; }
-  body.fit .hero-logo { width: 64px; }
-  body.fit .home-grid { gap: 14px; }
-}
+.hub .tk-form input, .hub .tk-f select, .hub .tk-acts .btn { height: 40px; }
