@@ -12,7 +12,7 @@ Het menu bovenaan (tabbladen met ▾ klappen uit met keuzes):
 
 | Tabblad | Keuzes | Beheerder | Medewerker | Klant | Kandidaat | Zaterdag |
 |---|---|---|---|---|---|---|
-| Start | notities voor iedereen (beheerders plaatsen ze); beheerders en medewerkers: blokjes Wachtwoord wijzigen + mini-agenda (3 belangrijkste afspraken van vandaag uit de Makcs Agenda); klanten, kandidaten en zaterdag: tegels | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Start | notities voor iedereen (beheerders plaatsen ze); beheerders en medewerkers: Taken (elkaar of jezelf een taak geven, met optionele datum; afvinken; "Voor mij" en "Door mij gegeven"), blokjes Wachtwoord wijzigen + mini-agenda (3 belangrijkste afspraken van vandaag uit de Makcs Agenda); klanten, kandidaten en zaterdag: tegels | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Werving ▾ | Kandidaten, Klanten, Contactpersonen | ✓ | ✓ | | | |
 | Werving ▾ | Beschikbaarheid (kandidaten nabellen) | ✓ | ✓ | | | ✓ |
 | Verkoop ▾ | Aanvragen, Plaatsingen | ✓ | ✓ | | | |
