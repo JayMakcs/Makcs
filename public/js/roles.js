@@ -62,6 +62,8 @@ export const PAGES = [
   { path: '/irontools.html', title: 'Start', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Startpagina van Iron Tools' },
   { path: '/irontools-voorraad-lokaal.html', title: 'Lokaal', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Voorraad op de eigen locatie' },
   { path: '/irontools-voorraad-extern.html', title: 'Extern', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Voorraad op externe locaties' },
+  { path: '/irontools-relaties-klanten.html', title: 'Klanten', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Klanten van Iron Tools' },
+  { path: '/irontools-relaties-prospects.html', title: 'Prospects', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Mogelijke klanten van Iron Tools' },
   // Module Afterdark Interiors
   { path: '/afterdark.html', title: 'Start', roles: ['beheerder', 'afterdark'], module: 'afterdark', text: 'Startpagina van Afterdark Interiors' },
 ];
@@ -71,6 +73,7 @@ export const MENUS = {
   irontools: [
     { path: '/irontools.html' },
     { title: 'Voorraad', items: ['/irontools-voorraad-lokaal.html', '/irontools-voorraad-extern.html'] },
+    { title: 'Relaties', items: ['/irontools-relaties-klanten.html', '/irontools-relaties-prospects.html'] },
   ],
   afterdark: [{ path: '/afterdark.html' }],
 };
