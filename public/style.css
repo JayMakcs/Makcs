@@ -2442,7 +2442,7 @@ body.sc-fit > main.sc-page { padding-top: calc(10px + env(safe-area-inset-top));
 
 /* Scanner: foto van het etiket (sticker koppelen) */
 .hub .sc-shoot, .hub .sc-photo-cancel { display: none; }
-.hub .sc-wrap.photo .sc-frame { left: 6%; right: 6%; top: 14%; bottom: 24%; }
+.hub .sc-wrap.photo .sc-frame { left: 5%; right: 5%; top: 13%; bottom: 22%; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .25); }
 .hub .sc-wrap.photo .sc-line { display: none; }
 .hub .sc-wrap.photo .sc-manual { visibility: hidden; }
 .hub .sc-wrap.photo .sc-hint { bottom: auto; top: 70px; }
@@ -2455,6 +2455,10 @@ body.sc-fit > main.sc-page { padding-top: calc(10px + env(safe-area-inset-top));
 .hub .sc-shot-img { display: block; max-width: 100%; max-height: 22dvh; width: auto; height: auto; }
 .hub .sc-ocr { margin: 0; font-size: 13.5px; color: var(--muted); }
 .hub .sc-ocr.bad { color: var(--error); }
+.hub .sc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -4px; }
+.hub .sc-chips[hidden] { display: none; }
+.hub .sc-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 6px 11px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); color: var(--text); font: inherit; font-size: 13.5px; cursor: pointer; }
+.hub .sc-chip:active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .hub .sc-photo { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 14px; font-size: 15.5px; }
 .hub .sc-opt { font-weight: 400; }
 .hub .sc-note { margin: 0; font-size: 13px; color: var(--muted); }

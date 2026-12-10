@@ -12,6 +12,10 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 // Dezelfde beveiligingsheaders als op Vercel (vercel.json), zodat je lokaal ook merkt wat de CSP tegenhoudt.
 const vercel = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
 const HEADERS = Object.fromEntries((vercel.headers || []).filter((h) => h.source === '/(.*)').flatMap((h) => h.headers.map((x) => [x.key, x.value])));
+// Headers voor één pagina (bijv. de scanner, die meerdere processorkernen mag gebruiken).
+const PAGE_HEADERS = (vercel.headers || []).filter((h) => h.source !== '/(.*)')
+  .map((h) => [new RegExp(`^${h.source.replace(/[.]/g, '\\.').replace('(\\.*)', '(.*)')}$`), Object.fromEntries(h.headers.map((x) => [x.key, x.value]))]);
+const pageHeaders = (path) => Object.assign({}, ...PAGE_HEADERS.filter(([re]) => re.test(path)).map(([, h]) => h));
 
 async function runApi(req, res, url) {
   const name = url.pathname.slice('/api/'.length);
@@ -40,7 +44,7 @@ async function serveFile(res, url) {
   if (!file.startsWith(join(root, 'public'))) return send(res, 403, 'Verboden');
   try {
     const body = await readFile(file);
-    res.writeHead(200, { ...HEADERS, 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
+    res.writeHead(200, { ...HEADERS, ...pageHeaders(url.pathname), 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
     res.end(body);
   } catch {
     send(res, 404, 'Niet gevonden');

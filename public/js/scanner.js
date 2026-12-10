@@ -15,7 +15,7 @@ import { setupPage, isPhone } from './layout.js';
 import { api } from './api.js';
 import { esc } from './werving.js';
 import { readLabel, warmUp } from './ocr.js';
-import { makeProductPhoto, warmUpPhoto } from './productphoto.js';
+import { processShot, warmUpPhoto } from './productphoto.js';
 import { eanSvg, isEan13 } from './ean13.js';
 
 await setupPage();
@@ -231,10 +231,11 @@ function step(b) {
 /* Nieuwe code (vrije sticker of onbekende streepjescode): naam + maat, het liefst gelezen van een foto van het etiket.
    Tellen gebeurt de volgende keer dat de code wordt gescand. */
 let readToken = 0;
-let photoJob = null; // Promise<canvas|null>: de opgeschoonde productfoto (wit, 1:1, logo) van de laatste foto
+let photoJob = null; // Promise<{ photo, text }|null>: de opgeschoonde productfoto (wit, 1:1, logo) en de uitsnede om te lezen
 function openNew(code, label, shot = null, keep = {}) {
   const token = ++readToken;
-  if (shot) photoJob = makeProductPhoto(shot).catch(() => null);
+  autoName = '';
+  if (shot) photoJob = processShot(shot).catch(() => null);
   else if (!keep.name && !keep.size) photoJob = null;
   showSheet(
     (code ? `<p class="sc-code">${label ? `Sticker #${pad(label.serial)} · ` : ''}${esc(code)}</p>` : '') +
@@ -245,7 +246,9 @@ function openNew(code, label, shot = null, keep = {}) {
         'Maak een foto van het etiket, dan lees ik de naam en maat.</p>') +
     `<button type="button" class="btn sc-photo" data-act="photo">${CAMERA_ICON}${shot ? 'Nieuwe foto' : 'Foto van het etiket'}</button>` +
     '<label class="sc-label">Naam van het product<input id="sc-newname" type="text" maxlength="120" autocomplete="off" placeholder="Bijv. Klauwhamer"></label>' +
+    '<div class="sc-chips" id="sc-namechips" hidden></div>' +
     '<label class="sc-label"><span>Maat <span class="sc-opt">(optioneel)</span></span><input id="sc-size" type="text" maxlength="40" autocomplete="off" placeholder="Bijv. 500 gr, M8 x 40, XL"></label>' +
+    '<div class="sc-chips" id="sc-sizechips" hidden></div>' +
     (code ? '<p class="sc-note">Na het opslaan vul je meteen in hoeveel er op voorraad zijn (of later, bij de volgende scan).</p>'
       : '<p class="sc-note">Is het een nieuw product, dan krijgt het een eigen streepjescode en druk je meteen een A4 met stickers af.</p>') +
     '<p class="msg bad sc-err" id="sc-err" role="alert"></p>' +
@@ -259,18 +262,24 @@ function openNew(code, label, shot = null, keep = {}) {
   shot.className = 'sc-shot-img';
   $('sc-shot').append(shot, Object.assign(document.createElement('span'), { className: 'sc-shot-busy', textContent: 'Productfoto maken…' }));
   // Zodra de productfoto klaar is, die laten zien in plaats van de ruwe foto.
-  photoJob.then((pc) => {
+  photoJob.then((job) => {
     if (token !== readToken || !$('sc-shot')) return;
-    if (pc) { pc.className = 'sc-shot-img sc-shot-product'; $('sc-shot').replaceChildren(pc); } else $('sc-shot').querySelector('.sc-shot-busy')?.remove();
+    if (job) { job.photo.className = 'sc-shot-img sc-shot-product'; $('sc-shot').replaceChildren(job.photo); } else $('sc-shot').querySelector('.sc-shot-busy')?.remove();
   });
-  readLabel(shot, (t) => { if (token === readToken) $('sc-ocr').textContent = t; })
+  // Lezen van alleen het product (zonder rommel uit de achtergrond); lukt het uitknippen niet op tijd, dan de hele foto.
+  $('sc-ocr').textContent = 'Product zoeken…';
+  Promise.race([photoJob, new Promise((ok) => setTimeout(() => ok(null), 20000))])
+    .then((job) => (token === readToken ? readLabel(job?.text || shot, (t) => { if (token === readToken) $('sc-ocr').textContent = t; }) : null))
     .then((r) => {
-      if (token !== readToken) return;
+      if (!r || token !== readToken) return;
       // Alleen invullen wat je nog niet zelf hebt getypt.
-      if (r.name && !$('sc-newname').value.trim()) $('sc-newname').value = r.name;
+      if (r.name && !$('sc-newname').value.trim()) { $('sc-newname').value = r.name; autoName = r.name; }
       if (r.size && !$('sc-size').value.trim()) $('sc-size').value = r.size;
-      $('sc-ocr').textContent = r.name ? 'Gelezen van de foto. Klopt het? Pas het anders aan.' : 'Ik kon geen naam lezen. Vul hem zelf in of maak een nieuwe foto.';
-      $('sc-ocr').classList.toggle('bad', !r.name);
+      chips('sc-namechips', r.lines, 'name');
+      chips('sc-sizechips', r.sizes, 'size');
+      $('sc-ocr').textContent = r.name ? 'Gelezen van de foto. Klopt het niet? Tik hieronder op de goede tekst of typ het zelf.'
+        : r.lines.length ? 'Tik hieronder op de naam, of typ hem zelf.' : 'Ik kon geen naam lezen. Vul hem zelf in of maak een nieuwe foto.';
+      $('sc-ocr').classList.toggle('bad', !r.name && !r.lines.length);
     })
     .catch(() => {
       if (token !== readToken) return;
@@ -279,10 +288,28 @@ function openNew(code, label, shot = null, keep = {}) {
     });
 }
 
+// Gevonden tekst als knopjes: één tik zet hem in het veld (bij de naam: een tweede tik voegt toe, bijv. merk + soort).
+let autoName = '';
+function chips(id, list, field) {
+  const box = $(id);
+  if (!box) return;
+  box.replaceChildren(...list.map((t) => Object.assign(document.createElement('button'), { type: 'button', className: 'sc-chip', textContent: t, title: 'Gebruiken' })));
+  box.querySelectorAll('button').forEach((b) => { b.dataset.act = `chip-${field}`; });
+  box.hidden = !list.length;
+}
+
 async function onNew(e, code, label) {
   const b = e.target.closest('button');
   if (!b) return;
   const act = b.dataset.act;
+  if (act === 'chip-name' || act === 'chip-size') {
+    const input = $(act === 'chip-name' ? 'sc-newname' : 'sc-size');
+    const cur = input.value.trim();
+    const add = act === 'chip-name' && cur && cur !== autoName && !cur.toLowerCase().includes(b.textContent.toLowerCase());
+    input.value = add ? `${cur} ${b.textContent}`.slice(0, 120) : b.textContent;
+    if (act === 'chip-name') autoName = ''; // na een eerste keuze voegt de volgende tik toe (bijv. merk + soort)
+    return;
+  }
   if (act === 'close') { readToken++; return closeSheet(code); }
   if (act === 'photo') return startPhoto(code, label, { name: $('sc-newname').value.trim(), size: $('sc-size').value.trim() });
   if (act !== 'create') return;
@@ -342,8 +369,8 @@ async function makeLabel(name, size, force) {
 // Is hij nog niet klaar, dan wachten we er even op (hoogstens 15 s; anders zonder foto).
 async function photoData() {
   if (!photoJob) return undefined;
-  const pc = await Promise.race([photoJob, new Promise((ok) => setTimeout(() => ok(null), 15000))]);
-  return pc ? pc.toDataURL('image/jpeg', 0.85) : undefined;
+  const job = await Promise.race([photoJob, new Promise((ok) => setTimeout(() => ok(null), 15000))]);
+  return job ? job.photo.toDataURL('image/jpeg', 0.85) : undefined;
 }
 
 $('sc-newprod').addEventListener('click', () => { if (!busy) startPhoto(null, null); });
@@ -390,7 +417,8 @@ $('sc-photo-cancel').addEventListener('click', () => {
   openNew(code, label, null, keep); // terug naar het formulier (zelf invullen kan ook)
 });
 
-// Het deel van het camerabeeld binnen het fotokader, op volle resolutie.
+// Het deel van het camerabeeld binnen het fotokader plus een ruime rand eromheen (valt het product er net buiten,
+// dan is het toch heel), op volle resolutie. Het uitknippen zoekt het product daarna zelf op.
 function grabFrame() {
   const vw = video.videoWidth; const vh = video.videoHeight;
   const box = video.getBoundingClientRect();
@@ -399,6 +427,10 @@ function grabFrame() {
   const ox = (box.width - vw * scale) / 2; const oy = (box.height - vh * scale) / 2;
   let sx = (frame.left - box.left - ox) / scale; let sy = (frame.top - box.top - oy) / scale;
   let sw = frame.width / scale; let sh = frame.height / scale;
+  const mx = sw * 0.12; const my = sh * 0.12;
+  sx -= mx; sy -= my; sw += 2 * mx; sh += 2 * my;
+  if (sx < 0) { sw += sx; sx = 0; }
+  if (sy < 0) { sh += sy; sy = 0; }
   sx = Math.max(0, sx); sy = Math.max(0, sy); sw = Math.min(vw - sx, sw); sh = Math.min(vh - sy, sh);
   const c = document.createElement('canvas');
   c.width = Math.round(sw); c.height = Math.round(sh);
