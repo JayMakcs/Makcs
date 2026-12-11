@@ -65,34 +65,80 @@ export function marginAt(inc, { purchase, vat }) {
   return ex > 0 ? ((ex - purchase) / ex) * 100 : null;
 }
 
-// Alles wat de Prijstool over één product laat zien: minimum, goedkoopste concurrent, advies en de status van je eigen prijs.
-export function analyse(item, competitors = []) {
+// Hoeveel we onder de marktprijs (het midden van de vergelijkbare prijzen) gaan zitten met het advies.
+export const UNDER_MARKET = 0.10;
+
+const median = (xs) => {
+  if (!xs.length) return null;
+  const a = [...xs].sort((x, y) => x - y);
+  const m = Math.floor(a.length / 2);
+  return a.length % 2 ? a[m] : Math.round((a[m - 1] + a[m]) / 2);
+};
+
+// Elke vergelijking omrekenen naar een prijs voor dít product:
+//   zelfde maat (of een vergelijking die alleen bij dit product hoort) → de prijs zelf (per stuk);
+//   andere maat → omgerekend met onze eigen inkoopverhouding tussen die maat en deze maat (zelfde familie, bij voorkeur dezelfde uitvoering).
+// Premium merken tellen niet mee voor de marktprijs (wel zichtbaar).
+export function compare(item, comps = [], family = []) {
+  const isSet = String(item.sizeKey || '').startsWith('set:');
+  return comps.map((c) => {
+    const each = !isSet && c.pieces > 1 ? Math.round(c.price / c.pieces) : c.price;
+    let est = null;
+    let kind = '';
+    if (c.itemId === item.id || (c.sizeKey && c.sizeKey === item.sizeKey) || (!c.sizeKey && !item.sizeKey)) { est = each; kind = 'same'; }
+    else if (c.sizeKey && item.purchase > 0) {
+      const anchors = family.filter((f) => f.sizeKey === c.sizeKey && f.purchase > 0);
+      const a = anchors.find((f) => f.line === item.line) || anchors[0];
+      const ratio = a ? item.purchase / a.purchase : null;
+      if (ratio && ratio >= 0.2 && ratio <= 5) { est = Math.round(each * ratio); kind = 'scaled'; }
+    }
+    return { ...c, each, est, kind, counts: est !== null && c.tier !== 'premium' };
+  }).sort((a, b) => (a.kind === 'same' ? 0 : a.kind ? 1 : 2) - (b.kind === 'same' ? 0 : b.kind ? 1 : 2) || (a.est ?? a.price) - (b.est ?? b.price));
+}
+
+// Marktprijs voor dit product: het midden van de vergelijkingen met dezelfde maat; zijn die er niet, dan van de omgerekende.
+export function market(rows) {
+  const same = rows.filter((r) => r.counts && r.kind === 'same').map((r) => r.est);
+  const scaled = rows.filter((r) => r.counts && r.kind === 'scaled').map((r) => r.est);
+  if (same.length) return { value: median(same), basis: 'same', n: same.length, low: Math.min(...same) };
+  if (scaled.length) return { value: median(scaled), basis: 'scaled', n: scaled.length, low: Math.min(...scaled) };
+  return { value: null, basis: '', n: 0, low: null };
+}
+
+// Alles wat de Prijstool over één product laat zien: minimum, vergelijkingen, marktprijs, advies en de status van je eigen prijs.
+export function analyse(item, comps = [], family = []) {
   const min = minimum(item);
-  const prices = competitors.map((c) => c.price).filter((p) => Number.isInteger(p));
-  const low = prices.length ? Math.min(...prices) : null;
-  const high = prices.length ? Math.max(...prices) : null;
+  const rows = compare(item, comps, family);
+  const mk = market(rows);
+  const used = rows.filter((r) => r.est !== null);
+  const low = used.length ? Math.min(...used.map((r) => r.est)) : null;
+  const high = used.length ? Math.max(...used.map((r) => r.est)) : null;
   let advice = null;
   let adviceWhy = '';
   if (min) {
-    if (low === null) { advice = min.inc; adviceWhy = 'Je minimumprijs. Voeg prijzen van andere bedrijven toe voor een scherper advies.'; }
-    else if (low >= min.inc) { advice = Math.max(min.inc, roundPrice(low, item.rounding, 'down')); adviceWhy = 'Zo dicht mogelijk bij de goedkoopste concurrent, en niet onder je minimale marge.'; }
-    else { advice = min.inc; adviceWhy = 'De goedkoopste concurrent zit onder je minimum. Lager gaan kost marge.'; }
+    if (mk.value === null) { advice = null; adviceWhy = 'Nog geen vergelijking: voeg prijzen van andere bedrijven toe voor een advies.'; }
+    else {
+      const target = roundPrice(mk.value * (1 - UNDER_MARKET), item.rounding, 'down');
+      advice = Math.max(min.inc, target);
+      adviceWhy = advice > target ? 'De markt zit onder je minimum: dit is je minimumprijs.'
+        : `${Math.round(UNDER_MARKET * 100)}% onder de marktprijs${mk.basis === 'scaled' ? ' (geschat uit andere maten)' : ''}.`;
+    }
   }
   const own = item.ownPrice ?? null;
   let status = 'none';
   if (min) {
     if (own !== null && own < min.inc) status = 'below-min';
-    else if (low !== null && low < min.inc) status = 'competitor-below';
-    else if (own !== null && low !== null && own > low) status = 'pricier';
+    else if (mk.value !== null && mk.low < min.inc) status = 'competitor-below';
+    else if (own !== null && mk.value !== null && own > mk.value) status = 'pricier';
     else if (own !== null) status = 'ok';
   }
-  return { min, low, high, count: prices.length, advice, adviceWhy, adviceMargin: marginAt(advice, item), own, ownMargin: marginAt(own, item), status };
+  return { min, rows, market: mk, low, high, count: rows.length, advice, adviceWhy, adviceMargin: marginAt(advice, item), own, ownMargin: marginAt(own, item), status };
 }
 
 export const STATUS = {
   'below-min': { cls: 'bad', text: 'Onder je minimale marge' },
   'competitor-below': { cls: 'warn', text: 'Concurrent goedkoper dan je minimum' },
-  pricier: { cls: 'warn', text: 'Duurder dan de goedkoopste' },
+  pricier: { cls: 'warn', text: 'Boven de marktprijs' },
   ok: { cls: 'ok', text: 'Goed geprijsd' },
   none: { cls: '', text: '' },
 };

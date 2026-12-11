@@ -2645,3 +2645,48 @@ body.sc-fit > main.sc-page { padding-top: calc(10px + env(safe-area-inset-top));
 .hub .pz-preview { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--accent); }
 .hub .pz-preview:empty { display: none; }
 .hub .pz-compform .msg, .hub .pz-itemform .msg { margin: 0; }
+/* Prijstool: mappen, tabellen per uitvoering, productkaart */
+.hub .pz-calcbox { margin: 12px 0 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+.hub .pz-calcbox > summary { cursor: pointer; padding: 12px 18px; font-weight: 700; }
+.hub .pz-calcbox .pz-calc { margin: 0; border: 0; padding-top: 0; background: transparent; }
+.hub .pz-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 14px; }
+.hub .pz-crumbs a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.hub .pz-crumbs span { color: var(--muted); }
+.hub .pz-folders { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.hub .pz-folder { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--text); text-decoration: none; }
+.hub .pz-folder:hover { border-color: var(--accent); background: var(--bg); }
+.hub .pz-folder:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hub .pz-ficon { flex: none; position: relative; width: 34px; height: 26px; margin-top: 4px; border-radius: 3px 6px 6px 6px; background: var(--accent-soft); border: 2px solid var(--accent); }
+.hub .pz-ficon::before { content: ""; position: absolute; left: -2px; top: -8px; width: 14px; height: 7px; border-radius: 4px 4px 0 0; background: var(--accent-soft); border: 2px solid var(--accent); border-bottom: 0; }
+.hub .pz-ftext { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.hub .pz-ftext b { overflow-wrap: anywhere; }
+.hub .pz-ftext small { color: var(--muted); font-size: 12.5px; }
+.hub .pz-ftext .pz-fstats { font-size: 12px; }
+.hub .pz-chev { color: var(--muted); font-size: 22px; }
+.hub .pz-fambar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+.hub .pz-sub { margin: 0 0 8px; font-size: 13.5px; color: var(--muted); }
+.hub .pz-fambar .pz-sub { margin: 0; }
+.hub .pz-line { margin: 18px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.hub .pz-table { margin-bottom: 6px; }
+.hub .pz-art { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--muted); }
+.hub .pz-path { font-size: 12px; color: var(--muted); font-weight: 400; }
+.hub .pz-approx { color: var(--muted); margin-right: 2px; }
+.hub .pz-ids { margin: -6px 0 0; font-size: 13.5px; }
+.hub .pz-ids b { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.hub .pz-tile .pz-pill { align-self: flex-start; margin-top: 4px; }
+.hub .pz-specs { font-size: 13.5px; }
+.hub .pz-tag { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--neutral-bg); color: var(--muted); }
+.hub .pz-tag.same { background: var(--ok-bg); color: var(--ok); }
+.hub .pz-tag.tier { background: var(--notice-bg); color: var(--warn); vertical-align: 1px; }
+.hub .pz-tag.off { background: transparent; border: 1px dashed var(--border); }
+.hub .pz-comp-title { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.hub .pz-comps li.same { background: transparent; }
+.hub .pz-comps li.faded .pz-comp-price b { color: var(--muted); }
+.hub .pz-est { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.hub .pz-more > summary, .hub .pz-addbox > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--accent); padding: 4px 0; }
+.hub .pz-more[open] > summary { margin-bottom: 8px; }
+.hub .pz-addbox { border: 1px dashed var(--border); border-radius: 12px; padding: 8px 14px; }
+.hub .pz-addbox[open] { padding-bottom: 14px; }
+.hub .pz-addbox .pz-compform { border: 0; padding: 8px 0 0; }
+.hub .pz-check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--muted); }
+.hub .pz-check input { margin-top: 2px; }
