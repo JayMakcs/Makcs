@@ -66,6 +66,7 @@ export const PAGES = [
   { path: '/irontools-stickers.html', title: 'Stickers', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'A4 met stickers van één product afdrukken' },
   { path: '/irontools-voorraad-codes.html', title: 'Streepjescodes', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Map met eigen streepjescodes (stickers) om af te drukken en te koppelen' },
   // Alleen op een telefoon in het menu (mobileOnly): streepjescodes scannen met de camera, aantallen bij of af in de lokale voorraad.
+  { path: '/irontools-prijstool.html', title: 'Prijstool', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Prijzen berekenen' },
   { path: '/irontools-scanner.html', title: 'Scanner', roles: ['beheerder', 'irontools'], module: 'irontools', mobileOnly: true, text: 'Scan een product en pas de lokale voorraad aan' },
   { path: '/irontools-relaties-klanten.html', title: 'Klanten', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Klanten van Iron Tools' },
   { path: '/irontools-relaties-prospects.html', title: 'Prospects', roles: ['beheerder', 'irontools'], module: 'irontools', text: 'Mogelijke klanten van Iron Tools' },
@@ -79,6 +80,7 @@ export const MENUS = {
     { path: '/irontools.html' },
     { title: 'Relaties', items: ['/irontools-relaties-klanten.html', '/irontools-relaties-prospects.html'] },
     { title: 'Voorraad', items: ['/irontools-voorraad-lokaal.html', '/irontools-voorraad-extern.html', '/irontools-voorraad-codes.html'] },
+    { path: '/irontools-prijstool.html' },
     { path: '/irontools-scanner.html' },
   ],
   afterdark: [{ path: '/afterdark.html' }],
