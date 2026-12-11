@@ -15,10 +15,29 @@
   <header class="topbar" id="topbar"></header>
 
   <main class="page hub" id="main">
-    <div class="titlebar"><h1>Prijstool</h1></div>
-    <p class="placeholder">Dit onderdeel wordt nog ingericht. Hier komt de prijstool van Iron Tools.</p>
+    <div class="titlebar"><h1>Prijstool</h1><span class="count" id="pz-count"></span></div>
+
+    <form class="pz-calc" id="pz-calc" novalidate aria-labelledby="pz-calc-h">
+      <h2 id="pz-calc-h">Snel rekenen</h2>
+      <div class="pz-fields">
+        <label><span>Inkoopprijs <span class="vr-opt">excl. btw</span></span><input id="pc-buy" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+        <label><span>Minimale marge <span class="vr-opt">%</span></span><input id="pc-margin" type="text" inputmode="decimal" autocomplete="off" placeholder="30"></label>
+        <label>Btw<select id="pc-vat"></select></label>
+        <label>Afronden<select id="pc-round"></select></label>
+        <label><span>Prijs concurrent <span class="vr-opt">incl. btw, optioneel</span></span><input id="pc-comp" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+      </div>
+      <div class="pz-out" id="pc-out" aria-live="polite"></div>
+    </form>
+
+    <div class="vr-bar">
+      <input id="pz-q" type="search" placeholder="Zoek een product" aria-label="Zoek in de prijstool" autocomplete="off" />
+      <button type="button" class="btn primary" id="pz-add">+ Product toevoegen</button>
+    </div>
+    <p class="vr-hint">Sla een product op met inkoopprijs en minimale marge, en zet er de prijzen van andere bedrijven bij (met de link haalt de tool de prijs zelf op). Je ziet dan meteen je minimumprijs, de goedkoopste concurrent en een adviesprijs.</p>
+    <div class="vr-list pz-list" id="pz-list"></div>
+    <dialog class="ag-dialog vr-dlg pz-dlg" id="pz-dlg" aria-label="Prijzen van een product"></dialog>
   </main>
 
-  <script type="module" src="js/module-page.js"></script>
+  <script type="module" src="js/prijstool.js"></script>
 </body>
 </html>
