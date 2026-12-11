@@ -75,6 +75,24 @@ const median = (xs) => {
   return a.length % 2 ? a[m] : Math.round((a[m - 1] + a[m]) / 2);
 };
 
+// Maat als getal met soort: "250" → ['', 250], "ml:500" → ['ml', 500]; "8x10", "set:12" → null (alleen precies gelijk telt).
+const numKey = (k) => { const m = String(k || '').match(/^(?:(ml|kg|no):)?(\d+(?:\.\d+)?)$/); return m ? [m[1] || '', Number(m[2])] : null; };
+// Geen eigen artikel met precies die maat: dan de dichtstbijzijnde eigen maat, als die hooguit 15% verschilt (bijv. 160 mm ≈ 150 mm).
+function nearest(key, family) {
+  const k = numKey(key);
+  if (!k) return [];
+  let best = [];
+  let bestD = Infinity;
+  for (const f of family) {
+    const n = numKey(f.sizeKey);
+    if (!n || n[0] !== k[0] || !(f.purchase > 0)) continue;
+    const d = Math.abs(n[1] - k[1]) / k[1];
+    if (d > 0.15) continue;
+    if (d < bestD - 1e-9) { bestD = d; best = [f]; } else if (Math.abs(d - bestD) < 1e-9) best.push(f);
+  }
+  return best;
+}
+
 // Elke vergelijking omrekenen naar een prijs voor dít product:
 //   zelfde maat (of een vergelijking die alleen bij dit product hoort) → de prijs zelf (per stuk);
 //   andere maat → omgerekend met onze eigen inkoopverhouding tussen die maat en deze maat (zelfde familie, bij voorkeur dezelfde uitvoering).
@@ -87,7 +105,8 @@ export function compare(item, comps = [], family = []) {
     let kind = '';
     if (c.itemId === item.id || (c.sizeKey && c.sizeKey === item.sizeKey) || (!c.sizeKey && !item.sizeKey)) { est = each; kind = 'same'; }
     else if (c.sizeKey && item.purchase > 0) {
-      const anchors = family.filter((f) => f.sizeKey === c.sizeKey && f.purchase > 0);
+      let anchors = family.filter((f) => f.sizeKey === c.sizeKey && f.purchase > 0);
+      if (!anchors.length) anchors = nearest(c.sizeKey, family);
       const a = anchors.find((f) => f.line === item.line) || anchors[0];
       const ratio = a ? item.purchase / a.purchase : null;
       if (ratio && ratio >= 0.2 && ratio <= 5) { est = Math.round(each * ratio); kind = 'scaled'; }
