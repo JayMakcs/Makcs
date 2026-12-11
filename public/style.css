@@ -2536,7 +2536,7 @@ body.sc-fit > main.sc-page { padding-top: calc(10px + env(safe-area-inset-top));
 .vr-card-head h2 { margin: 0; font-size: 21px; overflow-wrap: anywhere; }
 .vr-x { flex: none; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: var(--bg); color: var(--text); font-size: 22px; line-height: 1; cursor: pointer; }
 .vr-photo { display: block; width: 100%; max-width: 320px; aspect-ratio: 1; align-self: center; object-fit: contain; border-radius: 14px; border: 1px solid var(--border); background: #fff; }
-.vr-nophoto { align-self: center; width: 100%; max-width: 320px; aspect-ratio: 2.5; display: grid; place-items: center; border-radius: 14px; border: 1px dashed var(--border); color: var(--muted); font-size: 14px; }
+.vr-nophoto { align-self: center; width: 100%; max-width: 320px; padding: 14px; display: grid; place-items: center; border-radius: 14px; border: 1px dashed var(--border); color: var(--muted); font-size: 14px; }
 .vr-stockline { display: flex; align-items: baseline; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--bg); }
 .vr-stockline span:first-child { color: var(--muted); font-size: 14px; }
 .vr-stockline b { font-size: 26px; font-variant-numeric: tabular-nums; }
@@ -2551,3 +2551,25 @@ body.sc-fit > main.sc-page { padding-top: calc(10px + env(safe-area-inset-top));
 .vr-card-acts { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 .vr-card-acts .btn { text-decoration: none; }
 .hub .sc-shot:has(.sc-shot-product) { background: #fff; border: 1px solid var(--border); }
+/* Voorraad lokaal: met de hand toevoegen, aantal aanpassen, naam/maat wijzigen */
+.vr-form label:not(.vr-radio) { display: flex; flex-direction: column; gap: 5px; margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.vr-opt { font-weight: 400; }
+.vr-kind { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; }
+.vr-kind legend { padding: 0; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.hub .vr-radio { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; font-size: 14px; color: var(--text); cursor: pointer; }
+.hub .vr-radio:has(input:checked) { border-color: var(--accent); background: var(--bg); }
+.vr-radio input { flex: none; margin: 3px 0 0; accent-color: var(--accent); }
+.vr-kind input[hidden] { display: none; }
+.vr-match { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--bg); font-size: 14px; }
+.vr-match p { margin: 0; }
+.vr-match-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+#vf-match:empty, .vr-card .msg.bad:empty { display: none; }
+.vr-adjust { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.hub .vr-seg { align-self: flex-start; }
+.hub .vr-seg button { padding: 7px 16px; }
+.vr-adjnote { margin: 0; font-size: 13.5px; color: var(--muted); }
+.vr-adjrow { display: flex; gap: 8px; }
+.hub .vr-adjrow input { flex: 1; min-width: 0; max-width: 200px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vr-adjust .msg { margin: 0; }
+.vr-ok { margin: 0; padding: 9px 12px; border-radius: 10px; background: var(--ok-bg); color: var(--ok); font-size: 14px; font-weight: 600; }
+.hub .vr-bar .btn { flex: none; white-space: nowrap; }
