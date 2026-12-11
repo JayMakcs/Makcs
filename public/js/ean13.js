@@ -61,5 +61,6 @@ export function stickerHtml({ code, serial, name = '', size = '' }) {
   const nr = serial ? `#${String(serial).padStart(4, '0')}` : '';
   return `<div class="cd-label${name ? ' named' : ''}">` +
     (name ? `<span class="cd-name">${escHtml(name)}</span>` : '') +
-    `<span class="cd-top"><b>${escHtml(name ? size : 'Iron Tools')}</b><span>${nr}</span></span>${eanSvg(code)}</div>`;
+    // Met naam is er minder hoogte: kortere strepen, zodat de streepjescode net zo breed (en makkelijk te scannen) blijft.
+    `<span class="cd-top"><b>${escHtml(name ? size : 'Iron Tools')}</b><span>${nr}</span></span>${eanSvg(code, { height: name ? 36 : 50 })}</div>`;
 }

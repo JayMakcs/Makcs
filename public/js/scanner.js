@@ -9,13 +9,14 @@
 // - "Nieuw product (foto)": foto van een product zonder sticker → naam en maat lezen → is het nieuw, dan krijgt het de
 //   eerstvolgende vrije code en druk je meteen een A4 met 24 stickers af (irontools-stickers.html). Plakken, en bij de
 //   volgende scan tel je de voorraad.
-// Herkennen gebeurt met de ingebouwde BarcodeDetector van de browser (Android/Chrome); waar die ontbreekt
-// (bijv. iPhone) laden we ZXing (js/vendor/zxing.min.js, eigen server). Er gaat geen beeld naar de server, alleen de code.
+// Herkennen en controleren: zie barcode.js (BarcodeDetector van de browser, anders ZXing in een worker).
+// Er gaat geen beeld naar de server, alleen de code.
 import { setupPage, isPhone } from './layout.js';
 import { api } from './api.js';
 import { esc } from './werving.js';
 import { readLabel, warmUp } from './ocr.js';
 import { processShot, warmUpPhoto } from './productphoto.js';
+import { makeDetector, confirmer } from './barcode.js';
 import { eanSvg, isEan13 } from './ean13.js';
 
 await setupPage();
@@ -25,7 +26,8 @@ const $ = (id) => document.getElementById(id);
 /* ---------- camera en herkennen ---------- */
 const video = $('sc-video');
 let stream = null;
-let detect = null; // (bron) → Promise<string|null>
+let detect = null; // (video) → Promise<{ code, sure }|null>
+const confirm = confirmer(); // codes zonder controlecijfer pas na twee keer hetzelfde lezen
 let busy = false; // sheet open of verzoek bezig: niet scannen
 let lastCode = '';
 let lastAt = 0;
@@ -42,8 +44,8 @@ async function start() {
   }
   video.srcObject = stream;
   await video.play().catch(() => {});
-  setupTorch();
-  detect = await makeDetector();
+  setupCamera();
+  detect = await makeDetector().catch(() => null);
   if (!detect) return hint('Scannen lukt op deze telefoon niet. Typ de code hieronder in.', true);
   hint('Richt de camera op een streepjescode');
   loop();
@@ -67,62 +69,41 @@ function hint(text, bad = false) {
   $('sc-cam').classList.toggle('off', bad);
 }
 
-async function makeDetector() {
-  const formats = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code', 'data_matrix'];
-  if ('BarcodeDetector' in window) {
-    try {
-      const supported = await window.BarcodeDetector.getSupportedFormats();
-      const use = formats.filter((f) => supported.includes(f));
-      if (use.length) {
-        const bd = new window.BarcodeDetector({ formats: use });
-        return async (src) => (await bd.detect(src))[0]?.rawValue || null;
-      }
-    } catch { /* val terug op ZXing */ }
-  }
-  // ZXing van onze eigen server (geen externe scripts nodig).
-  if (!window.ZXing) {
-    await new Promise((ok, fail) => {
-      const s = Object.assign(document.createElement('script'), { src: '/js/vendor/zxing.min.js', onload: ok, onerror: fail });
-      document.head.append(s);
-    }).catch(() => null);
-  }
-  const Z = window.ZXing;
-  if (!Z) return null;
-  const hints = new Map([[Z.DecodeHintType.TRY_HARDER, true]]);
-  const reader = new Z.MultiFormatReader();
-  reader.setHints(hints);
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  return async (src) => {
-    // Alleen het midden van het beeld (het kader), verkleind: sneller en minder verkeerde treffers.
-    const w = src.videoWidth; const h = src.videoHeight;
-    if (!w || !h) return null;
-    const cw = Math.round(w * 0.8); const ch = Math.round(h * 0.5);
-    const scale = Math.min(1, 900 / cw);
-    canvas.width = Math.round(cw * scale); canvas.height = Math.round(ch * scale);
-    ctx.drawImage(src, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, canvas.width, canvas.height);
-    try {
-      const bitmap = new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(canvas)));
-      return reader.decodeWithState(bitmap).getText();
-    } catch { return null; } finally { reader.reset(); }
-  };
-}
-
 async function loop() {
   clearTimeout(timer);
   if (!stream) return;
   if (!busy && video.readyState >= 2) {
-    const code = await detect(video).catch(() => null);
+    const code = confirm(await detect(video).catch(() => null));
     // Dezelfde code vlak na het sluiten niet meteen opnieuw openen.
-    if (code && !busy && !(code === lastCode && Date.now() - lastAt < 2500)) found(code.trim());
+    if (code && !busy && !(code === lastCode && Date.now() - lastAt < 2500)) found(code);
   }
-  timer = setTimeout(loop, 180);
+  timer = setTimeout(loop, 120);
 }
 
-/* ---------- torch (lamp), als de telefoon dat ondersteunt ---------- */
-function setupTorch() {
+/* ---------- scherpstellen, zoom en lamp, als de telefoon dat ondersteunt ---------- */
+function setupCamera() {
   const track = stream?.getVideoTracks()[0];
   const caps = track?.getCapabilities?.() || {};
+  // Steeds opnieuw scherpstellen (een sticker van dichtbij, dan een doos verderop).
+  if (caps.focusMode?.includes('continuous')) track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+  // Zoom: kleine streepjescodes lezen zonder het toestel er zo dicht bij te houden dat het beeld wazig wordt.
+  const zb = $('sc-zoom');
+  const zmin = caps.zoom?.min || 1; const zhigh = Math.min(caps.zoom?.max || 1, 2.5);
+  zb.hidden = !(zhigh >= zmin * 1.5);
+  if (!zb.hidden) {
+    let on = false;
+    const label = () => { zb.textContent = on ? `${Math.round((zhigh / zmin) * 10) / 10}×` : '1×'; zb.setAttribute('aria-pressed', String(on)); }; // laat de huidige zoom zien
+    label();
+    zb.onclick = async () => {
+      on = !on;
+      await track.applyConstraints({ advanced: [{ zoom: on ? zhigh : zmin }] }).catch(() => { on = !on; });
+      label();
+    };
+  }
+  setupTorch(track, caps);
+}
+
+function setupTorch(track, caps) {
   const btn = $('sc-torch');
   btn.hidden = !caps.torch;
   btn.onclick = async () => {

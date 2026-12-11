@@ -2377,6 +2377,9 @@ body.sc-fit > main.sc-page { flex: 1 1 auto; min-height: 0; width: 100%; box-siz
 .hub .sc-torch { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .45); color: #fff; }
 .hub .sc-torch[hidden] { display: none; }
 .hub .sc-torch[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.hub .sc-zoom { position: absolute; z-index: 2; top: 12px; right: 64px; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .45); color: #fff; font: inherit; font-size: 15px; font-weight: 700; }
+.hub .sc-zoom[hidden] { display: none; }
+.hub .sc-torch[hidden] + .sc-zoom, .hub .sc-zoom:has(+ .sc-torch[hidden]) { right: 12px; }
 .hub .sc-manual { flex: none; display: flex; flex-direction: row; gap: 8px; }
 .hub .sc-manual input { flex: 1; min-width: 0; margin: 0; font: inherit; font-size: 16px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; }
 .hub .sc-manual .btn { border-radius: 12px; }
@@ -2505,7 +2508,7 @@ body.sc-fit > main.sc-page { padding-top: calc(10px + env(safe-area-inset-top));
 @media (max-width: 700px) { .hub .st-sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media print {
   .hub .cd-name { font-size: 9pt; }
-  .hub .cd-label.named .ean { height: 20mm; }
+  .hub .cd-label.named .ean { height: auto; width: 42mm; } /* strepen van 0,37 mm: ruim boven de EAN-norm, scant ook van wat verder weg */
   .hub #st-msg { display: none !important; }
 }
 /* Scanner: nieuw product vanaf een foto */
