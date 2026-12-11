@@ -71,9 +71,8 @@ let items = [];
 let refs = new Map(); // familyKey → vergelijkingen die voor de hele familie gelden
 const OWN = 'Eigen producten'; // map voor producten die met de hand zijn toegevoegd (zonder soort)
 const catOf = (i) => i.category || OWN;
-const famItems = (i) => (i.familyKey ? items.filter((x) => x.familyKey === i.familyKey) : []);
 const compsOf = (i) => [...(i.competitors || []), ...(refs.get(i.familyKey) || [])];
-const info = (i) => analyse(i, compsOf(i), famItems(i));
+const info = (i) => analyse(i, compsOf(i));
 const artNo = (n) => (/^\d{8}$/.test(n) ? `${n.slice(0, 2)} ${n.slice(2, 5)} ${n.slice(5)}` : n);
 const sortItems = (a, b) => (a.sort - b.sort) || a.name.localeCompare(b.name, 'nl');
 
@@ -115,7 +114,7 @@ function folderTile(href, title, sub, stats) {
 function stats(list) {
   const priced = list.filter((i) => i.ownPrice !== null).length;
   const fams = new Set(list.map((i) => i.familyKey).filter(Boolean));
-  const withRefs = list.filter((i) => compsOf(i).length).length;
+  const withRefs = list.filter((i) => info(i).rows.length).length;
   return `${priced} met verkoopprijs · ${withRefs === list.length ? 'alle' : withRefs} met vergelijking${fams.size ? '' : ''}`;
 }
 
@@ -156,10 +155,9 @@ function render() {
   const inF = inCat.filter((i) => i.family === (fam || fams[0])).sort(sortItems);
   const lines = [...new Set(inF.map((i) => i.line || ''))];
   const changes = inF.map((i) => ({ i, a: info(i) })).filter(({ i, a }) => a.advice !== null && a.advice !== i.ownPrice);
-  const famKeys = [...new Set(inF.map((i) => i.familyKey).filter(Boolean))];
-  const nRefs = famKeys.reduce((n, k) => n + (refs.get(k) || []).length, 0);
+  const nRefs = inF.filter((i) => info(i).rows.length).length;
   list.innerHTML = crumbs(cat, fam) +
-    `<div class="pz-fambar"><span class="pz-sub">${inF.length} ${inF.length === 1 ? 'artikel' : 'artikelen'}${nRefs ? ` · ${nRefs} vergelijkingen in deze map` : ''}</span>` +
+    `<div class="pz-fambar"><span class="pz-sub">${inF.length} ${inF.length === 1 ? 'artikel' : 'artikelen'}${` · ${nRefs ? nRefs : 'geen'} met vergelijking`}</span>` +
     (changes.length ? `<button type="button" class="btn small" id="pz-takeall" data-n="${changes.length}">Advies overnemen (${changes.length})</button>` : '') + '</div>' +
     lines.map((l) => `${lines.length > 1 || l ? `<h3 class="pz-line">${esc(l || 'Overig')}</h3>` : ''}${table(inF.filter((i) => (i.line || '') === l), false)}`).join('');
 }
@@ -175,7 +173,7 @@ function table(list, withPath) {
         (withPath && i.family ? `<small class="pz-path">${esc(catOf(i))} › ${esc(i.family)}</small>` : '') +
         (!withPath && i.size && i.name ? `<small class="pz-path">${esc(i.name)}</small>` : '') + pill(a.status) + '</span>' +
         `<span class="pz-c" data-l="Inkoop">${euro(i.purchase)}</span>` +
-        `<span class="pz-c" data-l="Marktprijs">${a.market.value !== null ? `${a.market.basis === 'scaled' ? '<span class="pz-approx" title="Geschat uit andere maten">≈</span>' : ''}${euro(a.market.value)}` : '<span class="pz-muted">—</span>'}</span>` +
+        `<span class="pz-c" data-l="Marktprijs">${a.market.value !== null ? euro(a.market.value) : '<span class="pz-muted">—</span>'}</span>` +
         `<span class="pz-c pz-own" data-l="Verkoopprijs">${a.own !== null ? euro(a.own) : '<span class="pz-muted">—</span>'}</span>` +
         `<span class="pz-c" data-l="Marge">${a.own !== null ? pct(a.ownMargin) : '<span class="pz-muted">—</span>'}</span></button>`;
     }).join('') + '</div>';
@@ -214,17 +212,13 @@ const tierLabel = { premium: 'A-merk' };
 function compRow(c, a) {
   const where = c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.company)}</a>` : esc(c.company);
   const what = [c.brand, c.title].filter(Boolean).join(' · ');
-  const sizeNote = c.kind === 'same' ? '<span class="pz-tag same">zelfde maat</span>'
-    : c.kind === 'scaled' ? `<span class="pz-tag">maat ${esc(c.size || c.sizeKey)}</span>`
-    : `<span class="pz-tag off">${c.size || c.sizeKey ? `maat ${esc(c.size || c.sizeKey)}, ` : ''}niet om te rekenen</span>`;
-  const m = c.est !== null ? marginAt(c.est, item) : null;
-  const ok = a.min && c.est !== null && c.est >= a.min.inc;
-  return `<li class="${c.kind === 'same' ? 'same' : ''}${c.counts ? '' : ' faded'}"><div class="pz-comp-main"><b class="pz-comp-name">${where}` +
+  const m = marginAt(c.price, item);
+  const ok = a.min && c.price >= a.min.inc;
+  return `<li class="same${c.counts ? '' : ' faded'}"><div class="pz-comp-main"><b class="pz-comp-name">${where}` +
     `${tierLabel[c.tier] ? ` <span class="pz-tag tier">${tierLabel[c.tier]}</span>` : ''}</b>` +
     (what ? `<span class="pz-comp-title">${esc(what)}</span>` : '') +
-    `<span class="pz-comp-when">${sizeNote}${c.pieces > 1 ? ` <span class="pz-tag">${c.pieces} stuks</span>` : ''} · ${esc(when(c.checkedAt))}</span></div>` +
+    `<span class="pz-comp-when">${c.size ? `<span class="pz-tag same">${esc(c.size)}</span> · ` : ''}${tierLabel[c.tier] ? 'telt niet mee voor de marktprijs · ' : ''}${esc(when(c.checkedAt))}</span></div>` +
     `<div class="pz-comp-price"><b>${euro(c.price)}</b>` +
-    (c.kind === 'scaled' || (c.pieces > 1 && c.est !== null) ? `<span class="pz-est">≈ ${euro(c.est)} voor deze maat</span>` : '') +
     (m !== null ? `<span class="pz-m ${ok ? 'ok' : 'bad'}">${pct(m)} marge</span>` : '') + '</div>' +
     '<div class="pz-comp-acts">' +
       (c.url ? `<button type="button" class="btn small" data-act="refresh" data-id="${c.id}" title="Prijs opnieuw ophalen" aria-label="Prijs van ${esc(c.company)} opnieuw ophalen">↻</button>` : '') +
@@ -236,10 +230,8 @@ function compRow(c, a) {
 function renderCard(note = '', keep = {}) {
   const i = item;
   const a = info(i);
-  const all = compsOf(i);
+  const all = a.rows;
   const ec = editComp ? all.find((c) => c.id === editComp) : null;
-  const same = a.rows.filter((r) => r.kind === 'same');
-  const other = a.rows.filter((r) => r.kind !== 'same');
   const mk = a.market;
   const specs = i.specs || [];
   const famLabel = i.family ? `${catOf(i)} › ${i.family}` : '';
@@ -249,9 +241,9 @@ function renderCard(note = '', keep = {}) {
     (keep.error && !keep.inForm ? `<p class="msg bad" role="alert">${esc(keep.error)}</p>` : '') +
     '<div class="pz-tiles">' +
       `<div class="pz-tile main"><span>Verkoopprijs</span><b>${a.own !== null ? euro(a.own) : '—'}</b><small>${a.own !== null ? `${pct(a.ownMargin)} marge · ${euro(Math.round(a.own / (1 + i.vat / 100)))} excl. btw` : 'nog niet ingesteld'}</small>${pill(a.status)}</div>` +
-      `<div class="pz-tile"><span>Marktprijs</span><b>${mk.value !== null ? `${mk.basis === 'scaled' ? '≈ ' : ''}${euro(mk.value)}` : '—'}</b><small>${mk.value !== null
-        ? `midden van ${mk.n} ${mk.n === 1 ? 'vergelijking' : 'vergelijkingen'}${mk.basis === 'scaled' ? ', geschat uit andere maten' : ' met dezelfde maat'}`
-        : 'nog geen vergelijking'}</small></div>` +
+      `<div class="pz-tile"><span>Marktprijs</span><b>${mk.value !== null ? euro(mk.value) : '—'}</b><small>${mk.value !== null
+        ? `midden van ${mk.n} ${mk.n === 1 ? 'prijs' : 'prijzen'} voor exact dit product`
+        : all.length ? 'alleen A-merken gevonden' : 'nog geen vergelijking'}</small></div>` +
       `<div class="pz-tile advice"><span>Advies</span><b>${a.advice !== null ? euro(a.advice) : '—'}</b><small>${a.advice !== null ? `${pct(a.adviceMargin)} marge. ` : ''}${esc(a.adviceWhy)}</small>` +
         (a.advice !== null && a.advice !== a.own ? '<button type="button" class="btn small" data-act="use-advice">Als verkoopprijs instellen</button>' : '') + '</div>' +
     '</div>' +
@@ -264,9 +256,8 @@ function renderCard(note = '', keep = {}) {
     '</dl>' +
     `<h3>Vergelijking${all.length ? ` (${all.length})` : ''}</h3>` +
     (all.length
-      ? (same.length ? `<ul class="pz-comps">${same.map((c) => compRow(c, a)).join('')}</ul>` : '<p class="pz-muted pz-none">Nog geen vergelijking met precies deze maat.</p>') +
-        (other.length ? `<details class="pz-more"${same.length ? '' : ' open'}><summary>Andere maten in deze familie (${other.length})</summary><ul class="pz-comps">${other.map((c) => compRow(c, a)).join('')}</ul></details>` : '')
-      : '<p class="pz-muted pz-none">Nog geen prijzen van andere bedrijven.</p>') +
+      ? `<p class="pz-muted pz-none">Hetzelfde product${i.size ? ` in ${esc(i.size)}` : ''} bij andere bedrijven, goedkoopste eerst.</p><ul class="pz-comps">${all.map((c) => compRow(c, a)).join('')}</ul>`
+      : `<p class="pz-muted pz-none">Nog geen prijs gevonden van exact dit product${i.size ? ` in ${esc(i.size)}` : ''}.</p>`) +
     compForm(i, ec, keep) +
     '<div class="vr-card-acts pz-foot">' +
       (all.some((c) => c.url) ? '<button type="button" class="btn" data-act="refresh-all">Prijzen verversen</button>' : '') +
@@ -278,8 +269,6 @@ function renderCard(note = '', keep = {}) {
 }
 
 function compForm(i, ec, keep) {
-  const fam = Boolean(i.familyKey);
-  const sameSize = keep.same ?? (ec ? ec.sizeKey === i.sizeKey : true);
   return `<details class="pz-addbox"${ec || keep.inForm ? ' open' : ''}><summary>${ec ? `Vergelijking ${esc(ec.company)} wijzigen` : 'Vergelijking toevoegen'}</summary>` +
     '<form class="pz-compform vr-form" id="pz-compform" novalidate>' +
       `<label><span>Link naar het product <span class="vr-opt">(optioneel, dan wordt de prijs opgehaald)</span></span><div class="pz-urlrow">` +
@@ -289,9 +278,8 @@ function compForm(i, ec, keep) {
         `<label>Bedrijf<input id="pf-company" type="text" maxlength="80" autocomplete="off" placeholder="Bijv. Toolstation" value="${esc(keep.company ?? ec?.company ?? '')}"></label>` +
         `<label><span>Prijs <span class="vr-opt">incl. btw</span></span><input id="pf-price" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${esc(keep.price ?? moneyInput(ec?.price))}"></label>` +
         `<label><span>Merk en product <span class="vr-opt">(optioneel)</span></span><input id="pf-title" type="text" maxlength="200" autocomplete="off" value="${esc(keep.title ?? [ec?.brand, ec?.title].filter(Boolean).join(' · '))}"></label>` +
-        (fam ? `<label><span>Maat</span><input id="pf-size" type="text" maxlength="60" autocomplete="off" placeholder="Bijv. 250 mm, 10x11" value="${esc(keep.size ?? (sameSize ? i.size : ec?.size || ''))}"${sameSize ? ' disabled' : ''}></label>` : '') +
       '</div>' +
-      (fam ? `<label class="vr-radio pz-check"><input type="checkbox" id="pf-same"${sameSize ? ' checked' : ''}><span>Zelfde maat als dit product${i.size ? ` (${esc(i.size)})` : ''}. De vergelijking telt ook mee voor de andere maten in deze familie.</span></label>` : '') +
+      `<p class="pz-hint">${String(i.sizeKey).startsWith('set:') ? 'Alleen een set met precies dezelfde inhoud.' : `Alleen exact hetzelfde product${i.size ? ` in ${esc(i.size)}` : ''}, los verkocht (geen set of meerpak).`}${i.familyKey ? ' De prijs telt ook voor de andere uitvoeringen met deze maat.' : ''}</p>` +
       `<p class="pz-fetchnote" id="pf-note" role="status">${esc(keep.fetchNote || '')}</p>` +
       `<p class="msg bad" id="pf-err" role="alert">${esc(keep.inForm ? keep.error || '' : '')}</p>` +
       `<div class="vr-card-acts">${ec ? '<button type="button" class="btn" data-act="comp-cancel">Annuleren</button>' : ''}<button type="submit" class="btn primary">${ec ? 'Opslaan' : 'Toevoegen'}</button></div>` +
@@ -355,15 +343,6 @@ async function saveItem() {
 }
 
 /* ---------- vergelijkingen ---------- */
-const sizeKeyOf = (s) => {
-  const t = String(s || '').toLowerCase().replace(',', '.');
-  const pair = t.match(/(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)/);
-  if (pair) { const [x, y] = [Number(pair[1]), Number(pair[2])].sort((p, q) => p - q); return `${x}x${y}`; }
-  const set = t.match(/(\d+)\s*-?\s*(delig|dlg|pcs|stuks?)/);
-  if (set) return `set:${set[1]}`;
-  const n = t.match(/(\d+(?:\.\d+)?)/);
-  return n ? String(Number(n[1])) : '';
-};
 async function fetchFromUrl() {
   const url = $('pf-url').value.trim();
   $('pf-err').textContent = '';
@@ -392,13 +371,10 @@ async function saveComp() {
   if (!company) return err('Vul de naam van het bedrijf in.', 'pf-company');
   if (price === null || price === 0) return err('Vul de prijs in als bedrag, bijv. 24,95.', 'pf-price');
   const fam = Boolean(item.familyKey);
-  const same = fam ? $('pf-same').checked : true;
-  const size = fam ? (same ? item.size : $('pf-size').value.trim()) : '';
-  if (fam && !same && !size) return err('Vul de maat van het vergeleken product in.', 'pf-size');
   const ec = editComp ? compsOf(item).find((c) => c.id === editComp) : null;
   const body = {
-    action: 'comp-save', company, price, url, title: $('pf-title').value.trim(), brand: '', pieces: ec?.pieces || 1, tier: ec?.tier || '',
-    size, sizeKey: fam ? (same ? item.sizeKey : sizeKeyOf(size)) : '',
+    action: 'comp-save', company, price, url, title: $('pf-title').value.trim(), brand: '', pieces: 1, tier: ec?.tier || '',
+    size: fam ? item.size : '', sizeKey: fam ? item.sizeKey : '',
   };
   if (ec) { body.id = ec.id; if (ec.brand && body.title.startsWith(`${ec.brand} · `)) { body.brand = ec.brand; body.title = body.title.slice(ec.brand.length + 3); } }
   if (fam && (!ec || ec.familyKey)) body.familyKey = item.familyKey; else body.itemId = item.id;
@@ -506,11 +482,6 @@ dlg.addEventListener('click', async (e) => {
 dlg.addEventListener('input', (e) => { if (e.target.id?.startsWith('pi-')) preview(); });
 dlg.addEventListener('change', (e) => {
   if (e.target.id?.startsWith('pi-')) preview();
-  if (e.target.id === 'pf-same') {
-    $('pf-size').disabled = e.target.checked;
-    $('pf-size').value = e.target.checked ? item.size : '';
-    if (!e.target.checked) $('pf-size').focus();
-  }
 });
 dlg.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.id === 'pf-url') { e.preventDefault(); fetchFromUrl(); }

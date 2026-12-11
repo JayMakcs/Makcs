@@ -75,72 +75,45 @@ const median = (xs) => {
   return a.length % 2 ? a[m] : Math.round((a[m - 1] + a[m]) / 2);
 };
 
-// Maat als getal met soort: "250" → ['', 250], "ml:500" → ['ml', 500]; "8x10", "set:12" → null (alleen precies gelijk telt).
-const numKey = (k) => { const m = String(k || '').match(/^(?:(ml|kg|no):)?(\d+(?:\.\d+)?)$/); return m ? [m[1] || '', Number(m[2])] : null; };
-// Geen eigen artikel met precies die maat: dan de dichtstbijzijnde eigen maat, als die hooguit 15% verschilt (bijv. 160 mm ≈ 150 mm).
-function nearest(key, family) {
-  const k = numKey(key);
-  if (!k) return [];
-  let best = [];
-  let bestD = Infinity;
-  for (const f of family) {
-    const n = numKey(f.sizeKey);
-    if (!n || n[0] !== k[0] || !(f.purchase > 0)) continue;
-    const d = Math.abs(n[1] - k[1]) / k[1];
-    if (d > 0.15) continue;
-    if (d < bestD - 1e-9) { bestD = d; best = [f]; } else if (Math.abs(d - bestD) < 1e-9) best.push(f);
-  }
-  return best;
+// Hoort deze vergelijking bij dit product? Alleen een exact gelijk product telt:
+//   een vergelijking die alleen bij dit product hoort, of een uit dezelfde familie met precies dezelfde maat;
+//   een set alleen tegen een set met dezelfde inhoud (dat zit in de maat, bijv. "set:8:6-19"), en een los artikel nooit tegen een set of meerpak.
+// Andere maten worden niet omgerekend en niet getoond.
+export function matches(item, c) {
+  if (c.itemId === item.id) return true;
+  if (!c.familyKey || c.familyKey !== item.familyKey || (c.sizeKey || '') !== (item.sizeKey || '')) return false;
+  return String(item.sizeKey).startsWith('set:') || !(c.pieces > 1);
 }
 
-// Elke vergelijking omrekenen naar een prijs voor dít product:
-//   zelfde maat (of een vergelijking die alleen bij dit product hoort) → de prijs zelf (per stuk);
-//   andere maat → omgerekend met onze eigen inkoopverhouding tussen die maat en deze maat (zelfde familie, bij voorkeur dezelfde uitvoering).
-// Premium merken tellen niet mee voor de marktprijs (wel zichtbaar).
-export function compare(item, comps = [], family = []) {
-  const isSet = String(item.sizeKey || '').startsWith('set:');
-  return comps.map((c) => {
-    const each = !isSet && c.pieces > 1 ? Math.round(c.price / c.pieces) : c.price;
-    let est = null;
-    let kind = '';
-    if (c.itemId === item.id || (c.sizeKey && c.sizeKey === item.sizeKey) || (!c.sizeKey && !item.sizeKey)) { est = each; kind = 'same'; }
-    else if (c.sizeKey && item.purchase > 0) {
-      let anchors = family.filter((f) => f.sizeKey === c.sizeKey && f.purchase > 0);
-      if (!anchors.length) anchors = nearest(c.sizeKey, family);
-      const a = anchors.find((f) => f.line === item.line) || anchors[0];
-      const ratio = a ? item.purchase / a.purchase : null;
-      if (ratio && ratio >= 0.2 && ratio <= 5) { est = Math.round(each * ratio); kind = 'scaled'; }
-    }
-    return { ...c, each, est, kind, counts: est !== null && c.tier !== 'premium' };
-  }).sort((a, b) => (a.kind === 'same' ? 0 : a.kind ? 1 : 2) - (b.kind === 'same' ? 0 : b.kind ? 1 : 2) || (a.est ?? a.price) - (b.est ?? b.price));
+// De vergelijkingen die bij dit product horen, goedkoopste eerst. A-merken zie je wel, maar ze tellen niet mee voor de marktprijs.
+export function compare(item, comps = []) {
+  return comps.filter((c) => matches(item, c))
+    .map((c) => ({ ...c, counts: c.tier !== 'premium' }))
+    .sort((a, b) => a.price - b.price);
 }
 
-// Marktprijs voor dit product: het midden van de vergelijkingen met dezelfde maat; zijn die er niet, dan van de omgerekende.
+// Marktprijs: het midden van de prijzen van exact hetzelfde product bij andere bedrijven.
 export function market(rows) {
-  const same = rows.filter((r) => r.counts && r.kind === 'same').map((r) => r.est);
-  const scaled = rows.filter((r) => r.counts && r.kind === 'scaled').map((r) => r.est);
-  if (same.length) return { value: median(same), basis: 'same', n: same.length, low: Math.min(...same) };
-  if (scaled.length) return { value: median(scaled), basis: 'scaled', n: scaled.length, low: Math.min(...scaled) };
-  return { value: null, basis: '', n: 0, low: null };
+  const xs = rows.filter((r) => r.counts).map((r) => r.price);
+  return xs.length ? { value: median(xs), n: xs.length, low: Math.min(...xs) } : { value: null, n: 0, low: null };
 }
 
 // Alles wat de Prijstool over één product laat zien: minimum, vergelijkingen, marktprijs, advies en de status van je eigen prijs.
-export function analyse(item, comps = [], family = []) {
+export function analyse(item, comps = []) {
   const min = minimum(item);
-  const rows = compare(item, comps, family);
+  const rows = compare(item, comps);
   const mk = market(rows);
-  const used = rows.filter((r) => r.est !== null);
-  const low = used.length ? Math.min(...used.map((r) => r.est)) : null;
-  const high = used.length ? Math.max(...used.map((r) => r.est)) : null;
+  const low = rows.length ? rows[0].price : null;
+  const high = rows.length ? rows[rows.length - 1].price : null;
   let advice = null;
   let adviceWhy = '';
   if (min) {
-    if (mk.value === null) { advice = null; adviceWhy = 'Nog geen vergelijking: voeg prijzen van andere bedrijven toe voor een advies.'; }
+    if (mk.value === null) { advice = null; adviceWhy = 'Nog geen vergelijking met exact dit product: voeg een prijs van een ander bedrijf toe voor een advies.'; }
     else {
       const target = roundPrice(mk.value * (1 - UNDER_MARKET), item.rounding, 'down');
       advice = Math.max(min.inc, target);
       adviceWhy = advice > target ? 'De markt zit onder je minimum: dit is je minimumprijs.'
-        : `${Math.round(UNDER_MARKET * 100)}% onder de marktprijs${mk.basis === 'scaled' ? ' (geschat uit andere maten)' : ''}.`;
+        : `${Math.round(UNDER_MARKET * 100)}% onder de marktprijs.`;
     }
   }
   const own = item.ownPrice ?? null;
