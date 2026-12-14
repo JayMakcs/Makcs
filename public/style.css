@@ -2686,3 +2686,98 @@ body.sc-fit > main.sc-page { padding-top: calc(10px + env(safe-area-inset-top));
 .hub .pz-addbox { border: 1px dashed var(--border); border-radius: 12px; padding: 8px 14px; }
 .hub .pz-addbox[open] { padding-bottom: 14px; }
 .hub .pz-addbox .pz-compform { border: 0; padding: 8px 0 0; }
+
+/* ---------- Kanalen → WhatsApp (zonder koppeling) ---------- */
+.hub.wa-page { max-width: 1200px; }
+.hub .wa-wrap { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); height: max(520px, calc(100dvh - 210px)); border: 1px solid var(--border); border-radius: 16px; background: var(--card); overflow: hidden; }
+.hub .wa-side { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--border); }
+.hub .wa-sidebar { display: flex; gap: 8px; padding: 12px 12px 8px; }
+.hub .wa-sidebar input { flex: 1; min-width: 0; margin: 0; }
+.hub .wa-sidebar .btn { flex: none; white-space: nowrap; }
+.hub .wa-filter { margin: 0 12px 10px; align-self: flex-start; }
+.hub .wa-filter button { padding: 5px 12px; font-size: 13px; }
+.hub .wa-list { flex: 1; min-height: 0; overflow-y: auto; border-top: 1px solid var(--border); }
+.hub .wa-pad { margin: 0; padding: 16px; border: 0; }
+.hub .wa-item { display: flex; gap: 10px; align-items: center; padding: 11px 12px; border-bottom: 1px solid var(--border); color: var(--text); text-decoration: none; }
+.hub .wa-item:hover { background: var(--bg); }
+.hub .wa-item.active { background: var(--accent-soft); }
+.hub .wa-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.hub .wa-av { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 17px; }
+.hub .wa-itext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hub .wa-irow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.hub .wa-irow b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.hub .wa-irow small { flex: none; color: var(--muted); font-size: 12px; }
+.hub .wa-prev { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 13.5px; }
+.hub .wa-item.waiting .wa-prev { color: var(--text); font-weight: 600; }
+.hub .wa-dot, .hub .wa-done { flex: none; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+.hub .wa-dot { background: var(--accent); color: var(--on-accent); }
+.hub .wa-done { background: var(--neutral-bg); color: var(--muted); }
+
+.hub .wa-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
+.hub .wa-empty { margin: auto; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; color: var(--muted); }
+.hub .wa-empty p { margin: 0; }
+.hub .wa-bigicon { width: 56px; height: 48px; border-radius: 16px 16px 16px 4px; background: var(--accent-soft); border: 2px solid var(--accent); opacity: .7; }
+.hub .wa-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--card); }
+.hub .wa-back { display: none; }
+.hub .wa-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.hub .wa-who b { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hub .wa-who small { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.hub .wa-who a { color: var(--accent); }
+.hub .wa-hacts { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.hub .wa-hacts .btn { text-decoration: none; }
+
+.hub .wa-thread { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.hub .wa-note { margin: 0; font-size: 13.5px; color: var(--muted); }
+.hub .wa-thread > .wa-note { margin: auto; max-width: 360px; text-align: center; }
+.hub .wa-day { margin: 8px 0 2px; text-align: center; }
+.hub .wa-day span { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); color: var(--muted); font-size: 12px; font-weight: 600; }
+.hub .wa-msg { display: flex; }
+.hub .wa-msg.out { justify-content: flex-end; }
+.hub .wa-bubble { max-width: min(78%, 560px); padding: 8px 12px 6px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); }
+.hub .wa-msg.in .wa-bubble { border-bottom-left-radius: 4px; }
+.hub .wa-msg.out .wa-bubble { border-bottom-right-radius: 4px; background: var(--accent-soft); border-color: transparent; }
+.hub .wa-bubble p { margin: 0; font-size: 14.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.hub .wa-meta { display: block; margin-top: 3px; text-align: right; color: var(--muted); font-size: 11.5px; }
+.hub .wa-del { border: 0; background: none; padding: 0 2px; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; }
+.hub .wa-meta .wa-del[data-act=msg-del] { text-decoration: none; font-size: 14px; opacity: .55; }
+.hub .wa-meta .wa-del:hover, .hub .wa-meta .wa-del:focus-visible { opacity: 1; color: var(--error); }
+.hub .wa-del.yes { color: var(--error); font-weight: 700; }
+
+.hub .wa-compose { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px 12px; border-top: 1px solid var(--border); background: var(--card); }
+.hub .wa-compose.incoming { background: var(--notice-bg); }
+.hub .wa-crow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.hub .wa-mode button { padding: 5px 12px; font-size: 13px; }
+.hub .wa-crow select { width: auto; max-width: 260px; margin: 0; padding: 6px 10px; font-size: 14px; }
+.hub .wa-at { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.hub .wa-at input { width: auto; margin: 0; padding: 5px 8px; font-size: 14px; }
+.hub .wa-compose textarea { min-height: 44px; max-height: 220px; margin: 0; resize: none; }
+.hub .wa-compose .msg { margin: 0; }
+.hub .wa-compose .msg:empty { display: none; }
+.hub .wa-cacts { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+
+.wa-dlg .wa-found { display: flex; flex-direction: column; gap: 6px; }
+.wa-dlg .wa-found:empty { display: none; }
+.wa-dlg .wa-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.wa-dlg .wa-pick:hover, .wa-dlg .wa-pick:focus-visible { border-color: var(--accent); background: var(--bg); }
+.wa-dlg .wa-pick small { color: var(--muted); font-size: 12.5px; }
+.wa-dlg .wa-linked { margin: 0; font-size: 13.5px; color: var(--ok); }
+.wa-dlg .wa-linked:empty, .wa-dlg .msg.bad:empty { display: none; }
+.wa-dlg .wa-del { border: 0; background: none; padding: 0 2px; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; }
+.wa-dlg .wa-note { margin: 0; font-size: 13.5px; color: var(--muted); }
+.wa-dlg .wa-tpls { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 40vh; overflow-y: auto; }
+.wa-dlg .wa-tpls li { display: flex; gap: 10px; justify-content: space-between; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; }
+.wa-dlg .wa-tpls li div { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.wa-dlg .wa-tpls li span { font-size: 13.5px; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
+.wa-dlg .wa-tacts { flex: none; display: flex; gap: 6px; }
+.wa-dlg .wa-tplform { display: flex; flex-direction: column; gap: 10px; }
+.wa-dlg .wa-tplform .msg { margin: 0; }
+
+@media (max-width: 760px) {
+  .hub .wa-wrap { grid-template-columns: minmax(0, 1fr); height: calc(100dvh - 170px); min-height: 440px; }
+  .hub .wa-side { border-right: 0; }
+  .hub .wa-wrap.has-chat .wa-side, .hub .wa-wrap:not(.has-chat) .wa-main { display: none; }
+  .hub .wa-back { display: grid; place-items: center; font-size: 26px; }
+  .hub .wa-head { flex-wrap: wrap; }
+  .hub .wa-hacts { width: 100%; justify-content: flex-start; }
+  .hub .wa-bubble { max-width: 88%; }
+}

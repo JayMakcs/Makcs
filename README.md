@@ -24,7 +24,7 @@ Het menu bovenaan (tabbladen met ▾ klappen uit met keuzes):
 | Klantportaal | | ✓ | | ✓ | | |
 | Gebruikers | uitnodigen en verwijderen | ✓ | | | | |
 
-Wachtwoord wijzigen staat niet in het menu maar als tegel op Start (voor iedereen). Nog lege pagina's: Verkoop → Plaatsingen, Planning, en Kanalen → WhatsApp.
+Wachtwoord wijzigen staat niet in het menu maar als tegel op Start (voor iedereen). Nog lege pagina's: Verkoop → Plaatsingen en Planning.
 
 Open je een pagina die niet bij je rol hoort, dan word je teruggestuurd naar Start. Let op: de vaste tekst van een pagina staat gewoon in het HTML-bestand. Alles wat geheim moet blijven (klantgegevens e.d.) komt daarom altijd via de server (`lib/api/`), die met `requireRole` uit `lib/guard.js` de rol controleert.
 
@@ -69,6 +69,13 @@ Open je een pagina die niet bij je rol hoort, dan word je teruggestuurd naar Sta
 15. **Calendly** (`public/planning-calendly.html`, `public/js/calendly.js`, server `lib/api/calendly.js` + `lib/calendly.js`): weekoverzicht (ma t/m zo met tijdlijn; op een telefoon als lijst per dag) van alle via Calendly geboekte afspraken, met wie het heeft geboekt, de locatie of videolink, bij wie (collega op naam of e-mailadres) en een link naar de kandidaat.
     - **Koppelen** (alleen beheerders, op deze pagina): in Calendly → Integrations → API & Webhooks een *Personal access token* maken en hier plakken. De sleutel staat in `app_settings` (key `calendly`) en gaat nooit naar de browser. Is de sleutel van een beheerder van de Calendly-organisatie, dan komen de afspraken van het hele team binnen; anders alleen die van die persoon (dat staat dan op de pagina).
     - **Ophalen**: Calendly-webhooks zijn alleen voor betaalde abonnementen, dus de app haalt zelf op bij het openen van de agenda of deze pagina als het langer dan 5 minuten geleden is (of met *Vernieuwen*): 14 dagen terug tot 120 dagen vooruit. Nieuwe afspraken komen erbij, verzette worden bijgewerkt, geannuleerde verdwijnen. Ze staan in de tabel `agenda` met `source = 'calendly'` en het Calendly-id in `external_id` (geen dubbelingen).
+16. **WhatsApp** (`public/kanalen-whatsapp.html`, `public/js/whatsapp.js`, server `lib/api/whatsapp.js`, tabellen `wa_chats`, `wa_messages`, `wa_templates`; beheerders en medewerkers): gesprekken met kandidaten en contactpersonen, **zonder koppeling met WhatsApp** (gratis, geen WhatsApp Business-API).
+   - **Gesprekken**: links de lijst (zoeken op naam of nummer; filter Open / Afgehandeld / Alle; "Antwoord" als het laatste bericht van de ander komt), rechts het gesprek met berichten per dag. Op een telefoon zie je de lijst of het gesprek.
+   - **Nieuw gesprek**: zoek een kandidaat of contactpersoon (uit Werving, alleen met een telefoonnummer) of vul zelf naam en nummer in. Nummers worden internationaal opgeslagen (06… → +31 6…); per nummer is er één gesprek.
+   - **Versturen via WhatsApp** bewaart je bericht en opent WhatsApp (wa.me) met de tekst al klaar; je drukt daar zelf op verzenden. **Alleen bewaren** zet een bericht erbij zonder WhatsApp te openen.
+   - **Ontvangen**: een antwoord zet je er met de hand bij (plakken), met datum en tijd. Een gesprek met een nieuw ontvangen bericht gaat vanzelf weer op Open.
+   - **Snelle teksten**: teksten die je vaak stuurt, met {voornaam}, {naam} en {ik}.
+   - Gesprek op **Afgehandeld** zetten, wijzigen, koppelen aan een kandidaat/contactpersoon of verwijderen (met bevestiging).
 
 ## Gebruikers
 

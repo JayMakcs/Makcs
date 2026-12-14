@@ -27,6 +27,7 @@ import * as r_social from '../lib/api/social.js';
 import * as r_social_posts from '../lib/api/social-posts.js';
 import * as r_users from '../lib/api/users.js';
 import * as r_zoom from '../lib/api/zoom.js';
+import * as r_whatsapp from '../lib/api/whatsapp.js';
 import { json } from '../lib/http.js';
 
 const ROUTES = {
@@ -56,6 +57,7 @@ const ROUTES = {
   'social-posts': r_social_posts,
   'users': r_users,
   'zoom': r_zoom,
+  'whatsapp': r_whatsapp,
 };
 
 function dispatch(method) {

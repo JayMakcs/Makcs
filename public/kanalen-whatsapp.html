@@ -14,15 +14,30 @@
 <body class="app" hidden>
   <header class="topbar" id="topbar"></header>
 
-  <main class="page">
-    <section class="card wide">
-      <p class="crumb">Kanalen</p>
-      <h1>WhatsApp</h1>
-      <p class="sub">Hier komen de WhatsApp-gesprekken.</p>
-      <p class="placeholder">Nog leeg. Vertel wat hier moet komen, dan bouw ik het.</p>
-    </section>
+  <main class="page hub wa-page" id="main">
+    <div class="titlebar"><h1>WhatsApp</h1><button type="button" class="btn small" id="wa-tpls">Snelle teksten</button></div>
+    <p class="vr-hint">Nog niet gekoppeld aan WhatsApp. Ontvangen berichten zet je er zelf bij. Versturen bewaart je bericht hier en opent WhatsApp met de tekst klaar.</p>
+
+    <div class="wa-wrap" id="wa-wrap">
+      <aside class="wa-side" aria-label="Gesprekken">
+        <div class="wa-sidebar">
+          <input id="wa-q" type="search" placeholder="Zoek op naam of nummer" aria-label="Zoek in gesprekken" autocomplete="off" />
+          <button type="button" class="btn primary" id="wa-new">+ Nieuw</button>
+        </div>
+        <div class="wa-filter rpseg" role="group" aria-label="Welke gesprekken">
+          <button type="button" data-f="open" aria-pressed="true">Open</button>
+          <button type="button" data-f="afgehandeld" aria-pressed="false">Afgehandeld</button>
+          <button type="button" data-f="alle" aria-pressed="false">Alle</button>
+        </div>
+        <div class="wa-list" id="wa-list" aria-live="polite"><p class="placeholder">Laden…</p></div>
+      </aside>
+
+      <section class="wa-main" id="wa-main" aria-label="Gesprek"></section>
+    </div>
+
+    <dialog class="ag-dialog vr-dlg wa-dlg" id="wa-dlg" aria-label="WhatsApp"></dialog>
   </main>
 
-  <script type="module" src="js/area.js"></script>
+  <script type="module" src="js/whatsapp.js"></script>
 </body>
 </html>
