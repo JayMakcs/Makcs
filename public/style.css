@@ -2781,3 +2781,24 @@ body.sc-fit > main.sc-page { padding-top: calc(10px + env(safe-area-inset-top));
   .hub .wa-hacts { width: 100%; justify-content: flex-start; }
   .hub .wa-bubble { max-width: 88%; }
 }
+
+/* WhatsApp met koppeling en bot */
+.hub .wa-tbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+.hub .wa-dot.wa-human { background: var(--error); }
+.hub .wa-hacts .wa-boton { border-color: var(--accent); color: var(--accent); }
+.hub .wa-alert { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: var(--notice-bg); border-bottom: 1px solid var(--border); }
+.hub .wa-alert p { margin: 0; font-size: 14px; }
+.hub .wa-alert span { display: flex; gap: 6px; flex-wrap: wrap; }
+.hub .wa-botnote { margin: 0; padding: 6px 14px; font-size: 12.5px; color: var(--muted); background: var(--card); border-bottom: 1px solid var(--border); }
+.hub .wa-msg.bot .wa-bubble { border: 1px dashed var(--accent); }
+.hub .wa-msg.failed .wa-bubble { border: 1px solid var(--error); }
+.hub .wa-msg.failed .wa-meta { color: var(--error); }
+.hub .wa-compose .wa-note { margin: 0; }
+.wa-dlg .wa-setup h3 { margin: 6px 0 0; font-size: 15px; }
+.wa-dlg .wa-setup .msg.bad:empty { display: none; }
+.wa-dlg .wa-copy { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.wa-dlg .wa-copy span { min-width: 92px; color: var(--muted); font-weight: 600; }
+.wa-dlg .wa-copy code { flex: 1; min-width: 0; padding: 6px 8px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); overflow-wrap: anywhere; font-size: 12.5px; }
+.wa-dlg .vr-form label.wa-check { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; font-weight: 600; }
+.wa-dlg .vr-form .wa-check input { width: auto; margin: 0; }
+.wa-dlg .wa-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
