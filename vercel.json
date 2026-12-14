@@ -23,6 +23,15 @@
       ]
     },
     {
+      "source": "/connecties-sellbird.html",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; frame-src http://127.0.0.1:* http://localhost:*; script-src 'self' 'wasm-unsafe-eval'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+        }
+      ]
+    },
+    {
       "source": "/irontools-scanner.html",
       "headers": [
         {

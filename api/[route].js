@@ -29,6 +29,7 @@ import * as r_users from '../lib/api/users.js';
 import * as r_zoom from '../lib/api/zoom.js';
 import * as r_whatsapp from '../lib/api/whatsapp.js';
 import * as r_wa_webhook from '../lib/api/wa-webhook.js';
+import * as r_sellbird from '../lib/api/sellbird.js';
 import { json } from '../lib/http.js';
 
 const ROUTES = {
@@ -60,6 +61,7 @@ const ROUTES = {
   'zoom': r_zoom,
   'whatsapp': r_whatsapp,
   'wa-webhook': r_wa_webhook,
+  'sellbird': r_sellbird,
 };
 
 function dispatch(method) {

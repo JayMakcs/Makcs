@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1d2029" media="(prefers-color-scheme: dark)" />
+  <link rel="apple-touch-icon" href="/img/app/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="/img/logo.png" />
+  <title>Sellbird</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app" hidden>
+  <header class="topbar" id="topbar"></header>
+
+  <main class="page hub sb-page" id="main">
+    <div class="titlebar"><h1>Sellbird</h1><span class="sb-btns"><button type="button" class="btn small" id="sb-setup">Instellen</button><a class="btn small" id="sb-tab" href="http://127.0.0.1:5555/" target="_blank" rel="noopener noreferrer">In eigen tabblad</a></span></div>
+    <p class="vr-hint" id="sb-hint">Sellbird draait op je eigen computer. Zie je hieronder niets? Start het met <code>sellbird dashboard</code> of kies Instellen.</p>
+    <div class="sb-frame-wrap" id="sb-wrap"><iframe id="sb-frame" class="sb-frame" title="Sellbird" src="about:blank" allow="local-network-access; clipboard-write"></iframe></div>
+    <dialog class="ag-dialog vr-dlg sb-dlg" id="sb-dlg" aria-label="Sellbird instellen"></dialog>
+  </main>
+
+  <script type="module" src="js/sellbird.js"></script>
+</body>
+</html>

@@ -50,6 +50,7 @@ export const PAGES = [
   { path: '/rapportage.html', title: 'Rapportage', roles: ADMIN, text: 'Cijfers en overzichten' },
   { path: '/controle.html', title: 'Controle', roles: ADMIN, text: 'Controles en signaleringen' },
   { path: '/connecties-plaud.html', title: 'Plaud', roles: ADMIN, text: 'De Plaud-recorders van Casper en JayJay' },
+  { path: '/connecties-sellbird.html', title: 'Sellbird', roles: ADMIN, text: 'Nieuwe klanten zoeken en mailen met Sellbird' },
   { path: '/connecties-callendar.html', title: 'Callendar', roles: ADMIN, text: 'Gesprekken per Plaud in een maandkalender', parent: '/connecties-plaud.html' }, // via de Plaud-pagina, niet in het menu
 
   { path: '/klanten.html', title: 'Klantportaal', roles: ['beheerder', 'klant'], text: 'Jouw klantgegevens en overzicht' },
@@ -92,7 +93,7 @@ export const MENU = [
   { title: 'Planning', items: ['/planning-agenda.html', '/planning-calendly.html'] },
   { title: 'Kanalen', items: ['/kanalen-social-media.html', '/kanalen-whatsapp.html'] },
   { title: 'Rapportage & controle', items: ['/rapportage.html', '/controle.html'] },
-  { title: 'Connecties', items: ['/connecties-plaud.html'] },
+  { title: 'Connecties', items: ['/connecties-plaud.html', '/connecties-sellbird.html'] },
   { path: '/klanten.html' },
   { path: '/beheer.html' },
 ];

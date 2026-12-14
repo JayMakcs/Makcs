@@ -2802,3 +2802,19 @@ body.sc-fit > main.sc-page { padding-top: calc(10px + env(safe-area-inset-top));
 .wa-dlg .vr-form label.wa-check { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; font-weight: 600; }
 .wa-dlg .vr-form .wa-check input { width: auto; margin: 0; }
 .wa-dlg .wa-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Connecties → Sellbird (in de pagina getoond vanaf de eigen computer) */
+.sb-page .titlebar { flex-wrap: wrap; }
+.sb-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.sb-btns .btn { text-decoration: none; }
+.sb-page code, .sb-dlg code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; background: var(--neutral-bg); padding: 1px 5px; border-radius: 6px; }
+.sb-frame-wrap { border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: var(--card); }
+.sb-frame { display: block; width: 100%; height: calc(100vh - 190px); min-height: 520px; border: 0; background: var(--card); }
+.sb-dlg { width: min(640px, calc(100vw - 24px)); }
+.sb-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 16px; font-size: 14.5px; line-height: 1.45; }
+.sb-steps pre { margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); font-size: 13px; overflow-x: auto; white-space: pre; }
+.sb-note { display: block; color: var(--muted); font-size: 13px; }
+.sb-acts { margin: 8px 0 0; }
+.sb-acts .btn { display: inline-block; text-decoration: none; }
+.sb-form { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.sb-dlg .msg.bad:empty { display: none; }
