@@ -39,6 +39,7 @@ export const PAGES = [
   { path: '/werving-beschikbaarheid.html', title: 'Beschikbaarheid', roles: [...STAFF, 'zaterdag'], text: 'Kandidaten nabellen over hun beschikbaarheid' },
   { path: '/werving-klanten.html', title: 'Klanten', roles: STAFF, text: 'Klanten voor wie we werven' },
   { path: '/werving-contactpersonen.html', title: 'Contactpersonen', roles: STAFF, text: 'Alle contactpersonen bij klanten' },
+  { path: '/werving-bellen.html', title: 'Belregistratie', roles: STAFF, text: 'Klanten bellen via Makcs, uitkomsten en terugbelacties' },
   { path: '/verkoop-aanvragen.html', title: 'Aanvragen', roles: STAFF, text: 'Binnengekomen aanvragen' },
   { path: '/verkoop-plaatsingen.html', title: 'Plaatsingen', roles: STAFF, text: 'Geplaatste kandidaten' },
   { path: '/planning-agenda.html', title: 'Makcs Agenda', roles: STAFF, text: 'Gedeelde agenda van beheerders en medewerkers' },
@@ -88,7 +89,7 @@ export const MENUS = {
 };
 export const MENU = [
   { path: '/start.html' },
-  { title: 'Werving', items: ['/werving-kandidaten.html', '/werving-beschikbaarheid.html', '/werving-klanten.html', '/werving-contactpersonen.html'] },
+  { title: 'Werving', items: ['/werving-kandidaten.html', '/werving-beschikbaarheid.html', '/werving-klanten.html', '/werving-contactpersonen.html', '/werving-bellen.html'] },
   { title: 'Verkoop', items: ['/verkoop-aanvragen.html', '/verkoop-plaatsingen.html'] },
   { title: 'Planning', items: ['/planning-agenda.html', '/planning-calendly.html'] },
   { title: 'Kanalen', items: ['/kanalen-social-media.html', '/kanalen-whatsapp.html'] },

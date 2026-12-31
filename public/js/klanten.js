@@ -3,6 +3,7 @@
 import { setupPage } from './layout.js';
 import { api } from './api.js';
 import { cleanSummary } from './plaudtext.js';
+import { callLink, OUTCOMES } from './bellen.js';
 import { esc, opts, $, fmtStamp, fmtPhone, row, recruitCard, datalists, fade, store, picker, ICON_EDIT, rqSection } from './werving.js';
 
 const me = await setupPage();
@@ -187,8 +188,15 @@ function clContactsHtml(d) {
     return `<button type="button" class="cperson${c.primary ? ' main' : ''}" data-cc="${i}" title="${esc(full)}">${CC_ICON}<span>${esc(nm)}</span></button>`;
   }).join('');
   if (list.length < CC_MAX) tiles += '<button type="button" class="cperson add" data-ccadd aria-label="Contactpersoon toevoegen"><b>+</b><span>Toevoegen</span></button>';
+  // Bellen: per contactpersoon met een nummer de belknoppen (mobiel en werk).
+  const calls = list.filter((c) => c.mobile || c.phone).map((c) => {
+    const nm = [c.first, c.last].filter(Boolean).join(' ') || 'Contact';
+    return `<div class="bl-crow"><span class="bl-cname"><b>${esc(nm)}</b>${c.title ? `<small>${esc(c.title)}</small>` : ''}</span><span class="bl-cbtns">` +
+      `${c.mobile ? callLink(c.mobile, d.id, c.id) : ''}${c.phone && c.phone !== c.mobile ? callLink(c.phone, d.id, c.id) : ''}</span></div>`;
+  }).join('');
   return `<section class="pcard full"><h2>Contactpersonen (${list.length}/${CC_MAX})</h2>` +
-    `${list.length ? '' : '<div class="ktext">Nog geen contactpersonen.</div>'}<div class="cgrid">${tiles}</div></section>`;
+    `${list.length ? '' : '<div class="ktext">Nog geen contactpersonen.</div>'}<div class="cgrid">${tiles}</div>` +
+    `${calls ? `<div class="bl-calls">${calls}</div>` : ''}</section>`;
 }
 function ccMount() {
   overlays.insertAdjacentHTML('beforeend', '<div class="overlay" id="ccov" hidden><form class="modal" id="ccform" role="dialog" aria-modal="true" aria-labelledby="cc-title" novalidate>' +
@@ -332,6 +340,26 @@ async function callsFor(d) {
   box.innerHTML = `<h2>Gesprekken${items && items.length ? ` (${items.length})` : ''}</h2>${body}`;
 }
 
+/* -- belgeschiedenis via de belknop (medewerkers zien hun eigen gesprekken, beheerders alle) -- */
+const outCls = (o) => (OUTCOMES.find((x) => x[0] === o) || ['', 's5'])[1];
+async function belHistory(d) {
+  const { ok, data } = await api(`/api/calls?client=${encodeURIComponent(d.id)}`).catch(() => ({ ok: false, data: {} }));
+  const box = $('cd-belhist');
+  if (!box || clDetail !== d.id) return;
+  const items = ok ? data.items : null;
+  const body = !items ? '<div class="ktext"><span class="dash">De belgeschiedenis kan nu niet worden geladen.</span></div>'
+    : !items.length ? '<div class="ktext"><span class="dash">Nog niet gebeld via Makcs. Tik op een telefoonnummer om te bellen.</span></div>'
+    : items.map((c) => {
+      const when = new Date(c.at).toLocaleString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const head = `<span class="kcall-when">${esc(when)}</span><span class="bl-pill ${outCls(c.outcome)}">${esc(c.outcome)}</span>` +
+        `<b>${esc(c.userName)}</b>${c.contactName ? `<span class="kcall-min">met ${esc(c.contactName)}</span>` : ''}` +
+        `${c.outcome === 'Terugbellen' && c.callback ? `<span class="kcall-min">terugbellen ${esc(new Date(`${c.callback}T12:00:00`).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }))}${c.callbackDone ? ' (gedaan)' : ''}</span>` : ''}`;
+      return c.note ? `<details class="kcall"><summary>${head}</summary><p>${esc(c.note)}</p></details>` : `<div class="kcall"><div class="kcall-head">${head}</div></div>`;
+    }).join('');
+  box.innerHTML = `<h2>Belgeschiedenis${items && items.length ? ` (${items.length})` : ''}</h2>${body}`;
+}
+document.addEventListener('makcs:call-saved', () => { const d = clDetail && clCur(clDetail); if (d) belHistory(d); });
+
 /* -- klantpagina -- */
 function clOpen(id) { fade(() => { clScroll = window.scrollY; clDetail = id; clConfirm = null; clRenderDetail(); window.scrollTo(0, 0); }); }
 function clClose() { fade(() => { clDetail = null; clConfirm = null; clRenderShell(); clRenderList(); window.scrollTo(0, clScroll); }); }
@@ -355,12 +383,13 @@ function clRenderDetail() {
       `<section class="pcard"><h2>Bedrijf</h2>${row('Klanttype', d.type ? `<span class="pill inrow ${clTypeCls(d.type)}">${esc(d.type)}</span>` : '')}${row('Accountmanager', esc(d.manager))}${row('Website', clWeb(d.website))}</section>` +
       `<section class="pcard"><h2>Branche</h2>${row('Hoofdbranche', tags(d.main))}${row('Sub-branche', tags(d.sub))}</section>` +
       `<section class="pcard"><h2>Info</h2>${row('KVK-nummer', esc(d.kvk))}${row('BTW-id nummer', esc(d.btw))}</section>` +
-      `<section class="pcard"><h2>Contact</h2>${row('Algemene e-mail', esc(d.email))}${row('Telefoon', esc(fmtPhone(d.phone)))}</section>` +
+      `<section class="pcard"><h2>Contact</h2>${row('Algemene e-mail', esc(d.email))}${row('Telefoon', callLink(d.phone, d.id))}</section>` +
     '</div><div class="stack">' +
       `<section class="pcard"><h2>Factuuradres</h2>${addr('b')}</section>` +
       `<section class="pcard"><h2>Afleveradres</h2>${addr('s')}</section>` +
     '</div></div>' +
     clContactsHtml(d) +
+    '<section class="pcard full" id="cd-belhist"><h2>Belgeschiedenis</h2><div class="ktext"><span class="dash">Laden…</span></div></section>' +
     rqSection(rqDocs === null ? null : rqFor(d), rqError) +
     (me.role === 'beheerder' ? '<section class="pcard full" id="cd-calls"><h2>Gesprekken</h2><div class="ktext"><span class="dash">Laden…</span></div></section>' : '') +
     `<section class="pcard full"><h2>Omschrijving</h2><div class="ktext">${d.about ? esc(d.about) : '<span class="dash">–</span>'}</div></section>` +
@@ -368,6 +397,7 @@ function clRenderDetail() {
     `<div class="dfoot"><span>Toegevoegd door ${esc(by)}${d.at ? ` op ${esc(fmtStamp(d.at))}` : ''}</span>${del}</div></div>`;
   $('cd-back').addEventListener('click', clClose);
   if ($('cd-calls')) callsFor(d);
+  belHistory(d);
   for (const b of main.querySelectorAll('button[data-cc]')) b.addEventListener('click', () => ccOpen(d, parseInt(b.dataset.cc, 10)));
   const ca = main.querySelector('button[data-ccadd]');
   if (ca) ca.addEventListener('click', () => ccOpen(d, -1));

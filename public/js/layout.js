@@ -28,6 +28,8 @@ export async function setupPage() {
   // Een subpagina (bijv. Callendar onder Plaud) licht het tabblad van zijn hoofdpagina op.
   renderTopbar(me, pageFor(path)?.parent || path);
   document.body.hidden = false;
+  // Belregistratie: na een gesprek via de belknop eerst de uitkomst invullen (op elke Makcs-pagina).
+  if (['beheerder', 'medewerker'].includes(me.role) && moduleOf(path) === 'makcs') import('./bellen.js').then((m) => m.initCalls()).catch(() => {});
   return me;
 }
 

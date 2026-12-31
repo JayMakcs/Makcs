@@ -2,6 +2,7 @@
 // klik op een contactpersoon om hem bij de juiste klant te openen en te bewerken.
 import { setupPage } from './layout.js';
 import { esc, store, fmtPhone } from './werving.js';
+import { callLink } from './bellen.js';
 
 const PER_PAGE = 25;
 const $ = (id) => document.getElementById(id);
@@ -31,13 +32,13 @@ function filtered() {
 
 function rowHtml({ c, k }) {
   const href = `/werving-klanten.html#klant=${encodeURIComponent(k.id)}&contact=${encodeURIComponent(c.id)}`;
-  const phone = fmtPhone(c.mobile || c.phone);
+  const phone = c.mobile || c.phone;
   return `<a class="cprow" href="${href}">` +
     `<span class="cpname"><b>${esc(name(c))}</b><small>${c.title ? esc(c.title) : '&nbsp;'}</small></span>` +
     `<span class="cpprim">${c.primary ? '<span class="tag">Primair</span>' : ''}</span>` +
     `<span class="cpclient">${esc(k.name || '–')}</span>` +
     `<span class="cpmail">${c.email ? esc(c.email) : '<span class="dash">–</span>'}</span>` +
-    `<span class="cpphone">${phone ? esc(phone) : '<span class="dash">–</span>'}</span></a>`;
+    `<span class="cpphone">${phone ? callLink(phone, k.id, c.id) : '<span class="dash">–</span>'}</span></a>`;
 }
 
 function render() {
