@@ -91,6 +91,8 @@ Er zijn twee beheerders: `jayjay` (JayJay) en `casper` (Casper). Ze worden vanze
 - Wachtwoorden worden opgeslagen als PBKDF2-hash (SHA-256, 100.000 rondes, eigen salt).
 - Na het inloggen krijg je een sessiecookie die JavaScript niet kan lezen (`HttpOnly`) en die alleen naar deze site gaat (`SameSite=Strict`, op https ook `Secure`). In de database staat alleen een hash van die sessie.
 - Na 10 mislukte pogingen vanaf hetzelfde IP-adres moet je 15 minuten wachten.
+- **Versleuteling van persoonsgegevens** (`lib/crypt.js`, AES-256-GCM): documenten (paspoort, ID, VCA enz. in `files`), geboortedatum en woonadres (straat, postcode) van kandidaten en dezelfde antwoorden in de onboarding staan versleuteld in de database. Naam, e-mail en telefoon blijven leesbaar, omdat de app daarop zoekt en koppelt. De sleutel staat alleen in Vercel als omgevingsvariabele **`DATA_KEY`** (32 willekeurige bytes, base64), nooit in de code of de database. Maak hem eenmalig aan (PowerShell: `$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)`), zet hem in Vercel → Settings → Environment Variables (alle omgevingen, *Sensitive*) en deploy opnieuw. Bestaande gegevens worden daarna vanzelf in porties versleuteld. **Bewaar de sleutel ook in een wachtwoordkluis en verander of verwijder hem nooit**: zonder de sleutel zijn de versleutelde gegevens niet meer te lezen. Zolang `DATA_KEY` ontbreekt, werkt alles onversleuteld en zien beheerders een melding op Start.
+- **Versleuteld transport en opslag:** de site draait alleen op https (Vercel), de verbinding met de database is altijd TLS (`ssl: 'require'`), en Neon versleutelt de hele database en back-ups op schijf (AES-256).
 
 ## Zo zet je hem online (eenmalig)
 

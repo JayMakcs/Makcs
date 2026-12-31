@@ -27,6 +27,9 @@ if (isStaff) {
 $('lead').textContent = !isStaff
   ? 'Fijn dat je er bent. Hieronder vind je alles wat voor jou klaarstaat.'
   : 'Fijn dat je er bent. Dit staat er vandaag voor je klaar.';
+if (isAdmin && me.encryption === false) {
+  $('lead').textContent += ' Let op: de versleuteling van persoonsgegevens staat nog uit. Zet de sleutel DATA_KEY in Vercel (zie README).';
+}
 // Korte samenvatting van de dag in de banner.
 const chips = { notes: null, agenda: null };
 function renderChips() {
