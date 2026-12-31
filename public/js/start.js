@@ -27,8 +27,10 @@ if (isStaff) {
 $('lead').textContent = !isStaff
   ? 'Fijn dat je er bent. Hieronder vind je alles wat voor jou klaarstaat.'
   : 'Fijn dat je er bent. Dit staat er vandaag voor je klaar.';
-if (isAdmin && me.encryption === false) {
-  $('lead').textContent += ' Let op: de versleuteling van persoonsgegevens staat nog uit. Zet de sleutel DATA_KEY in Vercel (zie README).';
+if (isAdmin && me.encryption === 'uit') {
+  $('lead').textContent += ' Let op: de versleuteling van persoonsgegevens staat nog uit. Deze versie van Makcs ziet geen DATA_KEY: zet hem in Vercel bij Production én Preview en deploy opnieuw.';
+} else if (isAdmin && me.encryption === 'ongeldig') {
+  $('lead').textContent += ' Let op: DATA_KEY in Vercel is ongeldig (moet 32 bytes base64 zijn, 44 tekens eindigend op =). Maak een nieuwe sleutel en deploy opnieuw.';
 }
 // Korte samenvatting van de dag in de banner.
 const chips = { notes: null, agenda: null };
