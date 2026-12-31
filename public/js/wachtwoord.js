@@ -64,6 +64,7 @@ form.addEventListener('submit', async (e) => {
       form.reset();
       checkRules();
       $('must-change').hidden = true;
+      $('pw-expired').hidden = true;
       message('ok', 'Je wachtwoord is gewijzigd. Je wordt doorgestuurd…');
       setTimeout(() => location.replace(homeFor(me.role)), 1500);
     } else {
@@ -79,5 +80,6 @@ form.addEventListener('submit', async (e) => {
 
 // Voor iedereen die is ingelogd. Moet je eerst een eigen wachtwoord kiezen, dan is het menu leeg.
 me = await setupPage();
-$('must-change').hidden = !me.mustChange;
+$('must-change').hidden = !me.mustChange || me.pwExpired;
+$('pw-expired').hidden = !me.pwExpired;
 $('current').focus();
