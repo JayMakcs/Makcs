@@ -41,7 +41,7 @@ export const PAGES = [
   { path: '/werving-contactpersonen.html', title: 'Contactpersonen', roles: STAFF, text: 'Alle contactpersonen bij klanten' },
   { path: '/werving-bellen.html', title: 'Belregistratie', roles: STAFF, text: 'Klanten bellen via Makcs, uitkomsten en terugbelacties' },
   { path: '/verkoop-aanvragen.html', title: 'Aanvragen', roles: STAFF, text: 'Binnengekomen aanvragen' },
-  { path: '/verkoop-plaatsingen.html', title: 'Plaatsingen', roles: STAFF, text: 'Geplaatste kandidaten' },
+  { path: '/verkoop-plaatsingen.html', title: 'Plaatsingen', roles: ADMIN, text: 'Geplaatste kandidaten' },
   { path: '/planning-agenda.html', title: 'Makcs Agenda', roles: STAFF, text: 'Gedeelde agenda van beheerders en medewerkers' },
   { path: '/planning-calendly.html', title: 'Calendly', roles: STAFF, text: 'Weekoverzicht van de Calendly-afspraken' },
   { path: '/kanalen-social-media.html', title: 'Social media', roles: STAFF, text: 'Berichten en posts' },
